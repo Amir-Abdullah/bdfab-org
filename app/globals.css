@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@theme {
+  --color-wood-brown: #8B5E3C;
+  --color-deep-walnut: #5C3B28;
+  --color-warm-beige: #F5E6D3;
+  --color-vibrant-orange: #FF7A3D;
+  --color-coral-red: #FF4D6D;
+  --color-tech-blue: #4DA3FF;
+  --color-mint-green: #2EE6A6;
+  --color-gold: #FFB84D;
+  --color-dark-surface: #1C1410;
+  --font-display: var(--font-poppins);
+  --font-sans: var(--font-inter);
+}
+
+/* Custom visual utilities for BDFAB Warm Woody theme */
+.bdfab-card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bdfab-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.bdfab-gradient {
+  background: linear-gradient(135deg, #8B5E3C, #FF7A3D);
+}
+
+.bdfab-gradient-hover:hover {
+  background: linear-gradient(135deg, #FF7A3D, #8B5E3C);
+}

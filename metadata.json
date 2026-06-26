@@ -1,0 +1,6 @@
+{
+  "name": "BDFAB",
+  "description": "Digital fabrication and manufacturing platform in Bangladesh. From Idea to Reality.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
