@@ -37,6 +37,18 @@ export default function ResetPasswordPage() {
     },
   });
 
+  const formatAuthError = (err: any): string => {
+    if (!err) return 'An error occurred.';
+    let raw: string;
+    if (typeof err === 'string') raw = err;
+    else if (typeof err.message === 'string') raw = err.message;
+    else if (typeof err.msg === 'string') raw = err.msg;
+    else {
+      try { raw = JSON.stringify(err); } catch { raw = String(err); }
+    }
+    return raw;
+  };
+
   const onSubmit = async (values: ResetInput) => {
     setLoading(true);
     setErrorMsg(null);
@@ -47,7 +59,7 @@ export default function ResetPasswordPage() {
       });
 
       if (error) {
-        setErrorMsg(error.message);
+        setErrorMsg(formatAuthError(error));
         setLoading(false);
         return;
       }
@@ -61,7 +73,7 @@ export default function ResetPasswordPage() {
       }
     } catch (err: any) {
       console.error('Reset password error:', err);
-      setErrorMsg('An unexpected error occurred. Please try again.');
+      setErrorMsg(formatAuthError(err));
       setLoading(false);
     }
   };
@@ -104,7 +116,7 @@ export default function ResetPasswordPage() {
 
       {errorMsg && (
         <div className="p-3 bg-red-50 border border-red-100 text-xs text-[#FF4D6D] rounded-xl font-medium">
-          {errorMsg}
+          {typeof errorMsg === 'string' ? errorMsg : JSON.stringify(errorMsg)}
         </div>
       )}
 

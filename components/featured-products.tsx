@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ShoppingCart, Star, AlertCircle, CheckCircle } from 'lucide-react';
+import { ShoppingCart, AlertCircle, CheckCircle } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
@@ -34,7 +34,7 @@ const FALLBACK_PRODUCTS: Product[] = [
     basePrice: 450.00,
     comparePrice: 600.00,
     material: 'PLA',
-    averageRating: 4.8,
+    averageRating: 5.0,
     category: { name: 'Engineering Parts' },
     primaryImage: { imageUrl: 'https://picsum.photos/seed/gear/400/400' },
   },
@@ -56,7 +56,7 @@ const FALLBACK_PRODUCTS: Product[] = [
     basePrice: 850.00,
     category: { name: 'Educational Models' },
     material: 'PETG / Resin',
-    averageRating: 4.7,
+    averageRating: 4.8,
     primaryImage: { imageUrl: 'https://picsum.photos/seed/heart/400/400' },
   },
   {
@@ -94,10 +94,10 @@ export default function FeaturedProducts() {
       const res = await apiClient.get('/products/featured');
       return res.data.data;
     },
-    retry: false, // Don't block development with heavy retries if server is offline
+    retry: false,
   });
 
-  // Mutator to POST to API cart items and then invalidate query
+  // Mutator to POST to API cart items
   const addToCartMutation = useMutation({
     mutationFn: async (productId: string) => {
       await apiClient.post('/cart/items', {
@@ -111,7 +111,6 @@ export default function FeaturedProducts() {
   });
 
   const handleAddToCart = async (product: Product) => {
-    // 1. Add to local checkout store instantly to ensure full-responsiveness
     addToCartLocal({
       productId: product.id,
       name: product.title,
@@ -122,27 +121,26 @@ export default function FeaturedProducts() {
 
     setToastMessage(`"${product.title}" added to cart!`);
 
-    // 2. Sync with Backend Cart if authenticated
     if (sessionToken) {
       try {
         await addToCartMutation.mutateAsync(product.id);
       } catch (err) {
-        console.warn('Backend cart sync failed, operating in offline-first mode:', err);
+        console.warn('Backend cart sync offline mode:', err);
       }
     }
   };
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 font-sans">
         {[1, 2, 3, 4].map((n) => (
-          <div key={n} className="bg-white rounded-2xl p-4 border border-[#F5E6D3] space-y-4 animate-pulse">
-            <div className="bg-[#F5E6D3]/50 aspect-square rounded-xl w-full" />
-            <div className="h-4 bg-[#F5E6D3]/50 rounded w-1/3" />
-            <div className="h-6 bg-[#F5E6D3]/50 rounded w-3/4" />
+          <div key={n} className="pixel-box p-4 bg-white space-y-3 animate-pulse">
+            <div className="bg-[#F5E6D3] aspect-square w-full border-2 border-[#1C1410]" />
+            <div className="h-4 bg-[#F5E6D3] w-1/2" />
+            <div className="h-6 bg-[#F5E6D3] w-3/4" />
             <div className="flex justify-between items-center pt-2">
-              <div className="h-5 bg-[#F5E6D3]/50 rounded w-1/4" />
-              <div className="h-9 bg-[#F5E6D3]/50 rounded-full w-24" />
+              <div className="h-5 bg-[#F5E6D3] w-1/3" />
+              <div className="h-8 bg-[#F5E6D3] w-20" />
             </div>
           </div>
         ))}
@@ -150,102 +148,92 @@ export default function FeaturedProducts() {
     );
   }
 
-  // Use API products if available and rich, otherwise gracefully show mock/fallbacks for robust workspace experience
   const productsToRender = (!isError && data && data.length > 0) ? data : FALLBACK_PRODUCTS;
 
   return (
-    <div className="space-y-8" id="featured-products-catalog">
-      {/* Dynamic Toast feedback */}
+    <div className="space-y-6 font-sans" id="featured-products-catalog">
+      
+      {/* Toast Feedback */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center bg-[#2EE6A6] text-white font-semibold text-sm py-3 px-5 rounded-xl shadow-lg border border-white/20 animate-bounce gap-2">
-          <CheckCircle className="w-5 h-5 shrink-0" />
+        <div className="fixed bottom-6 right-6 z-50 flex items-center bg-[#FFB84D] text-[#1C1410] font-sans font-bold text-xs py-3 px-4 border-3 border-[#1C1410] shadow-[4px_4px_0px_#1C1410] animate-bounce gap-2">
+          <CheckCircle className="w-4 h-4 text-[#1C1410] shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {isError && (
-        <div className="bg-[#F5E6D3]/40 border border-[#8B5E3C]/20 rounded-2xl p-4 flex items-start gap-3 max-w-2xl mx-auto mb-6">
-          <AlertCircle className="w-5 h-5 text-[#8B5E3C] shrink-0 mt-0.5" />
-          <div className="text-xs text-[#5C3B28]">
-            <span className="font-bold">Backend Offline Mode:</span> Local database API server (http://localhost:5000) was unreachable. Rendering local premium catalog placeholders. Cart operations are fully functional in local-first storage.
-          </div>
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {productsToRender.map((product) => {
-          const rating = product.averageRating || 4.5;
+          const rating = product.averageRating || 4.8;
           return (
             <div
               key={product.id}
-              className="group bg-white rounded-2xl p-4 border border-[#F5E6D3] flex flex-col justify-between transition-all duration-300 shadow-sm hover:shadow-lg hover:-translate-y-1.5"
+              className="pixel-box pixel-box-hover p-4 bg-white flex flex-col justify-between"
               id={`product-card-${product.id}`}
             >
               <Link href={`/products/${product.slug}`} className="cursor-pointer block flex-grow">
-                {/* Product Image Panel */}
-                <div className="relative aspect-square rounded-xl overflow-hidden bg-[#FFF7F0] mb-4">
+                
+                {/* 8-Bit Product Image Frame */}
+                <div className="relative aspect-square border-3 border-[#1C1410] overflow-hidden bg-[#FFF7F0] mb-3">
                   <Image
                     src={product.primaryImage?.imageUrl || 'https://picsum.photos/seed/placeholder/400/400'}
                     alt={product.title}
                     fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-300"
+                    className="object-cover group-hover:scale-105 transition-transform duration-200"
                     referrerPolicy="no-referrer"
                   />
                   
-                  {/* Material Tag overlay */}
+                  {/* Pixel Material Tag */}
                   {product.material && (
-                    <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#8B5E3C]/90 text-[#FFF7F0] tracking-wider uppercase backdrop-blur-xs">
+                    <span className="pixel-badge pixel-badge-gold absolute top-2 left-2 font-sans font-extrabold text-[10px]">
                       {product.material}
                     </span>
                   )}
                 </div>
 
-                {/* Product Info */}
+                {/* Product Info - Ultra Legible Typography */}
                 <div className="space-y-1">
-                  <div className="text-xs font-bold text-[#FF7A3D] uppercase tracking-wider">
-                    {product.category?.name || '3D Print Store'}
+                  <div className="text-xs font-bold text-[#FF7A3D] uppercase tracking-wider font-sans">
+                    {product.category?.name || '3D PRINT STORE'}
                   </div>
-                  <h3 className="font-poppins font-bold text-base text-[#5C3B28] line-clamp-2 leading-snug group-hover:text-[#FF7A3D] transition-colors">
+                  <h3 className="font-poppins font-bold text-base text-[#1C1410] line-clamp-2 leading-snug hover:text-[#FF7A3D] transition-colors">
                     {product.title}
                   </h3>
 
-                  {/* Rating component */}
+                  {/* Rating Stars */}
                   <div className="flex items-center space-x-1 py-1">
-                    <div className="flex text-[#FFB84D]">
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <Star
-                          key={star}
-                          className={`w-3.5 h-3.5 fill-current ${
-                            star <= Math.round(rating) ? 'text-[#FFB84D]' : 'text-gray-200'
-                          }`}
-                        />
+                    <div className="flex text-[#FFB84D] text-xs">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <span key={i} className={i < Math.floor(rating) ? 'text-[#FFB84D]' : 'text-gray-300'}>
+                          ★
+                        </span>
                       ))}
                     </div>
-                    <span className="text-xs text-gray-500 font-semibold font-sans">{rating}</span>
+                    <span className="text-xs font-semibold text-gray-600 font-sans">{rating}</span>
                   </div>
                 </div>
               </Link>
 
-              {/* Pricing Line and Checkout Trigger */}
-              <div className="flex items-center justify-between pt-4 mt-2 border-t border-[#FFF7F0]">
+              {/* Pricing & Add Button */}
+              <div className="flex items-center justify-between pt-3 mt-2 border-t-2 border-[#1C1410]">
                 <div className="flex flex-col">
                   {product.comparePrice && (
-                    <span className="text-xs text-[#5C3B28]/40 line-through font-sans">
-                      {product.comparePrice} BDT
+                    <span className="text-xs text-gray-400 line-through font-sans">
+                      ৳{product.comparePrice} BDT
                     </span>
                   )}
-                  <span className="text-base font-extrabold text-[#8B5E3C] font-sans">
-                    {product.basePrice} BDT
+                  <span className="text-base font-extrabold text-[#1C1410] font-sans">
+                    ৳{product.basePrice} BDT
                   </span>
                 </div>
 
                 <button
                   onClick={() => handleAddToCart(product)}
-                  className="relative p-2.5 bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] hover:from-[#FF7A3D] hover:to-[#8B5E3C] text-white rounded-full transition-all duration-300 hover:shadow-md hover:scale-105 active:scale-95 group/btn focus:outline-none"
+                  className="pixel-btn px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 font-sans"
                   aria-label="Add to cart"
                   id={`add-to-cart-btn-${product.id}`}
                 >
-                  <ShoppingCart className="w-4 h-4" />
+                  <ShoppingCart className="w-3.5 h-3.5" />
+                  <span>+ Add</span>
                 </button>
               </div>
             </div>

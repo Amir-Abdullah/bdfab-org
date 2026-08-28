@@ -13,7 +13,7 @@ import {
   Layers 
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import axios from 'axios';
+import apiClient from '@/lib/api-client';
 
 const MOCK_CATEGORIES_NESTED = [
   { id: 'cat-101', name: 'Industrial Mechanisms', slug: 'industrial-mechanisms', description: 'Functional high-stress engineering parts, brackets, drone gears, and custom enclosures.', parentId: null, parentName: null },
@@ -40,7 +40,7 @@ export default function AdminCategoriesPage() {
   const fetchCategories = async () => {
     setLoading(true);
     try {
-      const res = await axios.get('/api/v1/categories');
+      const res = await apiClient.get('/categories');
       if (res.data?.success && res.data.data) {
         setCategories(res.data.data);
       } else {
@@ -96,34 +96,34 @@ export default function AdminCategoriesPage() {
     const parentIdVal = formParentId === 'NONE' ? null : formParentId;
     const parentObj = categories.find(c => c.id === parentIdVal);
 
+    // Omit parentName when sending to backend since CreateCategoryDto/UpdateCategoryDto doesn't have it
     const payload = {
       name: formName,
       slug: formSlug,
       parentId: parentIdVal,
-      parentName: parentObj ? parentObj.name : null,
       description: formDesc
     };
 
     try {
       if (editingId) {
-        // API PUT
-        const res = await axios.put(`/api/v1/categories/${editingId}`, payload);
+        // API PATCH
+        const res = await apiClient.patch(`/categories/${editingId}`, payload);
         if (res.data?.success) {
           fetchCategories();
         } else {
           setCategories((prev) =>
-            prev.map((c) => (c.id === editingId ? { ...c, ...payload, id: editingId } : c))
+            prev.map((c) => (c.id === editingId ? { ...c, ...payload, parentName: parentObj ? parentObj.name : null, id: editingId } : c))
           );
         }
         setToastMessage(`Category updated: ${formName}`);
       } else {
         // API POST
-        const res = await axios.post('/api/v1/categories', payload);
+        const res = await apiClient.post('/categories', payload);
         if (res.data?.success) {
           fetchCategories();
         } else {
           const newId = `cat-${Math.floor(Math.random() * 900) + 101}`;
-          setCategories((prev) => [...prev, { ...payload, id: newId }]);
+          setCategories((prev) => [...prev, { ...payload, parentName: parentObj ? parentObj.name : null, id: newId }]);
         }
         setToastMessage(`New category created: ${formName}`);
       }
@@ -131,11 +131,11 @@ export default function AdminCategoriesPage() {
       console.warn('API connection failed. Mutating directories locally.');
       if (editingId) {
         setCategories((prev) =>
-          prev.map((c) => (c.id === editingId ? { ...c, ...payload, id: editingId } : c))
+          prev.map((c) => (c.id === editingId ? { ...c, ...payload, parentName: parentObj ? parentObj.name : null, id: editingId } : c))
         );
       } else {
         const newId = `cat-${Math.floor(Math.random() * 90) + 101}`;
-        setCategories((prev) => [...prev, { ...payload, id: newId }]);
+        setCategories((prev) => [...prev, { ...payload, parentName: parentObj ? parentObj.name : null, id: newId }]);
       }
       setToastMessage(`Completed Locally in-memory: ${formName}`);
     }
@@ -146,7 +146,7 @@ export default function AdminCategoriesPage() {
 
   const handleDeleteCategory = async (id: string) => {
     try {
-      await axios.delete(`/api/v1/categories/${id}`);
+      await apiClient.delete(`/categories/${id}`);
       setCategories((prev) => prev.filter((c) => c.id !== id));
     } catch (err) {
       console.warn('API Category delete failed, removing locally in-memory.');

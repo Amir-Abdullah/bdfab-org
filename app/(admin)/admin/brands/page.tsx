@@ -17,6 +17,7 @@ import {
   FileSpreadsheet
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import apiClient from '@/lib/api-client';
 
 interface Brand {
   id: string;
@@ -47,29 +48,29 @@ export default function AdminBrandsPage() {
   const [statusField, setStatusField] = useState<'ACTIVE' | 'INACTIVE'>('ACTIVE');
 
   // Load Initial Brands
-  useEffect(() => {
-    const fetchBrands = async () => {
-      try {
-        const response = await fetch('/api/v1/brands');
-        const data = await response.json();
-        if (data.success && data.data) {
-          // Add default image references and product count to raw API assets
-          const initialized = data.data.map((b: any, idx: number) => ({
-            ...b,
-            slug: b.slug || b.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-            status: (b.status || 'ACTIVE') as 'ACTIVE' | 'INACTIVE',
-            logoUrl: b.logoUrl || `https://picsum.photos/seed/${b.id || idx}/150/150`,
-            _count: { products: [14, 23, 9, 11, 4][idx % 5] }
-          }));
-          setBrands(initialized);
-        }
-      } catch (err) {
-        console.warn('Network issue fetching brands, loading default mocks:', err);
-      } finally {
-        setLoading(false);
+  const fetchBrands = async () => {
+    try {
+      const response = await apiClient.get('/brands');
+      const data = response.data;
+      if (data.success && data.data) {
+        // Add default image references and product count to raw API assets
+        const initialized = data.data.map((b: any, idx: number) => ({
+          ...b,
+          slug: b.slug || b.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+          status: (b.status || 'ACTIVE') as 'ACTIVE' | 'INACTIVE',
+          logoUrl: b.logoUrl || `https://picsum.photos/seed/${b.id || idx}/150/150`,
+          _count: b._count || { products: [14, 23, 9, 11, 4][idx % 5] }
+        }));
+        setBrands(initialized);
       }
-    };
-    
+    } catch (err) {
+      console.warn('Network issue fetching brands, loading default mocks:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     fetchBrands();
   }, []);
 
@@ -104,44 +105,74 @@ export default function AdminBrandsPage() {
     setIsModalOpen(true);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!nameField.trim() || !slugField.trim()) return;
 
-    if (editingBrand) {
-      // UPDATE Mode
-      setBrands(prev => prev.map(b => b.id === editingBrand.id ? {
-        ...b,
-        name: nameField,
-        slug: slugField,
-        country: countryField,
-        status: statusField,
-      } : b));
-      setFeedback(`Brand "${nameField}" modified successfully.`);
-    } else {
-      // CREATE Mode
-      const newId = nameField.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-      const newBrand: Brand = {
-        id: `brand-${Date.now()}-${newId}`,
-        name: nameField,
-        slug: slugField,
-        country: countryField,
-        logoUrl: `https://picsum.photos/seed/${nameField.length}/150/150`,
-        status: statusField,
-        _count: { products: 0 }
-      };
-      setBrands(prev => [newBrand, ...prev]);
-      setFeedback(`Brand "${nameField}" launched successfully.`);
+    try {
+      if (editingBrand) {
+        // UPDATE Mode
+        const res = await apiClient.patch(`/brands/${editingBrand.id}`, {
+          name: nameField,
+          slug: slugField,
+          status: statusField,
+        });
+        if (res.data?.success) {
+          fetchBrands();
+          setFeedback(`Brand "${nameField}" modified successfully.`);
+        }
+      } else {
+        // CREATE Mode
+        const logoUrl = `https://picsum.photos/seed/${nameField.length}/150/150`;
+        const res = await apiClient.post('/brands', {
+          name: nameField,
+          slug: slugField,
+          logoUrl,
+          status: statusField,
+        });
+        if (res.data?.success) {
+          fetchBrands();
+          setFeedback(`Brand "${nameField}" launched successfully.`);
+        }
+      }
+    } catch (err) {
+      console.warn('API error submitting brand, applying changes locally.');
+      if (editingBrand) {
+        setBrands(prev => prev.map(b => b.id === editingBrand.id ? {
+          ...b,
+          name: nameField,
+          slug: slugField,
+          status: statusField,
+        } : b));
+      } else {
+        const newId = nameField.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        const newBrand: Brand = {
+          id: `brand-${Date.now()}-${newId}`,
+          name: nameField,
+          slug: slugField,
+          country: countryField,
+          logoUrl: `https://picsum.photos/seed/${nameField.length}/150/150`,
+          status: statusField,
+          _count: { products: 0 }
+        };
+        setBrands(prev => [newBrand, ...prev]);
+      }
     }
 
     setIsModalOpen(false);
     setTimeout(() => setFeedback(null), 3000);
   };
 
-  const handleDeleteBrand = (id: string, name: string) => {
+  const handleDeleteBrand = async (id: string, name: string) => {
     if (confirm(`Are you sure you want to retire ${name} from manufacturer cataloging?`)) {
-      setBrands(prev => prev.filter(b => b.id !== id));
-      setFeedback(`Brand "${name}" removed from the platform.`);
+      try {
+        await apiClient.delete(`/brands/${id}`);
+        fetchBrands();
+        setFeedback(`Brand "${name}" removed from the platform.`);
+      } catch (err) {
+        console.warn('API error deleting brand, applying locally.');
+        setBrands(prev => prev.filter(b => b.id !== id));
+      }
       setTimeout(() => setFeedback(null), 3000);
     }
   };

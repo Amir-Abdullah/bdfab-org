@@ -3,15 +3,15 @@
 import { useState, useEffect } from 'react';
 import { Users, Search, Edit3, X, CheckCircle, HelpCircle, ShieldAlert } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import axios from 'axios';
+import apiClient from '@/lib/api-client';
 
 const MOCK_ADMIN_USERS = [
-  { id: 'usr-101', firstName: 'Imtiaz', lastName: 'Rezwan', email: 'imtiaz@bdfab.net', phone: '01712345678', role: 'SUPER_ADMIN', status: 'ACTIVE' },
-  { id: 'usr-102', firstName: 'Nafis', lastName: 'Ahmed', email: 'nafis@bdfab.net', phone: '01812345678', role: 'ADMIN', status: 'ACTIVE' },
-  { id: 'usr-103', firstName: 'Rakibul', lastName: 'Hasan', email: 'rakibul@bdfab.net', phone: '01912345678', role: 'ADMIN', status: 'ACTIVE' },
-  { id: 'usr-104', firstName: 'Tanvir', lastName: 'Hossain', email: 'tanvir@gmail.com', phone: '01612345678', role: 'CUSTOMER', status: 'ACTIVE' },
-  { id: 'usr-105', firstName: 'Sajid', lastName: 'Islam', email: 'sajid@gmail.com', phone: '01512345678', role: 'CUSTOMER', status: 'SUSPENDED' },
-  { id: 'usr-106', firstName: 'Farhana', lastName: 'Chowdhury', email: 'farhana@yahoo.com', phone: '01412345678', role: 'CUSTOMER', status: 'ACTIVE' }
+  { id: '4b59138e-dc02-467c-89f1-66e2f7605b88', firstName: 'A. S. M. Amir', lastName: 'Abdullah', email: 'asm.amir.abdullah@g.bracu.ac.bd', phone: '01700000001', role: 'SUPER_ADMIN', status: 'ACTIVE' },
+  { id: '6a03832c-e2b7-46ad-b1d4-b44c78f00b7b', firstName: 'Amir', lastName: 'Abdullah', email: 'abdullahamir142@gmail.com', phone: '01700000002', role: 'CUSTOMER', status: 'ACTIVE' },
+  { id: 'aaaaaaaa-0000-0000-0000-000000000001', firstName: 'Rafiq', lastName: 'Admin', email: 'admin@bdfab.com', phone: '01700000003', role: 'SUPER_ADMIN', status: 'ACTIVE' },
+  { id: 'aaaaaaaa-0000-0000-0000-000000000002', firstName: 'Nusrat', lastName: 'Manager', email: 'manager@bdfab.com', phone: '01700000004', role: 'ADMIN', status: 'ACTIVE' },
+  { id: 'cccccccc-0000-0000-0000-000000000001', firstName: 'Imtiaz', lastName: 'Rezwan', email: 'imtiaz@example.com', phone: '01712345678', role: 'CUSTOMER', status: 'ACTIVE' },
+  { id: 'cccccccc-0000-0000-0000-000000000002', firstName: 'Nafis', lastName: 'Ahmed', email: 'nafis@example.com', phone: '01812345678', role: 'CUSTOMER', status: 'ACTIVE' },
 ];
 
 export default function AdminUsersPage() {
@@ -30,7 +30,7 @@ export default function AdminUsersPage() {
       setLoading(true);
     }
     try {
-      const res = await axios.get('/api/v1/admin/users');
+      const res = await apiClient.get('/users');
       if (res.data?.success && res.data.data) {
         setUsers(res.data.data);
       } else {
@@ -67,16 +67,17 @@ export default function AdminUsersPage() {
     };
 
     try {
-      const res = await axios.patch(`/api/v1/admin/users/${editingUser.id}`, payload);
-      if (res.data?.success) {
-        fetchUsers();
-      } else {
-        setUsers((prev) =>
-          prev.map((u) => (u.id === editingUser.id ? { ...u, role: editRole, status: editStatus } : u))
-        );
+      // If role has changed, call role update API
+      if (editRole !== editingUser.role) {
+        await apiClient.patch(`/users/${editingUser.id}/role`, { role: editRole });
       }
+      // If status has changed, call status update API
+      if (editStatus !== editingUser.status) {
+        await apiClient.patch(`/users/${editingUser.id}/status`, { status: editStatus });
+      }
+      fetchUsers();
     } catch (err) {
-      console.warn('API error changing profile, applying changes to local mock references.');
+      console.warn('API error updating user, applying changes to local mock references.');
       setUsers((prev) =>
         prev.map((u) => (u.id === editingUser.id ? { ...u, role: editRole, status: editStatus } : u))
       );

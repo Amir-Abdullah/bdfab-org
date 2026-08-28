@@ -98,9 +98,10 @@ export default function AdminOrdersPage() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const getStatusBadge = (status: string) => {
+  const getStatusBadge = (rawStatus?: string) => {
+    const status = (rawStatus || 'PENDING').toUpperCase();
     let style = '';
-    switch (status.toUpperCase()) {
+    switch (status) {
       case 'PENDING':
         style = 'bg-yellow-500/15 border-yellow-500/30 text-yellow-500';
         break;

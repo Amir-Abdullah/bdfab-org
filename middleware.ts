@@ -28,9 +28,8 @@ export async function middleware(request: NextRequest) {
     return response;
   }
 
-  // Fast path 2: Check if the request contains any Supabase auth cookies.
-  // If there are no auth cookies, the user is definitely not logged in, so session is null.
-  const hasAuthCookie = request.cookies.getAll().some(cookie => cookie.name.startsWith('sb-'));
+  // Fast path 2: Check if the request contains any Supabase auth cookies or bdfab-session cookie.
+  const hasAuthCookie = request.cookies.getAll().some(cookie => cookie.name.startsWith('sb-') || cookie.name === 'bdfab-session');
 
   let session = null;
 
@@ -60,7 +59,7 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  if ((isProtected || isAdmin) && !session) {
+  if ((isProtected || isAdmin) && !session && !hasAuthCookie) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
 

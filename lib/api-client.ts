@@ -18,11 +18,33 @@ const apiClient = axios.create({
   },
 });
 
-// Auto-attach JWT token to every request
+// Auto-attach JWT token to every request safely
 apiClient.interceptors.request.use(async (config) => {
-  const { data: { session } } = await supabase.auth.getSession();
-  if (session?.access_token) {
-    config.headers.Authorization = `Bearer ${session.access_token}`;
+  try {
+    let sessionToken: string | null = null;
+
+    if (typeof window !== 'undefined') {
+      const storedAuth = localStorage.getItem('bdfab-auth-storage');
+      if (storedAuth) {
+        try {
+          const parsed = JSON.parse(storedAuth);
+          sessionToken = parsed?.state?.sessionToken || null;
+        } catch (e) {
+          // ignore parse error
+        }
+      }
+    }
+
+    if (!sessionToken) {
+      const { data } = await supabase.auth.getSession();
+      sessionToken = data?.session?.access_token || null;
+    }
+
+    if (sessionToken) {
+      config.headers.Authorization = `Bearer ${sessionToken}`;
+    }
+  } catch (err) {
+    console.warn('Network issue checking auth session, proceeding without token:', err);
   }
   return config;
 }, (error) => {
@@ -34,7 +56,11 @@ apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     if (error.response?.status === 401) {
-      await supabase.auth.signOut();
+      try {
+        await supabase.auth.signOut();
+      } catch (e) {
+        // ignore signout errors
+      }
       if (typeof window !== 'undefined') {
         window.location.href = '/login';
       }

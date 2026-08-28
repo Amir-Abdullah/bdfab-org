@@ -29,10 +29,28 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: 'via.placeholder.com',
       },
+      {
+        protocol: 'https',
+        hostname: 'mock-storage.bdfab.com',
+      },
+      {
+        protocol: 'https',
+        hostname: '**.r2.dev',
+      },
     ],
   },
-  output: 'standalone',
+  // output: 'standalone', // Commented out for local Windows pnpm compatibility (prevents symlink EPERM errors)
   transpilePackages: ['motion'],
+  async rewrites() {
+    const rawUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+    const baseUrl = rawUrl.replace(/\/api\/v1\/?$/, '');
+    return [
+      {
+        source: '/api/v1/:path*',
+        destination: `${baseUrl}/api/v1/:path*`,
+      },
+    ];
+  },
   webpack: (config, {dev}) => {
     // HMR is disabled in AI Studio via DISABLE_HMR env var.
     // Do not modifyâfile watching is disabled to prevent flickering during agent edits.

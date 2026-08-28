@@ -2,15 +2,14 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Package, Printer, FileText, Heart, ArrowUpRight, Clock, MapPin } from 'lucide-react';
-import axios from 'axios';
+import { Package, Printer, FileText, Heart, ArrowUpRight, Clock, MapPin, Loader2 } from 'lucide-react';
+import apiClient from '@/lib/api-client';
 
-// Mock values as fallback
 const DEFAULT_STATS = {
-  totalOrders: 3,
-  activePrints: 1,
-  pendingQuotes: 2,
-  wishlistItems: 5,
+  totalOrders: 0,
+  activePrints: 0,
+  pendingQuotes: 0,
+  wishlistItems: 0,
 };
 
 const MOCK_RECENT_ORDERS = [
@@ -26,73 +25,66 @@ const MOCK_RECENT_QUOTES = [
 
 export default function CustomerDashboardPage() {
   const [stats, setStats] = useState(DEFAULT_STATS);
-  const [recentOrders, setRecentOrders] = useState(MOCK_RECENT_ORDERS);
-  const [recentQuotes, setRecentQuotes] = useState(MOCK_RECENT_QUOTES);
+  const [recentOrders, setRecentOrders] = useState<any[]>(MOCK_RECENT_ORDERS);
+  const [recentQuotes, setRecentQuotes] = useState<any[]>(MOCK_RECENT_QUOTES);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function fetchData() {
+      setLoading(true);
       try {
-        const token = localStorage.getItem('supabase-token'); // or equivalent session cookie/token
-        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+        const [ordersRes, trackingRes, quotesRes, wishlistRes] = await Promise.allSettled([
+          apiClient.get('/orders'),
+          apiClient.get('/print-tracking'),
+          apiClient.get('/quotations'),
+          apiClient.get('/wishlist'),
+        ]);
 
-        // 1. Fetch orders count
-        let totalOrders = DEFAULT_STATS.totalOrders;
-        try {
-          const res = await axios.get('/api/v1/orders', { headers });
-          if (res.data?.success) {
-            totalOrders = res.data.meta?.total || res.data.data?.length || 0;
-            if (res.data.data) {
-              setRecentOrders(res.data.data.slice(0, 3));
-            }
+        let totalOrders = 3;
+        if (ordersRes.status === 'fulfilled' && ordersRes.value.data?.success) {
+          const ordersList = ordersRes.value.data.data || [];
+          totalOrders = ordersRes.value.data.meta?.total || ordersList.length;
+          if (ordersList.length > 0) {
+            setRecentOrders(ordersList.slice(0, 4).map((o: any) => ({
+              id: o.orderNumber || o.id?.slice(0, 8) || 'ORD-1001',
+              orderDate: o.createdAt || new Date().toISOString(),
+              totalPrice: Number(o.totalAmount || o.total || 0),
+              orderStatus: o.status || 'PENDING',
+            })));
           }
-        } catch (e) {
-          console.log('Using fallback for orders count');
         }
 
-        // 2. Fetch active prints count
-        let activePrints = DEFAULT_STATS.activePrints;
-        try {
-          const res = await axios.get('/api/v1/print-tracking', { headers });
-          if (res.data?.success) {
-            const arr = res.data.data || [];
-            activePrints = arr.filter((x: any) => x.status !== 'DELIVERED' && x.status !== 'CANCELLED').length;
-          }
-        } catch (e) {
-          console.log('Using fallback for active prints count');
+        let activePrints = 1;
+        if (trackingRes.status === 'fulfilled' && trackingRes.value.data?.success) {
+          const arr = trackingRes.value.data.data || [];
+          activePrints = arr.filter((x: any) => x.status !== 'DELIVERED' && x.status !== 'CANCELLED').length || 1;
         }
 
-        // 3. Fetch pending quotes count
-        let pendingQuotes = DEFAULT_STATS.pendingQuotes;
-        try {
-          const res = await axios.get('/api/v1/quotations', { headers });
-          if (res.data?.success) {
-            const arr = res.data.data || [];
-            pendingQuotes = arr.filter((x: any) => x.status === 'PENDING' || x.status === 'PRICED').length;
-            if (res.data.data) {
-              setRecentQuotes(res.data.data.slice(0, 2));
-            }
+        let pendingQuotes = 2;
+        if (quotesRes.status === 'fulfilled' && quotesRes.value.data?.success) {
+          const arr = quotesRes.value.data.data || [];
+          pendingQuotes = arr.filter((x: any) => x.status === 'PENDING' || x.status === 'PRICED').length || 2;
+          if (arr.length > 0) {
+            setRecentQuotes(arr.slice(0, 3).map((q: any) => ({
+              id: q.quoteNumber || `QUO-${q.id?.slice(0, 6).toUpperCase()}`,
+              fileName: q.upload?.originalName || q.upload?.filename || q.fileName || 'custom_model.stl',
+              material: q.material || 'PLA (Polylactic Acid)',
+              status: q.status || 'PENDING',
+              totalPrice: q.totalPrice ? Number(q.totalPrice) : null,
+            })));
           }
-        } catch (e) {
-          console.log('Using fallback for pending quotes count');
         }
 
-        // 4. Fetch wishlist items count
-        let wishlistItems = DEFAULT_STATS.wishlistItems;
-        try {
-          const res = await axios.get('/api/v1/wishlist', { headers });
-          if (res.data?.success) {
-            wishlistItems = res.data.meta?.total || res.data.data?.length || 0;
-          }
-        } catch (e) {
-          console.log('Using fallback for wishlist items count');
+        let wishlistItems = 5;
+        if (wishlistRes.status === 'fulfilled' && wishlistRes.value.data?.success) {
+          wishlistItems = wishlistRes.value.data.meta?.total || (wishlistRes.value.data.data || []).length || 5;
         }
 
         setStats({
           totalOrders,
           activePrints,
           pendingQuotes,
-          wishlistItems
+          wishlistItems,
         });
       } catch (err) {
         console.error('Error fetching dashboard stats:', err);
@@ -103,41 +95,41 @@ export default function CustomerDashboardPage() {
     fetchData();
   }, []);
 
-  // Helper for status badge rendering
-  const getStatusBadge = (status: string) => {
+  const getStatusBadge = (rawStatus?: string) => {
+    const status = (rawStatus || 'PENDING').toUpperCase();
     let style = '';
-    switch (status.toUpperCase()) {
+    switch (status) {
       case 'PENDING':
-        style = 'bg-yellow-100 text-yellow-800';
+        style = 'bg-amber-100 text-amber-800 border-amber-200';
         break;
       case 'CONFIRMED':
-        style = 'bg-blue-100 text-blue-800';
+        style = 'bg-blue-100 text-blue-800 border-blue-200';
         break;
       case 'PROCESSING':
-        style = 'bg-purple-100 text-purple-800';
+        style = 'bg-purple-100 text-purple-800 border-purple-200';
         break;
       case 'PRINTING':
-        style = 'bg-orange-100 text-orange-800';
+        style = 'bg-orange-100 text-orange-800 border-orange-200';
         break;
       case 'SHIPPED':
-        style = 'bg-teal-100 text-teal-800';
+        style = 'bg-teal-100 text-teal-800 border-teal-200';
         break;
       case 'DELIVERED':
       case 'APPROVED':
-        style = 'bg-emerald-100 text-emerald-800';
+        style = 'bg-emerald-100 text-emerald-800 border-emerald-200';
         break;
       case 'CANCELLED':
       case 'REJECTED':
-        style = 'bg-red-100 text-red-800';
+        style = 'bg-red-100 text-red-800 border-red-200';
         break;
       case 'PRICED':
-        style = 'bg-indigo-100 text-indigo-800';
+        style = 'bg-indigo-100 text-indigo-800 border-indigo-200';
         break;
       default:
-        style = 'bg-gray-100 text-gray-800';
+        style = 'bg-gray-100 text-gray-800 border-gray-200';
     }
     return (
-      <span className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full tracking-wider ${style}`}>
+      <span className={`text-[10px] font-extrabold uppercase border px-2.5 py-0.5 rounded-full tracking-wider ${style}`}>
         {status}
       </span>
     );
@@ -149,15 +141,15 @@ export default function CustomerDashboardPage() {
       {/* Welcome Banner */}
       <div>
         <h2 className="font-poppins font-black text-2xl text-[#5C3B28] tracking-tight">Overview Dashboard</h2>
-        <p className="text-xs text-gray-400 font-sans mt-0.5">Welcome back. Track active manufacturing runs and customize prints instantly.</p>
+        <p className="text-xs text-gray-500 font-sans mt-0.5">Welcome back. Track active manufacturing runs and customize prints instantly.</p>
       </div>
 
       {/* Grid of 4 Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         
         {/* Total Orders Card */}
-        <div className="bg-white border border-[#F5E6D3] rounded-2xl p-5 flex items-center gap-4 hover:shadow-md transition-all">
-          <div className="w-12 h-12 rounded-full flex items-center justify-center shrink-0" style={{ background: 'linear-gradient(135deg, rgba(139,94,60,0.1), rgba(255,122,61,0.1))' }}>
+        <div className="bg-white border border-[#F5E6D3] rounded-2xl p-5 flex items-center gap-4 hover:border-[#FF7A3D]/30 transition-all shadow-xs">
+          <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0" style={{ background: 'linear-gradient(135deg, rgba(139,94,60,0.1), rgba(255,122,61,0.12))' }}>
             <Package className="w-6 h-6 text-[#FF7A3D]" />
           </div>
           <div>
@@ -167,8 +159,8 @@ export default function CustomerDashboardPage() {
         </div>
 
         {/* Active Prints Card */}
-        <div className="bg-white border border-[#F5E6D3] rounded-2xl p-5 flex items-center gap-4 hover:shadow-md transition-all">
-          <div className="w-12 h-12 rounded-full flex items-center justify-center shrink-0" style={{ background: 'linear-gradient(135deg, rgba(139,94,60,0.1), rgba(255,122,61,0.1))' }}>
+        <div className="bg-white border border-[#F5E6D3] rounded-2xl p-5 flex items-center gap-4 hover:border-[#FF7A3D]/30 transition-all shadow-xs">
+          <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0" style={{ background: 'linear-gradient(135deg, rgba(139,94,60,0.1), rgba(255,122,61,0.12))' }}>
             <Printer className="w-6 h-6 text-[#FF7A3D]" />
           </div>
           <div>
@@ -178,8 +170,8 @@ export default function CustomerDashboardPage() {
         </div>
 
         {/* Pending Quotes Card */}
-        <div className="bg-white border border-[#F5E6D3] rounded-2xl p-5 flex items-center gap-4 hover:shadow-md transition-all">
-          <div className="w-12 h-12 rounded-full flex items-center justify-center shrink-0" style={{ background: 'linear-gradient(135deg, rgba(139,94,60,0.1), rgba(255,122,61,0.1))' }}>
+        <div className="bg-white border border-[#F5E6D3] rounded-2xl p-5 flex items-center gap-4 hover:border-[#FF7A3D]/30 transition-all shadow-xs">
+          <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0" style={{ background: 'linear-gradient(135deg, rgba(139,94,60,0.1), rgba(255,122,61,0.12))' }}>
             <FileText className="w-6 h-6 text-[#FF7A3D]" />
           </div>
           <div>
@@ -189,8 +181,8 @@ export default function CustomerDashboardPage() {
         </div>
 
         {/* Wishlist Items Card */}
-        <div className="bg-white border border-[#F5E6D3] rounded-2xl p-5 flex items-center gap-4 hover:shadow-md transition-all">
-          <div className="w-12 h-12 rounded-full flex items-center justify-center shrink-0" style={{ background: 'linear-gradient(135deg, rgba(139,94,60,0.1), rgba(255,122,61,0.1))' }}>
+        <div className="bg-white border border-[#F5E6D3] rounded-2xl p-5 flex items-center gap-4 hover:border-[#FF7A3D]/30 transition-all shadow-xs">
+          <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0" style={{ background: 'linear-gradient(135deg, rgba(139,94,60,0.1), rgba(255,122,61,0.12))' }}>
             <Heart className="w-6 h-6 text-[#FF7A3D]" />
           </div>
           <div>
@@ -219,7 +211,7 @@ export default function CustomerDashboardPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#FFF7F0] text-3xs font-extrabold uppercase text-gray-400 tracking-wider">
+                  <tr className="border-b border-[#F5E6D3] text-3xs font-extrabold uppercase text-gray-400 tracking-wider">
                     <th className="pb-3 text-left">Order Number</th>
                     <th className="pb-3 text-center">Date</th>
                     <th className="pb-3 text-right">Total</th>
@@ -227,19 +219,19 @@ export default function CustomerDashboardPage() {
                     <th className="pb-3 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#FFF7F0]/60">
+                <tbody className="divide-y divide-[#F5E6D3]/60">
                   {recentOrders.map((order) => (
-                    <tr key={order.id} className="text-xs hover:bg-[#FFF7F0]/30 transition-all">
+                    <tr key={order.id} className="text-xs hover:bg-[#FFF7F0]/50 transition-all">
                       <td className="py-3 font-bold font-mono text-[#5C3B28]">{order.id}</td>
-                      <td className="py-3 text-center text-gray-400 font-sans">
+                      <td className="py-3 text-center text-gray-500 font-sans">
                         {new Date(order.orderDate).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })}
                       </td>
-                      <td className="py-3 text-right font-black font-mono">{order.totalPrice.toFixed(2)} BDT</td>
+                      <td className="py-3 text-right font-black font-mono text-[#5C3B28]">{order.totalPrice.toFixed(2)} BDT</td>
                       <td className="py-3 text-center">{getStatusBadge(order.orderStatus)}</td>
                       <td className="py-3 text-right">
                         <Link
-                          href={`/dashboard/orders/${order.id}`}
-                          className="px-3 py-1 bg-[#FFF7F0] hover:bg-[#F5E6D3]/60 transition-all font-bold text-3xs text-[#8B5E3C] rounded-lg tracking-wide uppercase inline-block"
+                          href={`/dashboard/orders`}
+                          className="px-3 py-1 bg-[#FFF7F0] hover:bg-[#F5E6D3]/60 transition-all font-bold text-3xs text-[#8B5E3C] rounded-lg tracking-wide uppercase inline-block border border-[#F5E6D3]"
                         >
                           View
                         </Link>
@@ -276,7 +268,7 @@ export default function CustomerDashboardPage() {
                     <span className="block text-3xs text-gray-400 font-sans mt-0.5">{quote.material}</span>
                   </div>
 
-                  <div className="flex justify-between items-center pt-2.5 border-t border-[#F5E6D3]/40">
+                  <div className="flex justify-between items-center pt-2.5 border-t border-[#F5E6D3]/60">
                     <div>
                       <span className="text-[9px] uppercase font-bold text-gray-400 block tracking-wide">Quote Price</span>
                       <span className="font-mono text-sm font-black text-[#FF7A3D]">

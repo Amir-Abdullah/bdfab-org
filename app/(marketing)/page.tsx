@@ -10,112 +10,107 @@ import {
   Package,
   Cpu,
   Layers,
-  Sparkles,
+  Gamepad2,
+  Trophy,
+  Zap,
 } from 'lucide-react';
 import FadeIn from '@/components/fade-in';
 import FeaturedProducts from '@/components/featured-products';
 
 export default function HomePage() {
   return (
-    <div className="relative overflow-hidden" id="bdfab-home-page">
-      {/* SECTION 1 — HERO */}
-      <section className="relative min-h-[calc(100vh-4rem)] flex items-center justify-center bg-[#FFF7F0] overflow-hidden py-12">
-        {/* Subtle decorative background grids */}
-        <div className="absolute inset-0 z-0 opacity-20 pointer-events-none">
+    <div className="relative overflow-hidden font-sans bg-[#FFF8F0]" id="bdfab-home-page">
+      
+      {/* ════════════════════════════════════════════════════════════
+          SECTION 1 — 8-BIT RETRO ARCADE HERO
+          ════════════════════════════════════════════════════════════ */}
+      <section className="relative min-h-[calc(100vh-4rem)] flex items-center justify-center bg-[#FFF8F0] overflow-hidden py-12 border-b-4 border-[#1C1410]">
+        
+        {/* Decorative Grid */}
+        <div className="absolute inset-0 z-0 opacity-15 pointer-events-none">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#8B5E3C" strokeWidth="1" />
+              <pattern id="pixel-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1C1410" strokeWidth="2" />
               </pattern>
             </defs>
-            <rect width="100%" height="100%" fill="url(#grid)" />
+            <rect width="100%" height="100%" fill="url(#pixel-grid)" />
           </svg>
         </div>
 
-        {/* Ambient background glows */}
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-[#FF7A3D]/20 blur-3xl pointer-events-none z-0" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full bg-[#8B5E3C]/10 blur-3xl pointer-events-none z-0" />
-
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-8 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            
             {/* Left Content Column */}
             <FadeIn className="text-center lg:text-left space-y-6 max-w-2xl mx-auto lg:mx-0">
-              <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-[#F5E6D3] border border-[#8B5E3C]/10 text-sm font-semibold text-[#8B5E3C] tracking-wide">
-                <Sparkles className="w-4 h-4 text-[#FF7A3D]" />
-                <span>Bangladesh&apos;s Premier Digital Fabrication Hub</span>
+              
+              <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 bg-[#FFB84D] text-[#1C1410] border-2 border-[#1C1410] shadow-[3px_3px_0px_#1C1410] text-xs font-pixel font-bold uppercase tracking-wider">
+                <Zap className="w-4 h-4 text-[#FF7A3D]" />
+                <span>BANGLADESH DIGITAL FABRICATION PLATFORM</span>
               </div>
               
-              <h1 className="font-poppins font-extrabold text-4xl sm:text-5xl lg:text-6xl text-[#5C3B28] leading-[1.1] tracking-tight">
-                From Idea to <br className="hidden sm:block" />
-                <span className="bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] bg-clip-text text-transparent">
-                  Reality
+              <h1 className="font-pixel font-bold text-4xl sm:text-5xl lg:text-6xl text-[#1C1410] leading-[1.15] tracking-tight uppercase">
+                From Idea To <br className="hidden sm:block" />
+                <span className="text-[#FF7A3D] bg-[#1C1410] px-3 py-1 border-3 border-[#1C1410] inline-block mt-1 shadow-[4px_4px_0px_#FFB84D]">
+                  Physical Reality
                 </span>
               </h1>
               
-              <p className="text-base sm:text-lg text-[#5C3B28]/80 font-sans leading-relaxed">
-                Transform 3D models and conceptual sketches into fully finished physical components. From low-cost rapid prototypes to heavy B2B production, BDFAB bridges ideas and physical realities seamlessly.
+              <p className="text-base sm:text-lg text-[#2B1E17] font-sans leading-relaxed font-medium">
+                Transform 3D models and CAD schematics into high-precision physical parts. From low-cost rapid prototyping to heavy industrial production, BDFAB delivers physical realities in retro precision.
               </p>
 
               {/* Action Buttons */}
               <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-2">
                 <Link
                   href="/custom-print/upload"
-                  className="px-8 py-4 text-base font-bold text-white rounded-full bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] hover:from-[#FF7A3D] hover:to-[#8B5E3C] shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all text-center"
+                  className="pixel-btn text-base px-7 py-3.5 flex items-center justify-center gap-2"
                   id="hero-cta-primary"
                 >
-                  Start Custom Print
+                  <Gamepad2 className="w-5 h-5 text-[#FFB84D]" />
+                  <span>Start Custom Print</span>
                 </Link>
                 <Link
                   href="/products"
-                  className="px-8 py-4 text-base font-bold text-[#8B5E3C] rounded-full border-2 border-[#8B5E3C] hover:bg-[#8B5E3C] hover:text-white transition-all duration-200 text-center"
+                  className="pixel-btn-outline text-base px-7 py-3.5 flex items-center justify-center gap-2"
                   id="hero-cta-secondary"
                 >
-                  Browse Products
+                  <ShoppingBag className="w-5 h-5 text-[#8B5E3C]" />
+                  <span>Browse Products</span>
                 </Link>
               </div>
             </FadeIn>
 
-            {/* Right Visual 3D Printer Placeholder Column */}
+            {/* Right Visual 8-Bit Cabinet Column */}
             <FadeIn delay={0.15} className="flex justify-center relative">
-              <div className="relative w-full max-w-[420px] aspect-square rounded-[32px] bg-white border border-[#F5E6D3] shadow-2xl p-6 flex flex-col justify-between overflow-hidden group">
-                {/* Floating Glow Radial base */}
-                <div 
-                  className="absolute inset-0 bg-radial from-[#FF7A3D]/10 via-transparent to-transparent opacity-70 group-hover:opacity-100 transition-opacity pointer-events-none" 
-                  style={{ boxShadow: '0 0 50px rgba(255,122,61,0.08) inset' }}
-                />
+              <div className="pixel-box-lg w-full max-w-[420px] aspect-square bg-[#1C1410] p-6 flex flex-col justify-between relative overflow-hidden text-white">
+                
+                {/* Top Arcade Status Marquee */}
+                <div className="flex justify-between items-center bg-[#FF7A3D] text-[#1C1410] px-3.5 py-1.5 border-2 border-white font-pixel text-xs font-bold">
+                  <span>🕹️ BDFAB 3D CORE</span>
+                  <span className="animate-pulse text-white">SYSTEM READY</span>
+                </div>
 
-                {/* Laser wireframe visual */}
-                <div className="absolute top-4 left-4 right-4 h-0.5 bg-gradient-to-r from-[#8B5E3C] via-[#FF7A3D] to-[#8B5E3C] animate-pulse rounded-full z-10" />
-
-                {/* Nozzle Schematic Wireframe in the center */}
-                <div className="flex-grow flex items-center justify-center relative p-8">
-                  {/* Subtle spinning gears */}
-                  <div className="absolute w-44 h-44 rounded-full border border-dashed border-[#8B5E3C]/20 animate-[spin_20s_linear_infinite]" />
-                  <div className="absolute w-32 h-32 rounded-full border border-dashed border-[#FF7A3D]/20 animate-[spin_10s_linear_infinite_reverse]" />
-
-                  {/* Laser core box with glow */}
-                  <div 
-                    className="relative w-36 h-36 bg-[#FFF7F0] border border-[#F5E6D3] rounded-3xl flex flex-col items-center justify-center shadow-lg transition-transform duration-500 hover:rotate-3"
-                    style={{ boxShadow: '0 0 35px rgba(255,122,61,0.18)' }}
-                  >
-                    <div className="relative p-4 rounded-full bg-[#F5E6D3] text-[#8B5E3C]">
-                      <Printer className="w-10 h-10 animate-bounce" />
-                    </div>
-                    <span className="text-[11px] font-bold text-[#8B5E3C] mt-2 font-mono tracking-widest uppercase">
-                      FAB_CORE_V1
-                    </span>
+                {/* Center 8-Bit Printer Display */}
+                <div className="flex-grow flex flex-col items-center justify-center relative p-6 text-center space-y-4">
+                  <div className="w-28 h-28 bg-[#2B1E17] border-4 border-[#FFB84D] shadow-[4px_4px_0px_#00E5FF] flex flex-col items-center justify-center p-3 relative group">
+                    <Printer className="w-12 h-12 text-[#00E5FF] animate-bounce" />
+                    <span className="font-pixel text-xs text-[#FFB84D] mt-1 font-bold">3D PRINT</span>
+                  </div>
+                  <div className="bg-[#2B1E17] border-2 border-white px-3.5 py-1.5 text-xs font-semibold text-[#00FF66]">
+                    HOTEND: 215°C [STABLE]
                   </div>
                 </div>
 
-                {/* Machine stats bar at the bottom */}
-                <div className="bg-[#1C1410] rounded-2xl p-3 flex justify-between items-center text-xs text-gray-400 font-mono z-10">
-                  <div className="flex items-center space-x-1.5">
-                    <Cpu className="w-3.5 h-3.5 text-[#2EE6A6]" />
-                    <span>SYSTEM: READY</span>
+                {/* Bottom Machine Meter */}
+                <div className="bg-[#2B1E17] border-2 border-white p-3 flex justify-between items-center text-xs text-[#FFB84D] font-medium font-sans">
+                  <div className="flex items-center gap-1.5">
+                    <Cpu className="w-4 h-4 text-[#00E5FF]" />
+                    <span>STATUS: ONLINE</span>
                   </div>
-                  <div className="flex items-center space-x-1.5">
-                    <Layers className="w-3.5 h-3.5 text-[#4DA3FF]" />
-                    <span>PLA_0.16mm</span>
+                  <div className="flex items-center gap-1.5">
+                    <Layers className="w-4 h-4 text-[#00FF66]" />
+                    <span>LAYER: 0.16mm</span>
                   </div>
                 </div>
               </div>
@@ -124,38 +119,45 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 2 — 4 SERVICE PILLARS */}
-      <section className="py-24 bg-white" id="service-pillars-section">
+      {/* ════════════════════════════════════════════════════════════
+          SECTION 2 — 4 SERVICE PILLARS
+          ════════════════════════════════════════════════════════════ */}
+      <section className="py-20 bg-white border-b-4 border-[#1C1410]" id="service-pillars-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <FadeIn className="text-center max-w-3xl mx-auto mb-16 space-y-3">
-            <h2 className="font-poppins font-extrabold text-3xl sm:text-4xl text-[#5C3B28] tracking-tight">
+          
+          <FadeIn className="text-center max-w-3xl mx-auto mb-16 space-y-2">
+            <div className="pixel-badge pixel-badge-orange inline-block mb-1">
+              SERVICES & SOLUTIONS
+            </div>
+            <h2 className="font-pixel font-bold text-3xl sm:text-4xl text-[#1C1410] uppercase">
               Our Manufacturing Pillars
             </h2>
-            <p className="text-gray-600 font-sans">
-              Choose the service pillar matching your scale. From ready-to-use fabricated parts to professional production lines.
+            <p className="text-sm sm:text-base text-[#5C3B28] font-sans font-medium">
+              Select the manufacturing solution tailored to your project scale.
             </p>
           </FadeIn>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            
             {/* Pillar 1 - Product Commerce */}
             <FadeIn delay={0.05} className="flex">
-              <div className="bdfab-card w-full p-6 border border-[#F5E6D3] flex flex-col justify-between relative overflow-hidden group">
-                <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D]" />
-                <div className="space-y-4">
-                  <div className="w-12 h-12 rounded-xl bg-[#FFF7F0] text-[#FF7A3D] flex items-center justify-center shadow-xs border border-[#F5E6D3]">
-                    <ShoppingBag className="w-6 h-6" />
+              <div className="pixel-box pixel-box-hover w-full p-5 flex flex-col justify-between bg-[#FFF7F0]">
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center">
+                    <span className="pixel-badge pixel-badge-gold">COMMERCE</span>
+                    <ShoppingBag className="w-5 h-5 text-[#FF7A3D]" />
                   </div>
-                  <h3 className="font-poppins font-bold text-lg text-[#5C3B28] tracking-tight">
+                  <h3 className="font-pixel font-bold text-xl text-[#1C1410]">
                     Product Commerce
                   </h3>
-                  <p className="text-sm text-gray-600 leading-relaxed font-sans">
-                    Browse our interactive shop layout for pre-designed, ready-to-order 3D printed mechanical gadgets and desk decor elements.
+                  <p className="text-sm text-gray-700 font-sans font-medium leading-relaxed">
+                    Browse our ready-to-order catalog of 3D printed mechanical gadgets, desk organizers, and artisan parts.
                   </p>
                 </div>
-                <div className="pt-6 group-hover:translate-x-1 transition-transform">
-                  <Link href="/products" className="inline-flex items-center text-xs font-bold text-[#FF7A3D] tracking-wider uppercase gap-1.5">
-                    <span>Learn More</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                <div className="pt-5">
+                  <Link href="/products" className="pixel-btn-accent text-xs w-full py-2.5 flex items-center justify-center gap-1 font-bold">
+                    <span>EXPLORE STORE</span>
+                    <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>
               </div>
@@ -163,23 +165,23 @@ export default function HomePage() {
 
             {/* Pillar 2 - Custom 3D Printing */}
             <FadeIn delay={0.1} className="flex">
-              <div className="bdfab-card w-full p-6 border border-[#F5E6D3] flex flex-col justify-between relative overflow-hidden group">
-                <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#FF4D6D] to-[#FFB84D]" />
-                <div className="space-y-4">
-                  <div className="w-12 h-12 rounded-xl bg-[#FFF7F0] text-[#FF4D6D] flex items-center justify-center shadow-xs border border-[#F5E6D3]">
-                    <Printer className="w-6 h-6" />
+              <div className="pixel-box pixel-box-hover w-full p-5 flex flex-col justify-between bg-[#FFF7F0]">
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center">
+                    <span className="pixel-badge pixel-badge-cyan">CUSTOM STL</span>
+                    <Printer className="w-5 h-5 text-[#00E5FF]" />
                   </div>
-                  <h3 className="font-poppins font-bold text-lg text-[#5C3B28] tracking-tight">
+                  <h3 className="font-pixel font-bold text-xl text-[#1C1410]">
                     Custom 3D Printing
                   </h3>
-                  <p className="text-sm text-gray-600 leading-relaxed font-sans">
-                    Upload your raw STL, OBJ, STEP, or 3MF model file, configure infills/color tones, and receive responsive quotation estimates.
+                  <p className="text-sm text-gray-700 font-sans font-medium leading-relaxed">
+                    Upload STL/OBJ files, configure density and layer resolution, and receive instant automated quotation estimates.
                   </p>
                 </div>
-                <div className="pt-6 group-hover:translate-x-1 transition-transform">
-                  <Link href="/custom-print" className="inline-flex items-center text-xs font-bold text-[#FF4D6D] tracking-wider uppercase gap-1.5">
-                    <span>Learn More</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                <div className="pt-5">
+                  <Link href="/custom-print" className="pixel-btn text-xs w-full py-2.5 flex items-center justify-center gap-1 font-bold">
+                    <span>UPLOAD STL FILE</span>
+                    <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>
               </div>
@@ -187,23 +189,23 @@ export default function HomePage() {
 
             {/* Pillar 3 - Idea to Prototype */}
             <FadeIn delay={0.15} className="flex">
-              <div className="bdfab-card w-full p-6 border border-[#F5E6D3] flex flex-col justify-between relative overflow-hidden group">
-                <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#4DA3FF] to-[#2EE6A6]" />
-                <div className="space-y-4">
-                  <div className="w-12 h-12 rounded-xl bg-[#FFF7F0] text-[#4DA3FF] flex items-center justify-center shadow-xs border border-[#F5E6D3]">
-                    <Lightbulb className="w-6 h-6" />
+              <div className="pixel-box pixel-box-hover w-full p-5 flex flex-col justify-between bg-[#FFF7F0]">
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center">
+                    <span className="pixel-badge pixel-badge-mint">PROTOTYPE</span>
+                    <Lightbulb className="w-5 h-5 text-[#2EE6A6]" />
                   </div>
-                  <h3 className="font-poppins font-bold text-lg text-[#5C3B28] tracking-tight">
+                  <h3 className="font-pixel font-bold text-xl text-[#1C1410]">
                     Idea to Prototype
                   </h3>
-                  <p className="text-sm text-gray-600 leading-relaxed font-sans">
-                    Work directly with our CAD engineers. Convert loose sketches into valid 3D file formats optimized for functional physical assembly.
+                  <p className="text-sm text-gray-700 font-sans font-medium leading-relaxed">
+                    Work directly with our CAD engineers to turn sketches into production-ready physical components.
                   </p>
                 </div>
-                <div className="pt-6 group-hover:translate-x-1 transition-transform">
-                  <Link href="/services#prototype" className="inline-flex items-center text-xs font-bold text-[#4DA3FF] tracking-wider uppercase gap-1.5">
-                    <span>Learn More</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                <div className="pt-5">
+                  <Link href="/services#prototype" className="pixel-btn-secondary text-xs w-full py-2.5 flex items-center justify-center gap-1 font-bold">
+                    <span>CAD LAB</span>
+                    <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>
               </div>
@@ -211,23 +213,23 @@ export default function HomePage() {
 
             {/* Pillar 4 - B2B Industrial */}
             <FadeIn delay={0.2} className="flex">
-              <div className="bdfab-card w-full p-6 border border-[#F5E6D3] flex flex-col justify-between relative overflow-hidden group">
-                <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#FFB84D] via-[#FF7A3D] to-[#FF4D6D]" />
-                <div className="space-y-4">
-                  <div className="w-12 h-12 rounded-xl bg-[#FFF7F0] text-[#FFB84D] flex items-center justify-center shadow-xs border border-[#F5E6D3]">
-                    <Factory className="w-6 h-6" />
+              <div className="pixel-box pixel-box-hover w-full p-5 flex flex-col justify-between bg-[#FFF7F0]">
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center">
+                    <span className="pixel-badge pixel-badge-orange">INDUSTRIAL</span>
+                    <Factory className="w-5 h-5 text-[#FF7A3D]" />
                   </div>
-                  <h3 className="font-poppins font-bold text-lg text-[#5C3B28] tracking-tight">
+                  <h3 className="font-pixel font-bold text-xl text-[#1C1410]">
                     B2B Industrial
                   </h3>
-                  <p className="text-sm text-gray-600 leading-relaxed font-sans">
-                    Leverage heavy duty robotics, machine retrofitting, factory jigs, continuous batch printing, and service-level-agreements.
+                  <p className="text-sm text-gray-700 font-sans font-medium leading-relaxed">
+                    Continuous batch 3D production lines, factory jigs, machine parts, and enterprise SLAs.
                   </p>
                 </div>
-                <div className="pt-6 group-hover:translate-x-1 transition-transform">
-                  <Link href="/services#b2b" className="inline-flex items-center text-xs font-bold text-[#FFB84D] tracking-wider uppercase gap-1.5">
-                    <span>Learn More</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                <div className="pt-5">
+                  <Link href="/services#b2b" className="pixel-btn-outline text-xs w-full py-2.5 flex items-center justify-center gap-1 font-bold">
+                    <span>B2B PORTAL</span>
+                    <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>
               </div>
@@ -236,16 +238,19 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 3 — FEATURED PRODUCTS */}
-      <section className="py-24 bg-[#FFF7F0] border-t border-[#F5E6D3]" id="featured-products-section">
+      {/* ════════════════════════════════════════════════════════════
+          SECTION 3 — FEATURED PRODUCTS CATALOG
+          ════════════════════════════════════════════════════════════ */}
+      <section className="py-20 bg-[#FFF8F0] border-b-4 border-[#1C1410]" id="featured-products-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <FadeIn className="text-center max-w-2xl mx-auto mb-16 space-y-2">
-            <h2 className="font-poppins font-extrabold text-3xl sm:text-4xl text-[#5C3B28] tracking-tight">
-              Featured Products
+          
+          <FadeIn className="text-center max-w-2xl mx-auto mb-14 space-y-2">
+            <span className="pixel-badge pixel-badge-gold">FEATURED INVENTORY</span>
+            <h2 className="font-pixel font-bold text-3xl sm:text-4xl text-[#1C1410] uppercase">
+              Featured 3D Items
             </h2>
-            <div className="h-1 w-24 bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] mx-auto rounded-full mt-3 mb-4" />
-            <p className="text-gray-600 font-sans text-sm sm:text-base">
-              Add handmade artisan decorations, mechanical toys, and components straight to your desk setup library. See catalog previews below.
+            <p className="text-sm text-gray-700 font-sans font-medium">
+              Hand-fabricated 3D models and filament materials ready for immediate dispatch.
             </p>
           </FadeIn>
 
@@ -253,152 +258,116 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 4 — HOW IT WORKS */}
-      <section className="py-24 bg-white border-t border-[#F5E6D3]" id="how-it-works-section">
+      {/* ════════════════════════════════════════════════════════════
+          SECTION 4 — HOW CUSTOM PRINTING WORKS
+          ════════════════════════════════════════════════════════════ */}
+      <section className="py-20 bg-white border-b-4 border-[#1C1410]" id="how-it-works-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <FadeIn className="text-center max-w-2xl mx-auto mb-20 space-y-3">
-            <h2 className="font-poppins font-extrabold text-3xl sm:text-4xl text-[#5C3B28] tracking-tight">
+          
+          <FadeIn className="text-center max-w-2xl mx-auto mb-16 space-y-2">
+            <span className="pixel-badge pixel-badge-cyan">SIMPLE STEPS</span>
+            <h2 className="font-pixel font-bold text-3xl sm:text-4xl text-[#1C1410] uppercase">
               How Custom Printing Works
             </h2>
-            <p className="text-gray-600 font-sans">
-              Three simple workspace interactions connecting your creative ideas to real-life fabricated deliveries.
+            <p className="text-sm text-gray-700 font-sans font-medium">
+              From raw 3D file submission to doorstep delivery in 3 simple stages.
             </p>
           </FadeIn>
 
-          <div className="relative">
-            {/* Dashed line connector on desktop */}
-            <div className="hidden md:block absolute top-1/2 left-16 right-16 h-0.5 border-t-2 border-dashed border-[#8B5E3C]/30 -translate-y-1/2 z-0" />
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-12 lg:gap-16 relative z-10">
-              {/* Step 1 */}
-              <FadeIn delay={0.05} className="flex flex-col items-center text-center space-y-4">
-                <div className="relative">
-                  {/* Circle craft gradient indicator */}
-                  <span className="w-8 h-8 rounded-full bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] text-white font-extrabold text-sm flex items-center justify-center absolute -top-3 -right-3 border-4 border-white shadow-xs">
-                    1
-                  </span>
-                  <div className="w-20 h-20 rounded-full bg-[#FFF7F0] border-2 border-[#F5E6D3] text-[#8B5E3C] flex items-center justify-center shadow-md">
-                    <Upload className="w-8 h-8" />
-                  </div>
-                </div>
-                <h3 className="font-poppins font-bold text-lg text-[#5C3B28]">
-                  Upload Your File
-                </h3>
-                <p className="text-sm text-gray-500 max-w-xs leading-relaxed font-sans">
-                  Drag and drop your CAD export files. We validate geometries, check bounding dimensions, and prepare model calculations.
-                </p>
-              </FadeIn>
-
-              {/* Step 2 */}
-              <FadeIn delay={0.1} className="flex flex-col items-center text-center space-y-4">
-                <div className="relative">
-                  <span className="w-8 h-8 rounded-full bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] text-white font-extrabold text-sm flex items-center justify-center absolute -top-3 -right-3 border-4 border-white shadow-xs">
-                    2
-                  </span>
-                  <div className="w-20 h-20 rounded-full bg-[#FFF7F0] border-2 border-[#F5E6D3] text-[#FF7A3D] flex items-center justify-center shadow-md">
-                    <FileText className="w-8 h-8" />
-                  </div>
-                </div>
-                <h3 className="font-poppins font-bold text-lg text-[#5C3B28]">
-                  Get Your Quote
-                </h3>
-                <p className="text-sm text-gray-500 max-w-xs leading-relaxed font-sans">
-                  Choose layer resolutions and plastic fills. Our staff prices material costs with exact print-duration estimates.
-                </p>
-              </FadeIn>
-
-              {/* Step 3 */}
-              <FadeIn delay={0.15} className="flex flex-col items-center text-center space-y-4">
-                <div className="relative">
-                  <span className="w-8 h-8 rounded-full bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] text-white font-extrabold text-sm flex items-center justify-center absolute -top-3 -right-3 border-4 border-white shadow-xs">
-                    3
-                  </span>
-                  <div className="w-20 h-20 rounded-full bg-[#FFF7F0] border-2 border-[#F5E6D3] text-[#2EE6A6] flex items-center justify-center shadow-md">
-                    <Package className="w-8 h-8" />
-                  </div>
-                </div>
-                <h3 className="font-poppins font-bold text-lg text-[#5C3B28]">
-                  We Print and Deliver
-                </h3>
-                <p className="text-sm text-gray-500 max-w-xs leading-relaxed font-sans">
-                  Approve the quotation invoice, monitor real-time printing stages on your dashboard, and receive secure delivery at your doorstep.
-                </p>
-              </FadeIn>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 5 — STATS BAR */}
-      <section className="bg-[#8B5E3C] text-white py-12 border-y border-[#5C3B28]/20" id="bdfab-stats-bar">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-4 divide-y divide-white/10 md:divide-y-0 md:divide-x divide-white/20">
-            {/* Stat 1 */}
-            <div className="text-center py-4 md:py-0">
-              <div className="font-poppins font-extrabold text-3xl sm:text-4xl text-white">
-                500+
-              </div>
-              <div className="text-xs sm:text-sm text-[#F5E6D3] font-semibold tracking-wider uppercase mt-1">
-                Products In Catalog
-              </div>
-            </div>
-
-            {/* Stat 2 */}
-            <div className="text-center py-4 md:py-0">
-              <div className="font-poppins font-extrabold text-3xl sm:text-4xl text-white">
-                1000+
-              </div>
-              <div className="text-xs sm:text-sm text-[#F5E6D3] font-semibold tracking-wider uppercase mt-1">
-                Prints Delivered
-              </div>
-            </div>
-
-            {/* Stat 3 */}
-            <div className="text-center py-4 md:py-0">
-              <div className="font-poppins font-extrabold text-3xl sm:text-4xl text-white">
-                50+
-              </div>
-              <div className="text-xs sm:text-sm text-[#F5E6D3] font-semibold tracking-wider uppercase mt-1">
-                B2B Clients
-              </div>
-            </div>
-
-            {/* Stat 4 */}
-            <div className="text-center py-4 md:py-0">
-              <div className="font-poppins font-extrabold text-3xl sm:text-4xl text-[#2EE6A6]">
-                99%
-              </div>
-              <div className="text-xs sm:text-sm text-[#F5E6D3] font-semibold tracking-wider uppercase mt-1">
-                Satisfaction Rate
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 6 — CTA BANNER */}
-      <section className="py-24 bg-[#FFF7F0]" id="bdfab-cta-banner">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <FadeIn className="relative rounded-3xl bg-gradient-to-br from-[#8B5E3C] to-[#FF7A3D] p-12 text-center text-white space-y-6 shadow-xl overflow-hidden border border-white/10">
-            {/* Floating ambient decor dots */}
-            <div className="absolute top-2 left-2 w-32 h-32 rounded-full bg-white/5 blur-xl pointer-events-none" />
-            <div className="absolute bottom-4 right-4 w-40 h-40 rounded-full bg-black/10 blur-xl pointer-events-none" />
-
-            <h2 className="font-poppins font-extrabold text-2xl sm:text-3xl md:text-4xl text-white tracking-tight leading-tight max-w-2xl mx-auto relative z-10">
-              Ready to Bring Your Idea to Life?
-            </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             
-            <p className="text-white/80 max-w-xl mx-auto font-sans text-sm sm:text-base relative z-10 leading-relaxed">
-              Upload your 3D CAD schematic or contact our design assistants today. Experience rapid production turnarounds with absolute dimensional reliability.
-            </p>
+            {/* Step 1 */}
+            <FadeIn delay={0.05} className="pixel-box p-6 bg-[#FFF7F0] text-center space-y-4">
+              <div className="w-14 h-14 bg-[#FFB84D] border-3 border-[#1C1410] shadow-[3px_3px_0px_#1C1410] mx-auto flex items-center justify-center">
+                <Upload className="w-7 h-7 text-[#1C1410]" />
+              </div>
+              <div className="font-pixel text-xs text-[#FF7A3D] font-bold">STEP 01</div>
+              <h3 className="font-pixel font-bold text-xl text-[#1C1410]">Upload Your File</h3>
+              <p className="text-sm text-gray-700 font-sans font-medium leading-relaxed">
+                Drag and drop your STL, OBJ, or STEP models. Our automated analyzer checks mesh integrity and bounding dimensions.
+              </p>
+            </FadeIn>
 
-            <div className="pt-4 relative z-10">
+            {/* Step 2 */}
+            <FadeIn delay={0.1} className="pixel-box p-6 bg-[#FFF7F0] text-center space-y-4">
+              <div className="w-14 h-14 bg-[#00E5FF] border-3 border-[#1C1410] shadow-[3px_3px_0px_#1C1410] mx-auto flex items-center justify-center">
+                <FileText className="w-7 h-7 text-[#1C1410]" />
+              </div>
+              <div className="font-pixel text-xs text-[#00E5FF] font-bold">STEP 02</div>
+              <h3 className="font-pixel font-bold text-xl text-[#1C1410]">Get Instant Quote</h3>
+              <p className="text-sm text-gray-700 font-sans font-medium leading-relaxed">
+                Select plastic density and layer heights. Receive explicit cost breakdowns and print duration estimates.
+              </p>
+            </FadeIn>
+
+            {/* Step 3 */}
+            <FadeIn delay={0.15} className="pixel-box p-6 bg-[#FFF7F0] text-center space-y-4">
+              <div className="w-14 h-14 bg-[#2EE6A6] border-3 border-[#1C1410] shadow-[3px_3px_0px_#1C1410] mx-auto flex items-center justify-center">
+                <Package className="w-7 h-7 text-[#1C1410]" />
+              </div>
+              <div className="font-pixel text-xs text-[#2EE6A6] font-bold">STEP 03</div>
+              <h3 className="font-pixel font-bold text-xl text-[#1C1410]">Print & Deliver</h3>
+              <p className="text-sm text-gray-700 font-sans font-medium leading-relaxed">
+                Confirm your order, track live print progress status in your dashboard, and receive secure delivery.
+              </p>
+            </FadeIn>
+          </div>
+        </div>
+      </section>
+
+      {/* ════════════════════════════════════════════════════════════
+          SECTION 5 — STATS BOARD
+          ════════════════════════════════════════════════════════════ */}
+      <section className="bg-[#8B5E3C] border-b-4 border-[#1C1410] text-white py-12" id="bdfab-stats-bar">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+            
+            <div className="pixel-box p-4 bg-[#5C3B28] text-white">
+              <div className="font-pixel font-bold text-3xl text-[#FFB84D]">500+</div>
+              <div className="text-xs font-bold uppercase tracking-wider text-gray-200 mt-1 font-sans">Catalog Items</div>
+            </div>
+
+            <div className="pixel-box p-4 bg-[#5C3B28] text-white">
+              <div className="font-pixel font-bold text-3xl text-[#00E5FF]">1000+</div>
+              <div className="text-xs font-bold uppercase tracking-wider text-gray-200 mt-1 font-sans">Prints Delivered</div>
+            </div>
+
+            <div className="pixel-box p-4 bg-[#5C3B28] text-white">
+              <div className="font-pixel font-bold text-3xl text-[#FF7A3D]">50+</div>
+              <div className="text-xs font-bold uppercase tracking-wider text-gray-200 mt-1 font-sans">B2B Clients</div>
+            </div>
+
+            <div className="pixel-box p-4 bg-[#5C3B28] text-white">
+              <div className="font-pixel font-bold text-3xl text-[#2EE6A6]">99%</div>
+              <div className="text-xs font-bold uppercase tracking-wider text-gray-200 mt-1 font-sans">Satisfaction Rate</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ════════════════════════════════════════════════════════════
+          SECTION 6 — CTA BANNER
+          ════════════════════════════════════════════════════════════ */}
+      <section className="py-20 bg-[#FFF8F0]" id="bdfab-cta-banner">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <FadeIn className="pixel-box-dark p-10 text-center space-y-5 bg-[#1C1410]">
+            <span className="pixel-badge pixel-badge-gold font-pixel text-xs font-bold">
+              START FABRICATION
+            </span>
+            <h2 className="font-pixel font-bold text-2xl sm:text-3xl text-white uppercase tracking-wider">
+              Ready To Bring Your Ideas To Reality?
+            </h2>
+            <p className="text-gray-300 text-sm sm:text-base max-w-xl mx-auto font-sans font-medium leading-relaxed">
+              Upload your 3D CAD schematic or consult our fabrication team today. Experience rapid turnarounds with exact physical precision.
+            </p>
+            <div className="pt-2">
               <Link
                 href="/custom-print/upload"
-                className="px-8 py-4 bg-white text-[#8B5E3C] font-extrabold text-sm sm:text-base rounded-full hover:bg-[#FFF7F0] hover:text-[#FF7A3D] transition-all hover:shadow-lg active:scale-95 inline-block cursor-pointer shadow-md"
+                className="pixel-btn text-base px-8 py-3.5 inline-flex items-center gap-2"
                 id="cta-bottom-action"
               >
-                Start Custom Print
+                <Trophy className="w-5 h-5 text-[#FFB84D]" />
+                <span>Start Custom Print Quest</span>
               </Link>
             </div>
           </FadeIn>

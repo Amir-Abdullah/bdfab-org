@@ -41,6 +41,25 @@ export default function RegisterPage() {
     },
   });
 
+  const formatAuthError = (err: any): string => {
+    if (!err) return 'An error occurred during registration.';
+    let raw: string;
+    if (typeof err === 'string') {
+      raw = err;
+    } else if (typeof err.message === 'string') {
+      raw = err.message;
+    } else if (typeof err.msg === 'string') {
+      raw = err.msg;
+    } else {
+      try {
+        raw = JSON.stringify(err);
+      } catch {
+        raw = String(err);
+      }
+    }
+    return raw;
+  };
+
   const onSubmit = async (values: RegisterInput) => {
     setLoading(true);
     setAuthError(null);
@@ -58,7 +77,7 @@ export default function RegisterPage() {
       });
 
       if (error) {
-        setAuthError(error.message);
+        setAuthError(formatAuthError(error));
         setLoading(false);
         return;
       }
@@ -68,7 +87,7 @@ export default function RegisterPage() {
       }
     } catch (err: any) {
       console.error('Registration error:', err);
-      setAuthError('An error occurred during registration. Please check your credentials and try again.');
+      setAuthError(formatAuthError(err));
     } finally {
       setLoading(false);
     }
@@ -113,7 +132,7 @@ export default function RegisterPage() {
 
       {authError && (
         <div className="p-3 bg-red-50 border border-red-200 text-xs text-[#FF4D6D] rounded-xl font-medium">
-          {authError}
+          {typeof authError === 'string' ? authError : JSON.stringify(authError)}
         </div>
       )}
 

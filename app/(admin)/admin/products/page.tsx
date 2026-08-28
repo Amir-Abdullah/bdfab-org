@@ -328,9 +328,10 @@ export default function AdminProductsPage() {
     setTimeout(() => setSaveToast(null), 4000);
   };
 
-  const getStatusBadge = (stat: string) => {
+  const getStatusBadge = (stat?: string) => {
+    const status = (stat || 'ACTIVE').toUpperCase();
     let style = '';
-    switch (stat.toUpperCase()) {
+    switch (status) {
       case 'ACTIVE':
         style = 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-450';
         break;
@@ -345,7 +346,7 @@ export default function AdminProductsPage() {
     }
     return (
       <span className={`text-[9px] font-extrabold uppercase px-2.5 py-0.5 rounded-md tracking-wider ${style}`}>
-        {stat}
+        {status}
       </span>
     );
   };

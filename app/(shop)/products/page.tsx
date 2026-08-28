@@ -114,12 +114,32 @@ export default function ProductsPage() {
       }
 
       const response = await fetch(`/api/v1/products?${params.toString()}`);
-      const data = await response.json();
+      const resData = await response.json();
       
-      if (data.success) {
-        setProducts(data.products);
+      if (resData.success && (resData.data || resData.products)) {
+        const rawList = resData.data || resData.products || [];
+        const formatted: Product[] = rawList.map((item: any) => ({
+          id: item.id,
+          name: item.name || item.title,
+          slug: item.slug,
+          categoryId: item.categoryId || item.category?.id || '3d-printing',
+          categoryName: item.categoryName || item.category?.name || '3D Printing',
+          description: item.description || '',
+          shortDescription: item.shortDescription || item.description || '',
+          price: typeof item.price === 'number' ? item.price : Number(item.basePrice || 0),
+          images: Array.isArray(item.images) && item.images.length > 0
+            ? item.images.map((img: any) => typeof img === 'string' ? img : img.imageUrl)
+            : [item.primaryImage?.imageUrl || 'https://picsum.photos/seed/bdfab/600/600'],
+          materials: Array.isArray(item.materials) ? item.materials : (item.material ? [item.material] : ['PLA']),
+          rating: typeof item.rating === 'number' ? item.rating : Number(item.averageRating || 5),
+          specifications: item.specifications || {},
+          variants: item.variants || [],
+          reviews: item.reviews || [],
+          featured: Boolean(item.isFeatured || item.featured),
+        }));
+        setProducts(formatted);
       } else {
-        console.error('API responded with error:', data.error);
+        console.error('API responded with error:', resData.error);
       }
     } catch (err) {
       console.error('Failed to load products:', err);

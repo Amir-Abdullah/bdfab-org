@@ -53,10 +53,41 @@ export default function ProductDetailPage() {
     setError(null);
     try {
       const response = await fetch(`/api/v1/products/${encodeURIComponent(slug)}`);
-      const data = await response.json();
+      const resData = await response.json();
       
-      if (data.success && data.product) {
-        const prod = data.product as Product;
+      if (resData.success && (resData.data || resData.product)) {
+        const item = resData.data || resData.product;
+        const prod: Product = {
+          id: item.id,
+          name: item.name || item.title,
+          slug: item.slug,
+          categoryId: item.categoryId || item.category?.id || '3d-printing',
+          categoryName: item.categoryName || item.category?.name || '3D Printing',
+          description: item.description || '',
+          shortDescription: item.shortDescription || item.description || '',
+          price: typeof item.price === 'number' ? item.price : Number(item.basePrice || 0),
+          images: Array.isArray(item.images) && item.images.length > 0
+            ? item.images.map((img: any) => typeof img === 'string' ? img : img.imageUrl)
+            : [item.primaryImage?.imageUrl || 'https://picsum.photos/seed/bdfab/600/600'],
+          materials: Array.isArray(item.materials) ? item.materials : (item.material ? [item.material] : ['PLA']),
+          rating: typeof item.rating === 'number' ? item.rating : Number(item.averageRating || 5),
+          specifications: item.specifications || {},
+          variants: (item.variants || []).map((v: any) => ({
+            id: v.id,
+            name: v.name || v.variantName || 'Standard',
+            priceDelta: typeof v.priceDelta === 'number' ? v.priceDelta : Math.max(0, Number(v.price || 0) - Number(item.basePrice || 0)),
+            stock: v.stockQuantity || v.stock || 10,
+          })),
+          reviews: (item.reviews || []).map((r: any) => ({
+            id: r.id,
+            userName: r.user ? `${r.user.firstName || 'Verified Customer'}` : (r.userName || 'Verified Buyer'),
+            rating: r.rating,
+            comment: r.comment || r.title || '',
+            date: new Date(r.createdAt || Date.now()).toLocaleDateString(),
+          })),
+          featured: Boolean(item.isFeatured || item.featured),
+        };
+
         setProduct(prod);
         
         // Pick top variant as default
@@ -66,16 +97,37 @@ export default function ProductDetailPage() {
           setSelectedVariant(null);
         }
 
-        // Fetch related products of identical category from general listing
+        // Fetch related products of identical category
         const listingResponse = await fetch(`/api/v1/products?category=${encodeURIComponent(prod.categoryId)}`);
         const listingData = await listingResponse.json();
         
-        if (listingData.success && listingData.products) {
-          const matching = (listingData.products as Product[]).filter(p => p.id !== prod.id);
+        if (listingData.success && (listingData.data || listingData.products)) {
+          const rawRelated = listingData.data || listingData.products || [];
+          const matching = rawRelated
+            .filter((p: any) => p.id !== prod.id)
+            .map((p: any) => ({
+              id: p.id,
+              name: p.name || p.title,
+              slug: p.slug,
+              categoryId: p.categoryId || p.category?.id || '3d-printing',
+              categoryName: p.categoryName || p.category?.name || '3D Printing',
+              description: p.description || '',
+              shortDescription: p.shortDescription || p.description || '',
+              price: typeof p.price === 'number' ? p.price : Number(p.basePrice || 0),
+              images: Array.isArray(p.images) && p.images.length > 0
+                ? p.images.map((img: any) => typeof img === 'string' ? img : img.imageUrl)
+                : [p.primaryImage?.imageUrl || 'https://picsum.photos/seed/bdfab/600/600'],
+              materials: Array.isArray(p.materials) ? p.materials : (p.material ? [p.material] : ['PLA']),
+              rating: typeof p.rating === 'number' ? p.rating : Number(p.averageRating || 5),
+              specifications: p.specifications || {},
+              variants: p.variants || [],
+              reviews: p.reviews || [],
+              featured: Boolean(p.isFeatured || p.featured),
+            }));
           setRelatedProducts(matching.slice(0, 4));
         }
       } else {
-        setError(data.error || 'The requested product page is unavailable');
+        setError(resData.error?.message || resData.error || 'The requested product page is unavailable');
       }
     } catch (err) {
       console.error('Error fetching details:', err);

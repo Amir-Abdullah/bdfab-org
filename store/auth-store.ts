@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
 import { supabase } from '@/lib/supabase-client';
 import axios from 'axios';
 
@@ -23,55 +24,85 @@ interface AuthState {
   logout: () => Promise<void>;
 }
 
-export const useAuthStore = create<AuthState>((set, get) => ({
-  user: null,
-  sessionToken: null,
-  loading: true,
-  initialize: async () => {
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session) {
-        const profile = await get().fetchAndSetProfile(session.access_token);
-        set({ user: profile, sessionToken: session.access_token, loading: false });
-      } else {
-        set({ user: null, sessionToken: null, loading: false });
-      }
-    } catch (err) {
-      console.error('Error initializing auth store:', err);
-      set({ user: null, sessionToken: null, loading: false });
-    }
-
-    // Set up auth state change listener
-    supabase.auth.onAuthStateChange(async (event, session) => {
-      if (session) {
-        const currentToken = get().sessionToken;
-        if (session.access_token !== currentToken) {
-          const profile = await get().fetchAndSetProfile(session.access_token);
-          set({ user: profile, sessionToken: session.access_token, loading: false });
+export const useAuthStore = create<AuthState>()(
+  persist(
+    (set, get) => ({
+      user: null,
+      sessionToken: null,
+      loading: true,
+      initialize: async () => {
+        try {
+          const { data: { session } } = await supabase.auth.getSession();
+          if (session) {
+            const profile = await get().fetchAndSetProfile(session.access_token);
+            if (profile) {
+              get().setSession(session.access_token, profile);
+            }
+          }
+        } catch (err) {
+          console.error('Error initializing auth store:', err);
+        } finally {
+          set({ loading: false });
         }
-      } else {
+
+        // Set up auth state change listener
+        supabase.auth.onAuthStateChange(async (event, session) => {
+          if (session) {
+            const currentToken = get().sessionToken;
+            if (session.access_token !== currentToken) {
+              const profile = await get().fetchAndSetProfile(session.access_token);
+              if (profile) {
+                get().setSession(session.access_token, profile);
+              }
+            }
+          }
+        });
+      },
+      setSession: (sessionToken, user) => {
+        if (typeof document !== 'undefined') {
+          if (sessionToken && user) {
+            document.cookie = 'bdfab-session=active; path=/; max-age=86400; SameSite=Lax';
+          } else {
+            document.cookie = 'bdfab-session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+          }
+        }
+        set({ sessionToken, user, loading: false });
+      },
+      fetchAndSetProfile: async (token) => {
+        try {
+          const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+          const res = await axios.get(`${apiUrl}/auth/me`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (res.data?.success) {
+            return res.data.data;
+          }
+          return null;
+        } catch (err: any) {
+          if (err?.response?.status === 401) {
+            console.warn('Profile authentication check returned 401 (Unauthorized). Returning null fallback.');
+          } else {
+            console.error('Error fetching user profile:', err?.message || err);
+          }
+          return null;
+        }
+      },
+      logout: async () => {
+        if (typeof document !== 'undefined') {
+          document.cookie = 'bdfab-session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+        }
+        try {
+          await supabase.auth.signOut();
+        } catch (e) {
+          // ignore signout errors
+        }
         set({ user: null, sessionToken: null, loading: false });
-      }
-    });
-  },
-  setSession: (sessionToken, user) => set({ sessionToken, user }),
-  fetchAndSetProfile: async (token) => {
-    try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
-      const res = await axios.get(`${apiUrl}/auth/me`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.data?.success) {
-        return res.data.data;
-      }
-      return null;
-    } catch (err) {
-      console.error('Error fetching user profile:', err);
-      return null;
+      },
+    }),
+    {
+      name: 'bdfab-auth-storage',
+      storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({ user: state.user, sessionToken: state.sessionToken }),
     }
-  },
-  logout: async () => {
-    await supabase.auth.signOut();
-    set({ user: null, sessionToken: null });
-  },
-}));
+  )
+);

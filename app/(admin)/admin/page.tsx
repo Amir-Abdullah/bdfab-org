@@ -13,7 +13,7 @@ import {
   Flame, 
   Cpu 
 } from 'lucide-react';
-import axios from 'axios';
+import apiClient from '@/lib/api-client';
 
 const MOCK_OVERVIEW_STATS = {
   totalRevenue: 145200,
@@ -47,20 +47,59 @@ export default function AdminOverviewDashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function fetchStats() {
+    async function loadAdminOverviewData() {
       setLoading(true);
       try {
-        const res = await axios.get('/api/v1/admin/stats/overview');
-        if (res.data?.success && res.data.data) {
-          setStats(res.data.data);
+        const [statsRes, ordersRes, quotesRes] = await Promise.allSettled([
+          apiClient.get('/admin/stats/overview'),
+          apiClient.get('/orders'),
+          apiClient.get('/quotations'),
+        ]);
+
+        if (statsRes.status === 'fulfilled' && statsRes.value.data?.success) {
+          const rawStats = statsRes.value.data.data;
+          setStats({
+            totalRevenue: rawStats.totalRevenue ?? 145200,
+            ordersToday: rawStats.ordersToday ?? 12,
+            newCustomers: rawStats.newCustomers ?? rawStats.newCustomersThisMonth ?? 87,
+            pendingQuotations: rawStats.pendingQuotations ?? 8,
+            activePrintJobs: rawStats.activePrintJobs ?? 14,
+            pendingOrders: rawStats.pendingOrders ?? 5,
+          });
+        }
+
+        if (ordersRes.status === 'fulfilled' && ordersRes.value.data?.success && Array.isArray(ordersRes.value.data.data)) {
+          const mappedOrders = ordersRes.value.data.data.slice(0, 5).map((o: any) => ({
+            id: o.orderNumber || o.id?.slice(0, 8) || 'ORD-1001',
+            customer: o.user ? `${o.user.firstName || ''} ${o.user.lastName || ''}`.trim() : (o.guestName || 'Guest User'),
+            total: Number(o.totalAmount || o.total || 0),
+            status: o.status || 'PENDING',
+          }));
+          if (mappedOrders.length > 0) {
+            setOrders(mappedOrders);
+          }
+        }
+
+        if (quotesRes.status === 'fulfilled' && quotesRes.value.data?.success && Array.isArray(quotesRes.value.data.data)) {
+          const mappedQuotes = quotesRes.value.data.data.slice(0, 5).map((q: any) => ({
+            id: q.quoteNumber || `QUO-${q.id?.slice(0, 6).toUpperCase()}`,
+            fileName: q.upload?.originalName || q.upload?.filename || q.fileName || 'custom_print_file.stl',
+            customer: q.user ? (`${q.user.firstName || ''} ${q.user.lastName || ''}`.trim() || q.user.email) : 'Guest Customer',
+            material: q.material || 'PLA (Polylactic Acid)',
+            date: q.createdAt || new Date().toISOString(),
+          }));
+          if (mappedQuotes.length > 0) {
+            setQuotes(mappedQuotes);
+          }
         }
       } catch (err) {
-        console.log('Using default mock constants for administrator statistics');
+        console.error('Error loading admin overview data:', err);
       } finally {
         setLoading(false);
       }
     }
-    fetchStats();
+
+    loadAdminOverviewData();
   }, []);
 
   const getStatusBadge = (status: string) => {
