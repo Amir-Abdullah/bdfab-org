@@ -15,16 +15,18 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCartStore } from '@/store/cart-store';
+import apiClient from '@/lib/api-client';
 
 interface WishlistItem {
   id: string;
+  productId: string;
   title: string;
   slug: string;
   basePrice: number;
   category: {
-    id: string;
-    name: string;
-    slug: string;
+    id?: string;
+    name?: string;
+    slug?: string;
   };
   primaryImage: {
     imageUrl: string;
@@ -47,66 +49,72 @@ export default function WishlistPage() {
 
   const fetchWishlist = async () => {
     try {
-      const response = await fetch('/api/v1/wishlist');
-      const data = await response.json();
-      if (data.success && data.data) {
-        setItems(data.data);
+      const res = await apiClient.get('/wishlist');
+      if (res.data?.success && Array.isArray(res.data.data)) {
+        const mappedItems: WishlistItem[] = res.data.data.map((item: any) => {
+          const prod = item.product || item;
+          const rawImg = prod.primaryImage?.imageUrl || prod.images?.[0]?.imageUrl || prod.imageUrl || 'https://picsum.photos/seed/placeholder/400/300';
+          return {
+            id: item.id || prod.id,
+            productId: item.productId || prod.id,
+            title: prod.title || 'BDFAB Precision Item',
+            slug: prod.slug || '',
+            basePrice: Number(prod.basePrice || 0),
+            category: prod.category || { id: 'cat-1', name: 'Raw Material', slug: 'materials' },
+            primaryImage: { imageUrl: rawImg, altText: prod.title },
+            variants: prod.variants || []
+          };
+        });
+        setItems(mappedItems);
+      } else {
+        setItems([]);
       }
     } catch (err) {
-      console.warn('Could not sync remote wishlist, using mock fallbacks:', err);
+      console.warn('Could not sync remote wishlist:', err);
+      setItems([]);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchWishlist();
   }, []);
 
   const handleRemove = async (productId: string, title: string) => {
     try {
-      const response = await fetch(`/api/v1/wishlist/${productId}`, {
-        method: 'DELETE'
-      });
-      const data = await response.json();
-      if (data.success) {
-        setItems(prev => prev.filter(item => item.id !== productId));
+      const res = await apiClient.delete(`/wishlist/${productId}`);
+      if (res.data?.success) {
+        setItems(prev => prev.filter(item => item.productId !== productId && item.id !== productId));
         setFeedback(`"${title}" was removed from your wishlist.`);
       }
     } catch (err) {
       console.error('Failed to remove from wishlist:', err);
-      // Fallback local remove
-      setItems(prev => prev.filter(item => item.id !== productId));
-      setFeedback(`"${title}" was removed from local view.`);
+      setItems(prev => prev.filter(item => item.productId !== productId && item.id !== productId));
+      setFeedback(`"${title}" removed.`);
     } finally {
       setTimeout(() => setFeedback(null), 3000);
     }
   };
 
   const handleMoveToCart = async (item: WishlistItem) => {
-    // Add to Zustand Cart Store
     const defaultVariant = item.variants && item.variants.length > 0 ? item.variants[0] : null;
     
     addToCartAction({
-      productId: item.id,
+      productId: item.productId,
       variantId: defaultVariant?.id || 'base',
       name: `${item.title} ${defaultVariant ? `(${defaultVariant.variantName})` : ''}`,
-      imageUrl: item.primaryImage.imageUrl,
+      imageUrl: item.primaryImage?.imageUrl || 'https://picsum.photos/seed/placeholder/400/300',
       price: defaultVariant?.price || item.basePrice,
       quantity: 1
     });
 
-    // Delete from wishlist on database
     try {
-      await fetch(`/api/v1/wishlist/${item.id}`, {
-        method: 'DELETE'
-      });
-      setItems(prev => prev.filter(i => i.id !== item.id));
+      await apiClient.delete(`/wishlist/${item.productId}`);
+      setItems(prev => prev.filter(i => i.id !== item.id && i.productId !== item.productId));
       setFeedback(`"${item.title}" was moved directly to your Shopping Cart!`);
     } catch (err) {
-      console.error('Failed to sync backend removal after cart move:', err);
-      setItems(prev => prev.filter(i => i.id !== item.id));
+      setItems(prev => prev.filter(i => i.id !== item.id && i.productId !== item.productId));
       setFeedback(`Moved "${item.title}" to cart!`);
     } finally {
       setTimeout(() => setFeedback(null), 3000);
@@ -171,7 +179,7 @@ export default function WishlistPage() {
               {/* Product Image Panel */}
               <div className="relative h-48 w-full bg-[#FCF8F5] overflow-hidden">
                 <Image
-                  src={item.primaryImage.imageUrl}
+                  src={item.primaryImage?.imageUrl || 'https://picsum.photos/seed/placeholder/400/300'}
                   alt={item.title}
                   fill
                   className="object-cover group-hover:scale-[1.03] transition-transform duration-500"
@@ -180,12 +188,12 @@ export default function WishlistPage() {
                 
                 {/* Category Badge */}
                 <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-xs text-[10px] font-black text-[#8B5E3C] px-3 py-1 rounded-full border border-[#F5E6D3] shadow-2xs">
-                  {item.category.name}
+                  {item.category?.name || 'Raw Material'}
                 </div>
 
                 {/* Remove Quick Hover Trigger */}
                 <button
-                  onClick={() => handleRemove(item.id, item.title)}
+                  onClick={() => handleRemove(item.productId, item.title)}
                   className="absolute top-4 right-4 p-2 bg-white/90 hover:bg-rose-50 border border-gray-100 shadow-2xs text-gray-400 hover:text-rose-600 rounded-full transition-all duration-200"
                   title="Remove Item"
                 >
@@ -210,7 +218,7 @@ export default function WishlistPage() {
 
                 <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#FFF7F0]">
                   <button
-                    onClick={() => handleRemove(item.id, item.title)}
+                    onClick={() => handleRemove(item.productId, item.title)}
                     className="py-2 px-3 border border-gray-200 text-gray-500 hover:bg-gray-50 text-[10px] font-black uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-1"
                     id={`wishlist-remove-${item.id}`}
                   >

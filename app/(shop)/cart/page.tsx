@@ -105,14 +105,55 @@ export default function CartPage() {
                     />
                   </div>
                   <div>
-                    <h3 className="font-poppins font-bold text-[#5C3B28] text-base hover:text-[#FF7A3D] transition-colors">
-                      {item.name}
-                    </h3>
-                    {item.variantId && item.variantId !== 'base' && (
-                      <p className="text-xs font-semibold text-[#8B5E3C] mt-1 bg-[#FFF7F0] px-2.5 py-0.5 rounded-full inline-block">
-                        Variant: {item.variantId}
-                      </p>
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-poppins font-bold text-[#5C3B28] text-base hover:text-[#FF7A3D] transition-colors">
+                        {item.name}
+                      </h3>
+                      {item.isEstimated && (
+                        <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full">
+                          Estimated Price
+                        </span>
+                      )}
+                    </div>
+
+                    {item.customPrintDetails ? (
+                      <div className="mt-1.5 space-y-1">
+                        <div className="flex flex-wrap gap-1.5 text-[11px] text-[#8B5E3C]">
+                          {item.customPrintDetails.material && (
+                            <span className="bg-[#FFF7F0] border border-[#E7D7C9] px-2 py-0.5 rounded-md font-semibold">
+                              {item.customPrintDetails.material}
+                            </span>
+                          )}
+                          {item.customPrintDetails.color && (
+                            <span className="bg-[#FFF7F0] border border-[#E7D7C9] px-2 py-0.5 rounded-md">
+                              {item.customPrintDetails.color}
+                            </span>
+                          )}
+                          {item.customPrintDetails.infill !== undefined && (
+                            <span className="bg-[#FFF7F0] border border-[#E7D7C9] px-2 py-0.5 rounded-md">
+                              {item.customPrintDetails.infill}% Infill
+                            </span>
+                          )}
+                          {item.customPrintDetails.estimatedWeightG && (
+                            <span className="bg-[#FFF7F0] border border-[#E7D7C9] px-2 py-0.5 rounded-md font-mono">
+                              ~{item.customPrintDetails.estimatedWeightG}g
+                            </span>
+                          )}
+                        </div>
+                        {item.customPrintDetails.disclaimer && (
+                          <p className="text-[10px] text-amber-700 italic">
+                            * {item.customPrintDetails.disclaimer}
+                          </p>
+                        )}
+                      </div>
+                    ) : (
+                      item.variantId && item.variantId !== 'base' && (
+                        <p className="text-xs font-semibold text-[#8B5E3C] mt-1 bg-[#FFF7F0] px-2.5 py-0.5 rounded-full inline-block">
+                          Variant: {item.variantId}
+                        </p>
+                      )
                     )}
+
                     <p className="text-sm font-bold text-[#FF7A3D] mt-2 font-mono">
                       {item.price.toFixed(2)} BDT
                     </p>

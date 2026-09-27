@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCartStore } from '@/store/cart-store';
+import apiClient from '@/lib/api-client';
 
 interface WishlistItem {
   id: string; // Wishlist item Row ID
@@ -46,11 +47,10 @@ export default function ShopWishlistPage() {
 
   const fetchWishlist = async () => {
     try {
-      const response = await fetch('/api/v1/wishlist');
-      const data = await response.json();
-      if (data.success && data.data) {
+      const res = await apiClient.get('/wishlist');
+      if (res.data?.success && Array.isArray(res.data.data)) {
         // Handle polymorphic schema mapping for both direct product format and nested product format safely
-        const mappedItems: WishlistItem[] = data.data.map((item: any) => {
+        const mappedItems: WishlistItem[] = res.data.data.map((item: any) => {
           if (item.product) {
             return {
               id: item.id, // backend row ID for deletion
@@ -75,36 +75,34 @@ export default function ShopWishlistPage() {
           };
         });
         setItems(mappedItems);
+      } else {
+        setItems([]);
       }
     } catch (err) {
-      console.warn('Could not sync remote wishlist, using mock fallbacks:', err);
+      console.warn('Could not sync remote wishlist:', err);
+      setItems([]);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchWishlist();
   }, []);
 
-  const handleRemove = async (rowId: string, title: string) => {
+  const handleRemove = async (productId: string, title: string) => {
     try {
-      const response = await fetch(`/api/v1/wishlist/${rowId}`, {
-        method: 'DELETE'
-      });
-      const data = await response.json();
-      if (data.success) {
-        setItems(prev => prev.filter(item => item.id !== rowId));
+      const res = await apiClient.delete(`/wishlist/${productId}`);
+      if (res.data?.success) {
+        setItems(prev => prev.filter(item => item.productId !== productId && item.id !== productId));
         setFeedback(`"${title}" was removed from your wishlist.`);
       } else {
-        // Fallback local remove
-        setItems(prev => prev.filter(item => item.id !== rowId));
+        setItems(prev => prev.filter(item => item.productId !== productId && item.id !== productId));
         setFeedback(`"${title}" was removed.`);
       }
     } catch (err) {
       console.error('Failed to remove from wishlist:', err);
-      setItems(prev => prev.filter(item => item.id !== rowId));
+      setItems(prev => prev.filter(item => item.productId !== productId && item.id !== productId));
       setFeedback(`"${title}" was removed from the view.`);
     } finally {
       setTimeout(() => setFeedback(null), 3000);

@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { Package, Search, Filter, RefreshCw, ShoppingBag } from 'lucide-react';
-import axios from 'axios';
+import apiClient from '@/lib/api-client';
 
 const MOCK_ORDERS = [
   { id: 'ORD-9482', orderDate: '2026-06-02T10:00:00Z', itemsCount: 2, totalPrice: 4500, paymentMethod: 'Card (SSL)', orderStatus: 'PRINTING' },
@@ -23,7 +23,7 @@ export default function MyOrdersPage() {
     }
     try {
       const qParam = status !== 'ALL' ? `?status=${status.toLowerCase()}` : '';
-      const res = await axios.get(`/api/v1/orders${qParam}`);
+      const res = await apiClient.get(`/orders${qParam}`);
       if (res.data?.success && res.data.data) {
         setOrders(res.data.data);
       } else {

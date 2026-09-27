@@ -15,7 +15,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import axios from 'axios';
+import apiClient from '@/lib/api-client';
 import Image from 'next/image';
 
 const MOCK_CATEGORIES = [
@@ -128,17 +128,17 @@ export default function AdminProductsPage() {
     setLoading(true);
     try {
       // Products fetch
-      const resP = await axios.get('/api/v1/products');
+      const resP = await apiClient.get('/products');
       if (resP.data?.success && resP.data.data) {
         setProducts(resP.data.data);
       }
       // Categories fetch
-      const resC = await axios.get('/api/v1/categories');
+      const resC = await apiClient.get('/categories');
       if (resC.data?.success && resC.data.data) {
         setCategories(resC.data.data);
       }
       // Brands fetch
-      const resB = await axios.get('/api/v1/brands');
+      const resB = await apiClient.get('/brands');
       if (resB.data?.success && resB.data.data) {
         setBrands(resB.data.data);
       }
@@ -272,7 +272,7 @@ export default function AdminProductsPage() {
     try {
       if (editingId) {
         // Edit API PATCH
-        const res = await axios.patch(`/api/v1/products/${editingId}`, payload);
+        const res = await apiClient.patch(`/products/${editingId}`, payload);
         if (res.data?.success) {
           fetchAllData();
         } else {
@@ -284,7 +284,7 @@ export default function AdminProductsPage() {
         setSaveToast('Product structures successfully mutated.');
       } else {
         // Create API POST
-        const res = await axios.post('/api/v1/products', payload);
+        const res = await apiClient.post('/products', payload);
         if (res.data?.success) {
           fetchAllData();
         } else {
@@ -316,7 +316,7 @@ export default function AdminProductsPage() {
     if (!deleteConfirmId) return;
 
     try {
-      await axios.delete(`/api/v1/products/${deleteConfirmId}`);
+      await apiClient.delete(`/products/${deleteConfirmId}`);
       setProducts((prev) => prev.filter((p) => p.id !== deleteConfirmId));
     } catch (err) {
       console.warn('API DELETE failed. Dropping locally in-memory for testing.');

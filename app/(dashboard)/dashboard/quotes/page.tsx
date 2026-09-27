@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { FileText, Calendar, Compass, ShieldAlert, Cpu, CircleDollarSign, Check, X, Sparkles, Navigation } from 'lucide-react';
-import axios from 'axios';
+import apiClient from '@/lib/api-client';
 
 const MOCK_QUOTES = [
   {
@@ -48,7 +48,7 @@ export default function MyQuotesPage() {
       setLoading(true);
     }
     try {
-      const res = await axios.get('/api/v1/quotations');
+      const res = await apiClient.get('/quotations');
       if (res.data?.success && res.data.data) {
         setQuotes(res.data.data);
       } else {
@@ -72,7 +72,7 @@ export default function MyQuotesPage() {
   const handleApprove = async (id: string) => {
     setActionLoading(id + '-approve');
     try {
-      await axios.patch(`/api/v1/quotations/${id}/approve`);
+      await apiClient.patch(`/quotations/${id}/approve`);
       // Update local state is crucial
       setQuotes((prev) =>
         prev.map((q) => (q.id === id ? { ...q, status: 'APPROVED', printTrackingId: `PRT-${Math.floor(Math.random() * 900) + 100}` } : q))
@@ -90,7 +90,7 @@ export default function MyQuotesPage() {
   const handleReject = async (id: string) => {
     setActionLoading(id + '-reject');
     try {
-      await axios.patch(`/api/v1/quotations/${id}/reject`);
+      await apiClient.patch(`/quotations/${id}/reject`);
       setQuotes((prev) =>
         prev.map((q) => (q.id === id ? { ...q, status: 'REJECTED' } : q))
       );

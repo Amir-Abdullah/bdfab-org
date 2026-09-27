@@ -15,7 +15,7 @@ import {
   Clock
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import axios from 'axios';
+import apiClient from '@/lib/api-client';
 
 const MOCK_QUOTATIONS = [
   {
@@ -83,7 +83,7 @@ const MOCK_QUOTATIONS = [
 const QUOTE_TABS = ['ALL', 'PENDING', 'PRICED', 'APPROVED', 'REJECTED'];
 
 export default function AdminQuotationsPricingDesk() {
-  const [quotations, setQuotations] = useState<any[]>(MOCK_QUOTATIONS);
+  const [quotations, setQuotations] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('ALL');
 
@@ -93,35 +93,48 @@ export default function AdminQuotationsPricingDesk() {
   const [pricingDate, setPricingDate] = useState('');
   const [pricingToast, setPricingToast] = useState<string | null>(null);
 
+  const formatQuotation = (q: any) => ({
+    id: q.id,
+    fileName: q.upload?.originalName || q.upload?.fileName || q.fileName || '3D CAD Model',
+    fileSizeMb: q.upload?.fileSize ? (q.upload.fileSize / (1024 * 1024)).toFixed(2) : (q.fileSizeMb || '0.35'),
+    customerName: q.user ? `${q.user.firstName || ''} ${q.user.lastName || ''}`.trim() || q.user.email : (q.customerName || 'Customer'),
+    material: q.material,
+    color: q.color || 'Cosmic Black',
+    resolution: q.resolution || 'Standard (0.20mm)',
+    infill: q.infillPercentage ? `${q.infillPercentage}% Density` : (q.infill || '20% Density'),
+    quantity: q.quantity || 1,
+    priority: q.priority || 'MEDIUM',
+    status: q.status,
+    totalPrice: q.totalPrice ? Number(q.totalPrice) : null,
+    validUntil: q.validUntil,
+  });
+
   const fetchQuotations = async (isRefetch = false) => {
     if (isRefetch) {
       setLoading(true);
     }
     try {
-      const res = await axios.get('/api/v1/admin/quotations');
-      if (res.data?.success && res.data.data) {
-        setQuotations(res.data.data);
+      const res = await apiClient.get('/quotations');
+      if (res.data?.success && Array.isArray(res.data.data)) {
+        setQuotations(res.data.data.map(formatQuotation));
       } else {
-        setQuotations(MOCK_QUOTATIONS);
+        setQuotations([]);
       }
     } catch (e) {
-      console.log('Quotation registries fetch failed. Fallback to constant lists.');
-      setQuotations(MOCK_QUOTATIONS);
+      console.warn('Quotation registries fetch failed:', e);
+      setQuotations([]);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    const t = setTimeout(() => {
-      fetchQuotations(false);
-    }, 0);
-    return () => clearTimeout(t);
+    fetchQuotations(false);
   }, []);
 
   const handleOpenPricingModal = (quo: any) => {
     setPricingQuoteId(quo.id);
-    setPricingAmount(0);
+    setPricingAmount(quo.totalPrice || 450);
     // Date preset to +7 days from now as specified
     const sevenDaysLater = new Date();
     sevenDaysLater.setDate(sevenDaysLater.getDate() + 7);
@@ -134,36 +147,26 @@ export default function AdminQuotationsPricingDesk() {
     if (!pricingQuoteId) return;
 
     const payload = {
+      materialCost: Math.round(Number(pricingAmount) * 0.6),
+      printTimeCost: Math.round(Number(pricingAmount) * 0.4),
       totalPrice: Number(pricingAmount),
-      validUntil: new Date(pricingDate).toISOString()
+      estimatedDays: 3,
+      validUntil: new Date(pricingDate).toISOString(),
+      adminNotes: 'Price evaluated and approved by lab technician',
     };
 
     try {
-      const res = await axios.patch(`/api/v1/admin/quotations/${pricingQuoteId}/price`, payload);
+      const res = await apiClient.patch(`/admin/quotations/${pricingQuoteId}/price`, payload);
       if (res.data?.success) {
         fetchQuotations();
-      } else {
-        setQuotations((prev) =>
-          prev.map((q) =>
-            q.id === pricingQuoteId
-              ? { ...q, status: 'PRICED', totalPrice: Number(pricingAmount), validUntil: new Date(pricingDate).toISOString() }
-              : q
-          )
-        );
+        setPricingToast(`Pricing valuation registered for quote`);
       }
-    } catch (err) {
-      console.warn('API patch rejected, simulating transition in-memory space.');
-      setQuotations((prev) =>
-        prev.map((q) =>
-          q.id === pricingQuoteId
-            ? { ...q, status: 'PRICED', totalPrice: Number(pricingAmount), validUntil: new Date(pricingDate).toISOString() }
-            : q
-        )
-      );
+    } catch (err: any) {
+      console.error('Price submission failed:', err?.response?.data || err);
+      setPricingToast('Error setting quotation price');
     }
 
     setPricingQuoteId(null);
-    setPricingToast(`Pricing valuation registered for ${pricingQuoteId}`);
     setTimeout(() => setPricingToast(null), 3000);
   };
 

@@ -17,7 +17,7 @@ import {
   Cpu 
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import axios from 'axios';
+import apiClient from '@/lib/api-client';
 
 const MOCK_JOBS = [
   { id: 'JOB-901', fileName: 'drone_clamp.stl', customer: 'Imtiaz Rezwan', status: 'QUEUED', printer: 'Prusa i3 MK3S+', estTime: '3h 15m', weight: '28g', notes: 'Layer height set to 0.15mm as structural bracket.' },
@@ -45,7 +45,7 @@ export default function AdminPrintTrackingDesk() {
   const fetchPrintJobs = async () => {
     setLoading(true);
     try {
-      const res = await axios.get('/api/v1/print-tracking');
+      const res = await apiClient.get('/print-tracking');
       if (res.data?.success && res.data.data) {
         setJobs(res.data.data);
       } else {
@@ -74,7 +74,7 @@ export default function AdminPrintTrackingDesk() {
     const nextStatus = LANES[nextIdx];
 
     try {
-      const res = await axios.patch(`/api/v1/print-tracking/${id}/status`, { status: nextStatus });
+      const res = await apiClient.patch(`/print-tracking/${id}/status`, { status: nextStatus });
       if (res.data?.success) {
         fetchPrintJobs();
       } else {
@@ -94,7 +94,7 @@ export default function AdminPrintTrackingDesk() {
 
   const handlePrinterChange = async (id: string, printer: string) => {
     try {
-      await axios.patch(`/api/v1/print-tracking/${id}/printer`, { printer });
+      await apiClient.patch(`/print-tracking/${id}/printer`, { printer });
       setJobs((prev) => prev.map((j) => (j.id === id ? { ...j, printer } : j)));
     } catch (err) {
       setJobs((prev) => prev.map((j) => (j.id === id ? { ...j, printer } : j)));
@@ -107,7 +107,7 @@ export default function AdminPrintTrackingDesk() {
 
   const handleNotesChange = async (id: string, notes: string) => {
     try {
-      await axios.patch(`/api/v1/print-tracking/${id}/notes`, { notes });
+      await apiClient.patch(`/print-tracking/${id}/notes`, { notes });
       setJobs((prev) => prev.map((j) => (j.id === id ? { ...j, notes } : j)));
     } catch (err) {
       setJobs((prev) => prev.map((j) => (j.id === id ? { ...j, notes } : j)));

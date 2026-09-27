@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Package, Search, Calendar, ChevronRight, Edit3, X, CheckCircle, Info, Filter } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import axios from 'axios';
+import apiClient from '@/lib/api-client';
 
 const MOCK_ADMIN_ORDERS = [
   { id: 'ORD-9482', customerName: 'Imtiaz Rezwan', date: '2026-06-02T10:00:00Z', items: 'Drone Housing (x1), sensor Mount (x1)', total: 4750, paymentMethod: 'Card (SSL)', paymentStatus: 'COMPLETED', orderStatus: 'PRINTING' },
@@ -41,7 +41,7 @@ export default function AdminOrdersPage() {
   const fetchAdminOrders = async () => {
     setLoading(true);
     try {
-      const res = await axios.get('/api/v1/orders');
+      const res = await apiClient.get('/orders');
       if (res.data?.success && res.data.data) {
         setOrders(res.data.data);
       } else {
@@ -73,7 +73,7 @@ export default function AdminOrdersPage() {
     if (!updatingOrderId) return;
 
     try {
-      const res = await axios.patch(`/api/v1/orders/${updatingOrderId}/status`, {
+      const res = await apiClient.patch(`/orders/${updatingOrderId}/status`, {
         status: statusOverride,
         notes: overrideNotes
       });

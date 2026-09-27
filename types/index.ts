@@ -93,6 +93,20 @@ export interface CartItem {
   imageUrl?: string;
   price: number;
   quantity: number;
+  isCustomPrint?: boolean;
+  isEstimated?: boolean;
+  customPrintDetails?: {
+    material?: string;
+    color?: string;
+    finish?: string;
+    infill?: number;
+    resolution?: string;
+    estimatedWeightG?: number;
+    uploadId?: string;
+    quotationId?: string;
+    dimensions?: { x: number; y: number; z: number };
+    disclaimer?: string;
+  };
 }
 
 export interface User {
@@ -143,20 +157,32 @@ export interface Order {
 
 export interface Quotation {
   id: string;
+  uploadId?: string;
   fileName: string;
   fileSizeMb: number;
   material: string;
   color: string;
+  finish?: string;
   resolution: string;
-  infill: string;
+  infill: string | number;
+  infillPercentage?: number;
   quantity: number;
-  priority: 'HIGH' | 'MEDIUM' | 'LOW';
-  status: 'PENDING' | 'PRICED' | 'APPROVED' | 'REJECTED';
+  priority: 'HIGH' | 'MEDIUM' | 'LOW' | 'STANDARD' | 'EXPRESS' | 'RUSH';
+  status: 'PENDING' | 'SLICING_QUEUED' | 'AUTO_PRICED' | 'EXACT_PRICED' | 'PRICED' | 'APPROVED' | 'REJECTED' | 'EXPIRED';
+  materialCost?: number | null;
+  printTimeCost?: number | null;
   totalPrice: number | null;
+  estimatedWeightG?: number | null;
+  estimatedDays?: number | null;
+  priceBreakdown?: any;
+  clientEstimate?: any;
+  slicerMetrics?: any;
   validUntil: string | null;
   printTrackingId: string | null;
   specialInstructions?: string;
+  adminNotes?: string | null;
   createdAt?: string;
+  upload?: Upload;
 }
 
 export interface Upload {

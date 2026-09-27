@@ -1,14 +1,7 @@
 import { create } from 'zustand';
+import { CartItem } from '@/types';
 
-export interface CartItem {
-  id: string; // usually computed as `${productId}-${variantId || 'base'}`
-  productId: string;
-  variantId?: string;
-  name: string;
-  imageUrl?: string;
-  price: number;
-  quantity: number;
-}
+export type { CartItem };
 
 interface CartState {
   items: CartItem[];

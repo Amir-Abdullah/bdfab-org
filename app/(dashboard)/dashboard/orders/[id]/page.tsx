@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Package, CreditCard, MapPin, Truck, ChevronRight, CheckCircle2, Circle } from 'lucide-react';
-import axios from 'axios';
+import apiClient from '@/lib/api-client';
 import Image from 'next/image';
 
 const MOCK_SINGLE_ORDER = {
@@ -64,7 +64,7 @@ export default function OrderDetailsPage() {
     async function fetchOrderDetail() {
       setLoading(true);
       try {
-        const res = await axios.get(`/api/v1/orders/${orderId}`);
+        const res = await apiClient.get(`/orders/${orderId}`);
         if (res.data?.success && res.data.data) {
           // If the structure matches or needs formatting
           setOrder({ ...MOCK_SINGLE_ORDER, ...res.data.data });

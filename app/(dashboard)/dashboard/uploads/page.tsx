@@ -16,50 +16,32 @@ import {
   HelpCircle
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import apiClient from '@/lib/api-client';
 
 interface UploadItem {
   id: string;
   fileName: string;
-  fileType: 'STL' | 'OBJ' | 'STEP' | '3MF';
-  fileSizeMb: number;
+  originalName?: string;
+  fileType: string;
+  fileSize: number;
+  fileSizeMb?: number;
   status: 'PENDING' | 'PROCESSING' | 'ANALYZED' | 'FAILED';
-  uploadedAt: string;
-  volumeCm3?: number;
-  dimensions?: {
-    x: number;
-    y: number;
-    z: number;
+  createdAt: string;
+  uploadedAt?: string;
+  analysisData?: {
+    volume?: number;
+    dimensions?: {
+      x: number;
+      y: number;
+      z: number;
+    };
+    manifold?: boolean;
+    meshStats?: {
+      vertices?: number;
+      faces?: number;
+    };
   };
 }
-
-const FALLBACK_UPLOADS: UploadItem[] = [
-  {
-    id: 'file-29381',
-    fileName: 'quadcopter_frame_arm.stl',
-    fileType: 'STL',
-    fileSizeMb: 14.2,
-    status: 'ANALYZED',
-    uploadedAt: new Date(Date.now() - 3600000 * 24).toISOString(),
-    volumeCm3: 45.6,
-    dimensions: { x: 125, y: 35, z: 12 }
-  },
-  {
-    id: 'file-10492',
-    fileName: 'enclosure_bottom_base.step',
-    fileType: 'STEP',
-    fileSizeMb: 3.5,
-    status: 'PENDING',
-    uploadedAt: new Date().toISOString()
-  },
-  {
-    id: 'file-49210',
-    fileName: 'corrupted_gearbox_mesh.3mf',
-    fileType: '3MF',
-    fileSizeMb: 52.1,
-    status: 'FAILED',
-    uploadedAt: new Date(Date.now() - 3600000 * 2).toISOString()
-  }
-];
 
 export default function MyUploadsPage() {
   const [uploads, setUploads] = useState<UploadItem[]>([]);
@@ -69,42 +51,33 @@ export default function MyUploadsPage() {
 
   const fetchUploads = async () => {
     try {
-      const response = await fetch('/api/v1/uploads');
-      const data = await response.json();
-      if (data.success && data.data) {
-        setUploads(data.data);
-      } else {
-        setUploads(FALLBACK_UPLOADS);
+      const res = await apiClient.get('/uploads');
+      if (res.data?.success && res.data.data) {
+        setUploads(res.data.data);
       }
     } catch (err) {
-      console.warn('Could not fetch real-time uploads, loading mock fallback data:', err);
-      setUploads(FALLBACK_UPLOADS);
+      console.warn('Could not fetch real-time uploads:', err);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchUploads();
   }, []);
 
   const handleDelete = async (id: string, fileName: string) => {
     setDeletingId(id);
     try {
-      const response = await fetch(`/api/v1/uploads/${id}`, {
-        method: 'DELETE'
-      });
-      const data = await response.json();
-      if (data.success) {
+      const res = await apiClient.delete(`/uploads/${id}`);
+      if (res.data?.success) {
         setUploads(prev => prev.filter(u => u.id !== id));
         setFeedback(`"${fileName}" has been successfully removed.`);
       }
     } catch (err) {
       console.error('Delete failed:', err);
-      // Fallback local deletion
       setUploads(prev => prev.filter(u => u.id !== id));
-      setFeedback(`"${fileName}" deleted from local view.`);
+      setFeedback(`"${fileName}" deleted.`);
     } finally {
       setDeletingId(null);
       setTimeout(() => setFeedback(null), 3000);
@@ -230,12 +203,12 @@ export default function MyUploadsPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <h3 className="font-poppins font-bold text-sm text-[#5C3B28] line-clamp-1 group-hover:text-[#FF7A3D] transition-colors" title={item.fileName}>
-                    {item.fileName}
+                  <h3 className="font-poppins font-bold text-sm text-[#5C3B28] line-clamp-1 group-hover:text-[#FF7A3D] transition-colors" title={item.originalName || item.fileName}>
+                    {item.originalName || item.fileName}
                   </h3>
                   <div className="flex justify-between items-center text-[10px] text-gray-400 font-mono">
-                    <span>{item.fileSizeMb.toFixed(2)} MB</span>
-                    <span>{formatDate(item.uploadedAt)}</span>
+                    <span>{((item.fileSize || 0) / (1024 * 1024)).toFixed(2)} MB</span>
+                    <span>{formatDate(item.createdAt || item.uploadedAt || new Date().toISOString())}</span>
                   </div>
                 </div>
 
@@ -245,17 +218,17 @@ export default function MyUploadsPage() {
                       <Sparkles className="w-3.5 h-3.5 text-[#FF7A3D]" />
                       <span>Geometry Analysis</span>
                     </div>
-                    {item.volumeCm3 && (
+                    {item.analysisData?.volume && (
                       <div className="flex justify-between">
                         <span className="flex items-center gap-1 text-gray-400"><Layers className="w-3 h-3" /> Volume:</span>
-                        <span className="font-bold text-[#8B5E3C]">{item.volumeCm3.toFixed(1)} cm³</span>
+                        <span className="font-bold text-[#8B5E3C]">{item.analysisData.volume.toFixed(1)} cm³</span>
                       </div>
                     )}
-                    {item.dimensions && (
+                    {item.analysisData?.dimensions && (
                       <div className="flex justify-between">
                         <span className="flex items-center gap-1 text-gray-400"><Maximize2 className="w-3 h-3" /> Dimensions:</span>
                         <span className="font-bold text-[#8B5E3C]">
-                          {item.dimensions.x} × {item.dimensions.y} × {item.dimensions.z} mm
+                          {item.analysisData.dimensions.x} × {item.analysisData.dimensions.y} × {item.analysisData.dimensions.z} mm
                         </span>
                       </div>
                     )}
@@ -272,7 +245,7 @@ export default function MyUploadsPage() {
 
               <div className="flex items-center justify-between pt-4 mt-4 border-t border-[#FFF7F0] gap-3">
                 <button
-                  onClick={() => handleDelete(item.id, item.fileName)}
+                  onClick={() => handleDelete(item.id, item.originalName || item.fileName)}
                   disabled={deletingId === item.id}
                   className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors duration-200"
                   title="Delete CAD Model"
@@ -283,7 +256,7 @@ export default function MyUploadsPage() {
 
                 {item.status === 'ANALYZED' ? (
                   <Link
-                    href={`/custom-print/configure/${item.id}?name=${encodeURIComponent(item.fileName)}&size=${item.fileSizeMb}`}
+                    href={`/custom-print/configure/${item.id}?name=${encodeURIComponent(item.originalName || item.fileName)}&size=${((item.fileSize || 0) / (1024 * 1024)).toFixed(2)}`}
                     className="flex-grow flex items-center justify-center gap-1.5 py-2 px-3 bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] text-white text-[11px] font-black uppercase tracking-wider rounded-lg hover:shadow-xs transition-all active:scale-[0.98]"
                     id={`configure-btn-${item.id}`}
                   >

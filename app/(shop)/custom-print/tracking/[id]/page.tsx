@@ -19,7 +19,6 @@ import {
   Home,
   Clock
 } from 'lucide-react';
-import axios from 'axios';
 import Link from 'next/link';
 
 const STAGES = [

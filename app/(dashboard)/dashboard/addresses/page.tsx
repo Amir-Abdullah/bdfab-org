@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Home, Building, MapPin, Plus, Trash2, Edit2, AlertCircle, Check, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import axios from 'axios';
+import apiClient from '@/lib/api-client';
 
 let addressSeqCounter = 171732;
 function getSafeNextAddressId() {
@@ -60,7 +60,7 @@ export default function SavedAddressesPage() {
     defaultValues: { label: 'Home', fullName: '', phone: '', addressLine1: '', addressLine2: '', city: 'Dhaka', postalCode: '', isDefault: false },
   });
 
-  // Hook-form for editing
+  // Hook-form for edits
   const {
     register: registerEdit,
     handleSubmit: handleSubmitEdit,
@@ -76,7 +76,7 @@ export default function SavedAddressesPage() {
       setLoading(true);
     }
     try {
-      const res = await axios.get('/api/v1/users/addresses');
+      const res = await apiClient.get('/users/addresses');
       if (res.data?.success && res.data.data) {
         setAddresses(res.data.data);
       } else {
@@ -100,7 +100,7 @@ export default function SavedAddressesPage() {
   const handleCreate = async (values: AddressFormValues) => {
     const timestampId = getSafeNextAddressId();
     try {
-      const res = await axios.post('/api/v1/users/addresses', values);
+      const res = await apiClient.post('/users/addresses', values);
       if (res.data?.success) {
         // re-fetch or push
         fetchAddresses(true);
@@ -130,7 +130,7 @@ export default function SavedAddressesPage() {
   const handleUpdate = async (values: AddressFormValues) => {
     if (!editingAddressId) return;
     try {
-      const res = await axios.put(`/api/v1/users/addresses/${editingAddressId}`, values);
+      const res = await apiClient.patch(`/users/addresses/${editingAddressId}`, values);
       if (res.data?.success) {
         fetchAddresses();
       } else {
@@ -159,7 +159,7 @@ export default function SavedAddressesPage() {
 
   const handleDelete = async (id: string) => {
     try {
-      await axios.delete(`/api/v1/users/addresses/${id}`);
+      await apiClient.delete(`/users/addresses/${id}`);
       setAddresses((prev) => prev.filter((a) => a.id !== id));
     } catch (err) {
       console.warn('API delete failed, fading cards dynamically in state');

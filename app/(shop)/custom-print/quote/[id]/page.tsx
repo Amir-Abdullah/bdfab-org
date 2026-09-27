@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect, use } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useCartStore } from '@/store/cart-store';
 import { 
   FileText, 
   Hourglass, 
@@ -16,19 +17,24 @@ import {
   Info,
   Layers,
   Sparkles,
-  BadgeDollarSign
+  BadgeDollarSign,
+  ShoppingCart,
+  Check,
+  Cpu,
+  Clock,
 } from 'lucide-react';
-import axios from 'axios';
+import apiClient from '@/lib/api-client';
 import Link from 'next/link';
 
 export default function QuoteDetailPage() {
   const router = useRouter();
   const params = useParams();
   const id = params?.id as string;
+  const addToCart = useCartStore((state) => state.addToCart);
 
   const [quote, setQuote] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [actionLoading, setActionLoading] = useState(false);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [actionLoading, setActionLoading] = useState<boolean>(false);
 
   useEffect(() => {
     const fetchQuote = async (showLoading = false) => {
@@ -36,7 +42,7 @@ export default function QuoteDetailPage() {
         setLoading(true);
       }
       try {
-        const res = await axios.get(`/api/v1/quotations/${id}`);
+        const res = await apiClient.get(`/quotations/${id}`);
         if (res.data?.success && res.data.data) {
           setQuote(res.data.data);
         }
@@ -47,30 +53,52 @@ export default function QuoteDetailPage() {
       }
     };
 
-    const t = setTimeout(() => {
-      fetchQuote(true);
-    }, 0);
-
+    fetchQuote(true);
     const interval = setInterval(() => {
       fetchQuote(false);
     }, 5000);
 
-    return () => {
-      clearTimeout(t);
-      clearInterval(interval);
-    };
+    return () => clearInterval(interval);
   }, [id]);
 
-  const handleApprove = async () => {
+  const handleApproveAndAddToCart = async () => {
     setActionLoading(true);
     try {
-      const res = await axios.patch(`/api/v1/quotations/${id}/approve`);
+      const res = await apiClient.patch(`/quotations/${id}/approve`);
       if (res.data?.success && res.data.data) {
-        setQuote(res.data.data);
+        setQuote((prev: any) => ({
+          ...prev,
+          status: 'APPROVED',
+          printTrackingId: res.data.data.printTrackingId,
+        }));
       }
-    } catch (err) {
-      console.error(err);
-      // Fallback state update
+
+      // Add to cart for checkout
+      addToCart({
+        productId: 'custom-3d-print',
+        variantId: `${quote.material}-${quote.color || 'Standard'}-${quote.infillPercentage || 20}%`,
+        name: `Custom Print: ${quote.upload?.originalName || quote.upload?.fileName || quote.fileName || '3D Model'}`,
+        imageUrl: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=400&q=80',
+        price: Number(quote.totalPrice || 250),
+        quantity: quote.quantity || 1,
+        isCustomPrint: true,
+        isEstimated: quote.status === 'AUTO_PRICED',
+        customPrintDetails: {
+          material: quote.material,
+          color: quote.color,
+          infill: quote.infillPercentage,
+          resolution: quote.resolution,
+          estimatedWeightG: quote.estimatedWeightG ? Number(quote.estimatedWeightG) : undefined,
+          quotationId: quote.id,
+          uploadId: quote.uploadId,
+          disclaimer: 'Custom 3D Print order — Payment confirmed via manual Transaction ID.',
+        },
+      });
+
+      router.push('/cart');
+    } catch (err: any) {
+      console.error('Approval error:', err);
+      // Fallback local approve
       setQuote((prev: any) => ({
         ...prev,
         status: 'APPROVED',
@@ -84,16 +112,17 @@ export default function QuoteDetailPage() {
   const handleReject = async () => {
     setActionLoading(true);
     try {
-      const res = await axios.patch(`/api/v1/quotations/${id}/reject`);
+      const res = await apiClient.patch(`/quotations/${id}/reject`, {
+        reason: 'Customer declined quote in portal',
+      });
       if (res.data?.success && res.data.data) {
         setQuote(res.data.data);
       }
     } catch (err) {
       console.error(err);
-      // Fallback state update
       setQuote((prev: any) => ({
         ...prev,
-        status: 'REJECTED'
+        status: 'REJECTED',
       }));
     } finally {
       setActionLoading(false);
@@ -102,16 +131,16 @@ export default function QuoteDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FCF8F5] flex flex-col items-center justify-center p-8">
-        <div className="w-9 h-9 border-3 border-[#FF7A3D] border-t-transparent rounded-full animate-spin mb-4" />
-        <p className="text-xs font-bold text-[#FF7A3D] font-mono">Loading model quotation sheets...</p>
+      <div className="min-h-screen bg-[#FFF7F0] flex flex-col items-center justify-center p-8 gap-3">
+        <div className="w-8 h-8 border-3 border-[#FF7A3D] border-t-transparent rounded-full animate-spin" />
+        <p className="text-xs font-bold text-[#8B5E3C] font-mono">Loading model quotation sheets...</p>
       </div>
     );
   }
 
   if (!quote) {
     return (
-      <div className="min-h-screen bg-[#FCF8F5] flex flex-col items-center justify-center text-center p-8 space-y-4">
+      <div className="min-h-screen bg-[#FFF7F0] flex flex-col items-center justify-center text-center p-8 space-y-4">
         <ShieldAlert className="w-12 h-12 text-[#FF7A3D]" />
         <h2 className="font-poppins font-black text-lg text-[#5C3B28]">Quotation Not Found</h2>
         <Link href="/dashboard/quotes" className="text-xs text-[#8B5E3C] hover:underline flex items-center gap-1">
@@ -121,56 +150,61 @@ export default function QuoteDetailPage() {
     );
   }
 
+  const isPricedState = quote.status === 'PRICED' || quote.status === 'AUTO_PRICED' || quote.status === 'EXACT_PRICED';
+
   return (
-    <div className="min-h-screen bg-[#FCF8F5] py-12 px-4 sm:px-6 lg:px-8 text-[#5C3B28]">
+    <div className="min-h-screen bg-[#FFF7F0] py-12 px-4 sm:px-6 lg:px-8 text-[#5C3B28]">
       <div className="max-w-3xl mx-auto space-y-6">
         
-        {/* Upper utilities */}
+        {/* Upper utilities navigation */}
         <div className="flex justify-between items-center">
           <Link href="/dashboard/quotes" className="text-xs font-bold text-[#8B5E3C] hover:text-[#FF7A3D] flex items-center gap-1.5 transition-all">
             <ArrowLeft className="w-4 h-4" />
             <span>My Quotes Portal</span>
           </Link>
-          <span className="font-mono text-xs font-bold bg-[#F5E6D3] text-[#8B5E3C] px-3 py-1 rounded-full">{quote.id}</span>
+          <span className="font-mono text-xs font-bold bg-[#F5E6D3] text-[#8B5E3C] px-3 py-1 rounded-full">
+            #{quote.id?.slice(0, 8)}
+          </span>
         </div>
 
         {/* Dynamic status panels */}
         <AnimatePresence mode="wait">
           
-          {/* 1. PENDING State */}
-          {quote.status === 'PENDING' && (
+          {/* 1. SLICING QUEUED or PENDING (Awaiting slicer) */}
+          {(quote.status === 'PENDING' || quote.status === 'SLICING_QUEUED') && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               key="pending-state"
-              className="bg-white border border-[#F5E6D3] rounded-3xl p-8 text-center space-y-6 shadow-xs"
+              className="bg-white border border-[#E7D7C9] rounded-3xl p-8 text-center space-y-6 shadow-xs"
             >
-              <div className="relative w-16 h-16 mx-auto flex items-center justify-center bg-yellow-50 text-yellow-600 rounded-full border border-yellow-101">
+              <div className="relative w-16 h-16 mx-auto flex items-center justify-center bg-yellow-50 text-yellow-600 rounded-full border border-yellow-200">
                 <Hourglass className="w-8 h-8 animate-spin" style={{ animationDuration: '3s' }} />
               </div>
               <div className="space-y-2">
-                <h2 className="font-poppins font-black text-xl text-[#5C3B28] tracking-tight">Computational Slicing Queue</h2>
-                <p className="text-xs text-gray-400 font-sans max-w-md mx-auto leading-relaxed">
-                  Your CAD mesh <span className="text-[#8B5E3C] font-mono font-bold">{quote.fileName}</span> is now positioned in our laboratory print queue in Banani. Operators are validating your wall infills and g-code paths.
+                <h2 className="font-poppins font-black text-xl text-[#5C3B28] tracking-tight">
+                  Automated Slicing Queue Active
+                </h2>
+                <p className="text-xs text-gray-500 font-sans max-w-md mx-auto leading-relaxed">
+                  Your model <span className="text-[#8B5E3C] font-mono font-bold">{quote.upload?.originalName || quote.upload?.fileName || quote.fileName || '3D Model'}</span> is queued for headless slicer execution.
                 </p>
               </div>
 
-              {/* simulated ticking */}
-              <div className="bg-[#FFF7F0] border border-[#F5E6D3] p-4.5 rounded-2xl max-w-sm mx-auto flex items-center gap-3">
-                <span className="flex h-2 w-2 relative">
+              <div className="bg-[#FFF7F0] border border-[#E7D7C9] p-4 rounded-2xl max-w-sm mx-auto flex items-center gap-3">
+                <span className="flex h-2.5 w-2.5 relative">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF7A3D] opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#FF7A3D]"></span>
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#FF7A3D]"></span>
                 </span>
-                <span className="text-3xs font-mono font-bold text-[#FF7A3D] uppercase tracking-wide">
-                  Auto-pricing model activates within 15 seconds
+                <span className="text-xs font-mono font-bold text-[#FF7A3D]">
+                  Estimated processing SLA: ~30 mins
                 </span>
               </div>
             </motion.div>
           )}
 
-          {/* 2. PRICED State */}
-          {quote.status === 'PRICED' && (
+          {/* 2. PRICED / AUTO_PRICED / EXACT_PRICED States */}
+          {isPricedState && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -178,69 +212,93 @@ export default function QuoteDetailPage() {
               key="priced-state"
               className="space-y-6"
             >
-              <div className="bg-white border border-[#F5E6D3] rounded-3xl p-8 shadow-xs space-y-6">
+              <div className="bg-white border border-[#E7D7C9] rounded-3xl p-8 shadow-xs space-y-6">
                 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#FCF8F5] pb-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E7D7C9]/60 pb-5">
                   <div className="flex items-center gap-3">
-                    <div className="p-3 bg-[#FFF7F0] rounded-2xl text-[#FF7A3D] border border-[#F5E6D3]">
-                      <FileText className="w-6 h-6 animate-pulse" />
+                    <div className="p-3 bg-[#FFF7F0] rounded-2xl text-[#FF7A3D] border border-[#E7D7C9]">
+                      <FileText className="w-6 h-6" />
                     </div>
                     <div>
-                      <h2 className="font-poppins font-black text-lg text-[#5C3B28] leading-tight">Finalized Pricing Assessment</h2>
-                      <p className="text-3xs text-gray-400 font-bold uppercase mt-0.5">Slicing complete. Invoice is valid for 7 days.</p>
+                      <div className="flex items-center gap-2">
+                        <h2 className="font-poppins font-black text-lg text-[#5C3B28] leading-tight">
+                          Quotation Assessment
+                        </h2>
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          quote.status === 'EXACT_PRICED' 
+                            ? 'bg-emerald-100 text-emerald-700' 
+                            : 'bg-orange-100 text-[#FF7A3D]'
+                        }`}>
+                          {quote.status === 'EXACT_PRICED' ? 'Slicer Verified' : 'Instant Estimate'}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-gray-400 font-medium mt-0.5">
+                        {quote.upload?.originalName || quote.upload?.fileName || quote.fileName || '3D Model'}
+                      </p>
                     </div>
                   </div>
+
                   <div className="text-right">
-                    <span className="text-3xs uppercase font-bold text-gray-400 tracking-wider block">Estimated Price</span>
-                    <span className="font-mono text-2xl font-black text-[#FF7A3D]">{quote.totalPrice} BDT</span>
+                    <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider block">Total Quotation</span>
+                    <span className="font-mono text-3xl font-black text-[#FF7A3D]">৳{quote.totalPrice}</span>
                   </div>
                 </div>
 
                 {/* Slicing specifications breakdown */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-2">
-                  <div className="bg-[#FCF8F5] border border-[#F5E6D3]/45 p-3.5 rounded-xl text-center">
-                    <span className="text-[9px] uppercase font-bold text-gray-400">Layer Spec</span>
-                    <span className="font-mono text-xs text-[#5C3B28] font-bold mt-1 block truncate">{quote.resolution}</span>
-                  </div>
-                  <div className="bg-[#FCF8F5] border border-[#F5E6D3]/45 p-3.5 rounded-xl text-center">
-                    <span className="text-[9px] uppercase font-bold text-gray-400">Infill core</span>
-                    <span className="font-mono text-xs text-[#5C3B28] font-bold mt-1 block truncate">{quote.infill}</span>
-                  </div>
-                  <div className="bg-[#FCF8F5] border border-[#F5E6D3]/45 p-3.5 rounded-xl text-center">
-                    <span className="text-[9px] uppercase font-bold text-gray-400">Material</span>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2">
+                  <div className="bg-[#FFF7F0] border border-[#E7D7C9]/60 p-3.5 rounded-2xl text-center">
+                    <span className="text-[10px] uppercase font-bold text-gray-400">Polymer</span>
                     <span className="font-mono text-xs text-[#5C3B28] font-bold mt-1 block truncate">{quote.material}</span>
                   </div>
-                  <div className="bg-[#FCF8F5] border border-[#F5E6D3]/45 p-3.5 rounded-xl text-center">
-                    <span className="text-[9px] uppercase font-bold text-gray-400">Color Tone</span>
-                    <span className="font-mono text-xs text-[#5C3B28] font-bold mt-1 block truncate">{quote.color}</span>
+                  <div className="bg-[#FFF7F0] border border-[#E7D7C9]/60 p-3.5 rounded-2xl text-center">
+                    <span className="text-[10px] uppercase font-bold text-gray-400">Color</span>
+                    <span className="font-mono text-xs text-[#5C3B28] font-bold mt-1 block truncate">{quote.color || 'Default'}</span>
+                  </div>
+                  <div className="bg-[#FFF7F0] border border-[#E7D7C9]/60 p-3.5 rounded-2xl text-center">
+                    <span className="text-[10px] uppercase font-bold text-gray-400">Infill Core</span>
+                    <span className="font-mono text-xs text-[#5C3B28] font-bold mt-1 block truncate">{quote.infillPercentage ?? 20}%</span>
+                  </div>
+                  <div className="bg-[#FFF7F0] border border-[#E7D7C9]/60 p-3.5 rounded-2xl text-center">
+                    <span className="text-[10px] uppercase font-bold text-gray-400">Est. Weight</span>
+                    <span className="font-mono text-xs text-[#5C3B28] font-bold mt-1 block truncate">
+                      {quote.estimatedWeightG ? `${quote.estimatedWeightG}g` : 'Calculated'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Manual Transaction Disclaimer Box */}
+                <div className="p-3.5 bg-amber-50/70 border border-amber-200/80 rounded-2xl text-xs text-amber-800 leading-relaxed font-sans flex items-start gap-2">
+                  <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold">Manual Payment & Verification: </span>
+                    You can approve and checkout with this quotation now. Payment is confirmed via manual <strong>bKash / Nagad Transaction ID</strong> upon order placement.
                   </div>
                 </div>
 
                 {/* Confirm Reject box */}
-                <div className="pt-6 border-t border-[#FCF8F5] flex items-center justify-between gap-4">
-                  <div>
-                    <span className="text-3xs uppercase font-bold text-gray-400 block tracking-wider">Valid Until</span>
-                    <span className="text-xs text-[#5C3B28] font-bold flex items-center gap-1 mt-0.5">
-                      <Calendar className="w-3.5 h-3.5 text-orange-500" />
-                      {quote.validUntil ? new Date(quote.validUntil).toLocaleDateString() : 'N/A'}
-                    </span>
+                <div className="pt-4 border-t border-[#E7D7C9]/60 flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="text-xs text-[#8B5E3C] flex items-center gap-1.5">
+                    <Calendar className="w-4 h-4 text-[#FF7A3D]" />
+                    <span>Valid until: {quote.validUntil ? new Date(quote.validUntil).toLocaleDateString() : '14 days'}</span>
                   </div>
 
-                  <div className="flex gap-2">
+                  <div className="flex items-center gap-2 w-full sm:w-auto">
                     <button
+                      type="button"
                       onClick={handleReject}
                       disabled={actionLoading}
-                      className="px-5 py-3 border border-red-200 text-red-650 hover:bg-red-50/70 font-bold text-xs rounded-xl cursor-pointer disabled:opacity-50 transition-all font-sans"
+                      className="px-5 py-3 border border-red-200 text-red-600 hover:bg-red-50 rounded-full font-bold text-xs cursor-pointer transition-all disabled:opacity-50"
                     >
-                      Decline quote
+                      Decline
                     </button>
                     <button
-                      onClick={handleApprove}
+                      type="button"
+                      onClick={handleApproveAndAddToCart}
                       disabled={actionLoading}
-                      className="px-6 py-3 bg-[#8B5E3C] hover:bg-[#FF7A3D] hover:shadow-md text-white font-bold text-xs rounded-xl cursor-pointer disabled:opacity-50 transition-all flex items-center gap-1.5"
+                      className="flex-1 sm:flex-none px-6 py-3 bg-[#FF7A3D] hover:bg-[#e0662d] text-white font-bold text-xs rounded-full shadow-xs hover:shadow-md cursor-pointer transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                     >
-                      <CheckCircle className="w-4.5 h-4.5" />
-                      <span>Approve Manufacturing</span>
+                      <ShoppingCart className="w-4 h-4" />
+                      <span>Approve & Add to Cart (৳{quote.totalPrice})</span>
                     </button>
                   </div>
                 </div>
@@ -256,26 +314,36 @@ export default function QuoteDetailPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               key="approved-state"
-              className="bg-white border border-[#F5E6D3] rounded-3xl p-8 text-center space-y-6 shadow-xs"
+              className="bg-white border border-[#E7D7C9] rounded-3xl p-8 text-center space-y-6 shadow-xs"
             >
-              <div className="w-16 h-16 mx-auto flex items-center justify-center bg-emerald-50 text-emerald-600 rounded-full border border-emerald-110">
+              <div className="w-16 h-16 mx-auto flex items-center justify-center bg-emerald-50 text-emerald-600 rounded-full border border-emerald-200">
                 <CheckCircle className="w-8 h-8" />
               </div>
               <div className="space-y-2">
-                <h2 className="font-poppins font-black text-xl text-[#5C3B28] tracking-tight">Quotation Fully Approved</h2>
+                <h2 className="font-poppins font-black text-xl text-[#5C3B28] tracking-tight">Quotation Approved</h2>
                 <p className="text-xs text-gray-400 font-sans max-w-sm mx-auto leading-relaxed">
-                  Congratulations! We have queued this job inside our active printing cluster. Slicing layouts have been dispatched to our materials manager.
+                  Your custom print order is confirmed and queued for production in our manufacturing cluster.
                 </p>
               </div>
 
-              <div className="pt-2">
+              <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <Link
-                  href={`/custom-print/tracking/${quote.printTrackingId || 'PRT-928'}`}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-[#8B5E3C] hover:bg-[#FF7A3D] text-white font-bold text-xs rounded-full transition-all"
+                  href="/cart"
+                  className="px-6 py-3 bg-[#FF7A3D] hover:bg-[#e0662d] text-white font-bold text-xs rounded-full transition-all flex items-center gap-2"
                 >
-                  <Navigation className="w-4 h-4 rotate-45" />
-                  <span>Interactive Print Job Tracking</span>
+                  <ShoppingCart className="w-4 h-4" />
+                  <span>Proceed to Cart Checkout</span>
                 </Link>
+
+                {quote.printTrackingId && (
+                  <Link
+                    href={`/custom-print/tracking/${quote.printTrackingId}`}
+                    className="px-6 py-3 bg-[#FFF7F0] border border-[#E7D7C9] text-[#8B5E3C] hover:text-[#FF7A3D] font-bold text-xs rounded-full transition-all flex items-center gap-2"
+                  >
+                    <Navigation className="w-4 h-4 rotate-45" />
+                    <span>Track Print Pipeline</span>
+                  </Link>
+                )}
               </div>
             </motion.div>
           )}
@@ -287,24 +355,24 @@ export default function QuoteDetailPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               key="rejected-state"
-              className="bg-white border border-red-105 rounded-3xl p-8 text-center space-y-6 shadow-xs"
+              className="bg-white border border-red-200 rounded-3xl p-8 text-center space-y-6 shadow-xs"
             >
-              <div className="w-16 h-16 mx-auto flex items-center justify-center bg-red-50 text-red-600 rounded-full border border-red-110">
+              <div className="w-16 h-16 mx-auto flex items-center justify-center bg-red-50 text-red-600 rounded-full border border-red-200">
                 <XCircle className="w-8 h-8" />
               </div>
               <div className="space-y-2">
-                <h2 className="font-poppins font-black text-xl text-red-700 tracking-tight">Quotation Rejected</h2>
+                <h2 className="font-poppins font-black text-xl text-red-700 tracking-tight">Quotation Declined</h2>
                 <p className="text-xs text-gray-400 font-sans max-w-sm mx-auto leading-relaxed">
-                  This quotation has been set to declined and dismissed. You may re-configure your slicing parameters or upload a new design structure.
+                  This quotation has been dismissed. You can configure and upload a new mesh design at any time.
                 </p>
               </div>
 
               <div className="pt-2">
                 <Link
-                  href="/custom-print"
-                  className="inline-flex items-center gap-1.5 px-6 py-3 bg-[#FFF7F0] border border-[#F5E6D3] text-[#8B5E3C] hover:text-[#FF7A3D] text-xs font-bold rounded-full transition-all"
+                  href="/custom-print/upload"
+                  className="inline-flex items-center gap-1.5 px-6 py-3 bg-[#FFF7F0] border border-[#E7D7C9] text-[#8B5E3C] hover:text-[#FF7A3D] text-xs font-bold rounded-full transition-all"
                 >
-                  <Sparkles className="w-4.5 h-4.5 text-[#FF7A3D]" />
+                  <Sparkles className="w-4 h-4 text-[#FF7A3D]" />
                   <span>Upload New Mesh Design</span>
                 </Link>
               </div>

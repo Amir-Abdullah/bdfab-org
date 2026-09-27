@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { CreditCard, Search, ArrowUpRight, TrendingUp, HelpCircle, CheckCircle } from 'lucide-react';
-import axios from 'axios';
+import apiClient from '@/lib/api-client';
 
 const MOCK_TRANSACTIONS = [
   { id: 'TXN-90284', orderId: 'ORD-9482', customer: 'Imtiaz Rezwan', date: '2026-06-02T10:05:00Z', amount: 4750, gateway: 'SSLCommerz (Card)', status: 'COMPLETED' },
@@ -28,7 +28,7 @@ export default function AdminTransactionsLedgerPage() {
       setLoading(true);
     }
     try {
-      const res = await axios.get('/api/v1/admin/transactions');
+      const res = await apiClient.get('/transactions');
       if (res.data?.success && res.data.data) {
         setTransactions(res.data.data);
       } else {

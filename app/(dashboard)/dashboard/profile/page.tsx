@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useAuthStore } from '@/store/auth-store';
 import { supabase } from '@/lib/supabase-client';
-import axios from 'axios';
+import apiClient from '@/lib/api-client';
 import { User, ShieldCheck, KeyRound, Sparkles, Check, AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -69,9 +69,7 @@ export default function MyProfilePage() {
     setProfileSuccess(null);
     setProfileError(null);
     try {
-      const res = await axios.patch('/api/v1/users/profile', values, {
-        headers: sessionToken ? { Authorization: `Bearer ${sessionToken}` } : {},
-      });
+      const res = await apiClient.patch('/users/profile', values);
       
       if (res.data?.success) {
         setProfileSuccess('Profile configurations successfully committed.');

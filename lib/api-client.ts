@@ -21,6 +21,11 @@ const apiClient = axios.create({
 // Auto-attach JWT token to every request safely
 apiClient.interceptors.request.use(async (config) => {
   try {
+    // Strip redundant leading /api/v1 if present in url
+    if (config.url?.startsWith('/api/v1')) {
+      config.url = config.url.replace(/^\/api\/v1/, '');
+    }
+
     let sessionToken: string | null = null;
 
     if (typeof window !== 'undefined') {
@@ -51,20 +56,10 @@ apiClient.interceptors.request.use(async (config) => {
   return Promise.reject(error);
 });
 
-// Handle 401 errors globally
+// Handle errors gracefully
 apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
-    if (error.response?.status === 401) {
-      try {
-        await supabase.auth.signOut();
-      } catch (e) {
-        // ignore signout errors
-      }
-      if (typeof window !== 'undefined') {
-        window.location.href = '/login';
-      }
-    }
     return Promise.reject(error);
   }
 );
