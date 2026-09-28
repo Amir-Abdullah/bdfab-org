@@ -81,8 +81,8 @@ export const useAuthStore = create<AuthState>()(
       },
       fetchAndSetProfile: async (token) => {
         try {
-          const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
-          const res = await axios.get(`${apiUrl}/auth/me`, {
+          const apiUrl = typeof window !== 'undefined' ? '/api/v1' : (process.env.NEXT_PUBLIC_API_URL || '/api/v1');
+          const res = await axios.get(`${apiUrl.replace(/\/+$/, '')}/auth/me`, {
             headers: { Authorization: `Bearer ${token}` },
           });
           if (res.data?.success) {

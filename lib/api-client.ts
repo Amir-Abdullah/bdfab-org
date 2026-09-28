@@ -2,13 +2,13 @@ import axios from 'axios';
 import { supabase } from './supabase-client';
 
 const getBaseURL = () => {
+  if (typeof window !== 'undefined') {
+    return '/api/v1';
+  }
   if (process.env.NEXT_PUBLIC_API_URL) {
     return process.env.NEXT_PUBLIC_API_URL;
   }
-  if (typeof window !== 'undefined') {
-    return `${window.location.origin}/api/v1`;
-  }
-  return 'http://localhost:5000/api/v1';
+  return '/api/v1';
 };
 
 const apiClient = axios.create({
