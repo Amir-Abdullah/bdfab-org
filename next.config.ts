@@ -40,7 +40,7 @@ const nextConfig: NextConfig = {
     ],
   },
   // output: 'standalone', // Commented out for local Windows pnpm compatibility (prevents symlink EPERM errors)
-  transpilePackages: ['motion'],
+  transpilePackages: ['framer-motion', 'motion'],
   async rewrites() {
     const rawUrl = process.env.NEXT_PUBLIC_API_URL;
     if (rawUrl && !rawUrl.includes('localhost') && !rawUrl.includes('127.0.0.1')) {
