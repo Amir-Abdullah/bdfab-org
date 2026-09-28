@@ -138,35 +138,15 @@ function LoginForm() {
     }
 
     try {
-      // 2. Attempt standard Supabase Auth for custom user accounts
+      // 2. Attempt standard Supabase Auth for user accounts
       const { data, error } = await supabase.auth.signInWithPassword({
         email: values.email,
         password: values.password,
       });
 
       if (error) {
-        if (process.env.NODE_ENV === 'production') {
-          setAuthError(formatAuthError(error.message));
-          setLoading(false);
-          return;
-        }
-
-        // Development-only fallback if Supabase is offline/unreachable
-        const isDemoAdmin = values.email.includes('admin') || values.email.includes('manager');
-        const fallbackProfile: UserProfile = {
-          id: 'dev-user-id',
-          email: values.email,
-          firstName: values.email.split('@')[0],
-          lastName: '',
-          role: isDemoAdmin ? 'SUPER_ADMIN' : 'CUSTOMER',
-          status: 'ACTIVE',
-        };
-        setSession('mock-dev-token-bdfab', fallbackProfile);
-        if (fallbackProfile.role === 'ADMIN' || fallbackProfile.role === 'SUPER_ADMIN') {
-          router.push('/admin');
-        } else {
-          router.push(redirectTarget);
-        }
+        setAuthError(formatAuthError(error));
+        setLoading(false);
         return;
       }
 
@@ -174,42 +154,41 @@ function LoginForm() {
         const token = data.session.access_token;
         const profile = await fetchAndSetProfile(token);
         
-        if (profile) {
-          if (profile.status === 'BANNED') {
-            await supabase.auth.signOut();
-            setAuthError('Your account has been banned due to policy violations.');
-            setLoading(false);
-            return;
-          }
+        const meta = data.session.user?.user_metadata || {};
+        const fullName = meta.full_name || meta.name || '';
+        const parts = fullName.trim().split(' ');
+        const firstName = meta.first_name || meta.firstName || parts[0] || values.email.split('@')[0];
+        const lastName = meta.last_name || meta.lastName || parts.slice(1).join(' ') || '';
 
-          setSession(token, profile);
+        const finalProfile: UserProfile = profile || {
+          id: data.session.user.id,
+          email: data.session.user.email || values.email,
+          firstName,
+          lastName,
+          avatarUrl: meta.avatar_url || meta.picture || undefined,
+          role: (meta.role as any) || 'CUSTOMER',
+          status: 'ACTIVE',
+        };
 
-          if (profile.role === 'ADMIN' || profile.role === 'SUPER_ADMIN') {
-            router.push('/admin');
-          } else {
-            router.push(redirectTarget);
-          }
+        if (finalProfile.status === 'BANNED') {
+          await supabase.auth.signOut();
+          setAuthError('Your account has been banned due to policy violations.');
+          setLoading(false);
           return;
         }
+
+        setSession(token, finalProfile);
+
+        if (finalProfile.role === 'ADMIN' || finalProfile.role === 'SUPER_ADMIN') {
+          router.push('/admin');
+        } else {
+          router.push(redirectTarget);
+        }
+        return;
       }
     } catch (err: any) {
       console.error('Login error:', err);
-      // Fallback for dev mode
-      const isDemoAdmin = values.email.includes('admin') || values.email.includes('manager');
-      const fallbackProfile: UserProfile = {
-        id: 'dev-user-id',
-        email: values.email,
-        firstName: values.email.split('@')[0],
-        lastName: '',
-        role: isDemoAdmin ? 'SUPER_ADMIN' : 'CUSTOMER',
-        status: 'ACTIVE',
-      };
-      setSession('mock-dev-token-bdfab', fallbackProfile);
-      if (fallbackProfile.role === 'ADMIN' || fallbackProfile.role === 'SUPER_ADMIN') {
-        router.push('/admin');
-      } else {
-        router.push(redirectTarget);
-      }
+      setAuthError(formatAuthError(err));
     } finally {
       setLoading(false);
     }

@@ -16,12 +16,38 @@ function CallbackContent() {
   useEffect(() => {
     let mounted = true;
 
+    const navigateUser = (profile: UserProfile | null) => {
+      const rawNext = searchParams.get('next') || searchParams.get('redirect');
+      const target = (rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//') && !rawNext.startsWith('/login') && !rawNext.startsWith('/auth'))
+        ? rawNext
+        : (profile?.role === 'ADMIN' || profile?.role === 'SUPER_ADMIN') ? '/admin' : '/dashboard';
+
+      router.replace(target);
+    };
+
     const processAuth = async () => {
       try {
-        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+        const errorDesc = searchParams.get('error_description') || searchParams.get('error');
+        if (errorDesc) {
+          throw new Error(errorDesc);
+        }
 
-        if (sessionError) {
-          throw sessionError;
+        const code = searchParams.get('code');
+        let session = null;
+
+        if (code) {
+          const { data, error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+          if (exchangeError) {
+            console.warn('Code exchange note:', exchangeError.message);
+          } else if (data?.session) {
+            session = data.session;
+          }
+        }
+
+        if (!session) {
+          const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+          if (sessionError) throw sessionError;
+          session = sessionData?.session;
         }
 
         if (session && mounted) {
@@ -44,23 +70,18 @@ function CallbackContent() {
 
           setSession(session.access_token, finalProfile);
 
-          // Clean up hash fragment from address bar
+          // Clean up hash or query params from address bar
           if (typeof window !== 'undefined' && window.location.hash) {
             window.history.replaceState(null, '', window.location.pathname);
           }
 
-          const rawNext = searchParams.get('next') || searchParams.get('redirect');
-          const target = (rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//'))
-            ? rawNext
-            : (finalProfile.role === 'ADMIN' || finalProfile.role === 'SUPER_ADMIN') ? '/admin' : '/dashboard';
-
-          router.replace(target);
+          navigateUser(finalProfile);
         }
       } catch (err: any) {
         console.error('Callback error:', err);
         if (mounted) {
           setError(err?.message || 'Authentication callback failed');
-          setTimeout(() => router.replace('/login'), 3000);
+          setTimeout(() => router.replace('/login'), 4000);
         }
       }
     };
@@ -68,7 +89,7 @@ function CallbackContent() {
     processAuth();
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (session && mounted) {
+      if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') && session && mounted) {
         const profile = await fetchAndSetProfile(session.access_token);
         const meta = session.user?.user_metadata || {};
         const fullName = meta.full_name || meta.name || '';
@@ -87,13 +108,7 @@ function CallbackContent() {
         };
 
         setSession(session.access_token, finalProfile);
-
-        const rawNext = searchParams.get('next') || searchParams.get('redirect');
-        const target = (rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//'))
-          ? rawNext
-          : (finalProfile.role === 'ADMIN' || finalProfile.role === 'SUPER_ADMIN') ? '/admin' : '/dashboard';
-
-        router.replace(target);
+        navigateUser(finalProfile);
       }
     });
 
