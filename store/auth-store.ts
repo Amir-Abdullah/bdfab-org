@@ -77,13 +77,6 @@ export const useAuthStore = create<AuthState>()(
         });
       },
       setSession: (sessionToken, user) => {
-        if (typeof document !== 'undefined') {
-          if (sessionToken && user) {
-            document.cookie = 'bdfab-session=active; path=/; max-age=86400; SameSite=Lax';
-          } else {
-            document.cookie = 'bdfab-session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
-          }
-        }
         set({ sessionToken, user, loading: false });
       },
       fetchAndSetProfile: async (token) => {
@@ -109,9 +102,6 @@ export const useAuthStore = create<AuthState>()(
         }
       },
       logout: async () => {
-        if (typeof document !== 'undefined') {
-          document.cookie = 'bdfab-session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
-        }
         try {
           await supabase.auth.signOut();
         } catch (e) {

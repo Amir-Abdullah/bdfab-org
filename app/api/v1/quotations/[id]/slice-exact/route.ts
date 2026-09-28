@@ -25,10 +25,25 @@ export async function POST(
       );
     }
 
+    // On-demand wake trigger for Render Docker Slicer
+    const slicerUrl = process.env.SLICER_SERVICE_URL;
+    const slicerSecret = process.env.SLICER_SECRET || 'bdfab-slicer-secret-key-2026';
+    if (slicerUrl) {
+      fetch(`${slicerUrl.replace(/\/+$/, '')}/trigger`, {
+        method: 'POST',
+        headers: {
+          'x-slicer-secret': slicerSecret,
+          'Content-Type': 'application/json',
+        },
+      }).catch((err) => {
+        console.warn('⚠️ Slicer wake-up trigger non-fatal notice:', err.message);
+      });
+    }
+
     return NextResponse.json({
       success: true,
       data: updated,
-      message: 'Quotation successfully queued for exact slicer verification',
+      message: 'Quotation successfully queued and slicer triggered',
     });
   } catch (err: any) {
     return NextResponse.json({ success: false, error: { message: err.message } }, { status: 500 });

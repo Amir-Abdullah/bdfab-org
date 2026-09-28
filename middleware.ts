@@ -11,7 +11,7 @@ export async function middleware(request: NextRequest) {
 
   const isSupabaseConfigured = url && !url.includes('placeholder') && anonKey && !anonKey.includes('placeholder');
 
-  const protectedRoutes = ['/dashboard', '/checkout', '/custom-print/upload', '/custom-print/configure', '/custom-print/quote'];
+  const protectedRoutes = ['/dashboard', '/checkout'];
   const adminRoutes = ['/admin'];
   const authRoutes = ['/login', '/register', '/forgot-password'];
 
@@ -28,8 +28,8 @@ export async function middleware(request: NextRequest) {
     return response;
   }
 
-  // Fast path 2: Check if the request contains any Supabase auth cookies or bdfab-session cookie.
-  const hasAuthCookie = request.cookies.getAll().some(cookie => cookie.name.startsWith('sb-') || cookie.name === 'bdfab-session');
+  // Fast path 2: Check if the request contains any Supabase auth cookies.
+  const hasAuthCookie = request.cookies.getAll().some(cookie => cookie.name.startsWith('sb-'));
 
   let session = null;
 
@@ -51,15 +51,15 @@ export async function middleware(request: NextRequest) {
             } 
           }
         );
-        const { data } = await supabase.auth.getSession();
-        session = data?.session;
+        const { data: { user } } = await supabase.auth.getUser();
+        session = user ? { user } : null;
       } catch (err) {
         console.warn('Error reading session in middleware, defaulting to null:', err);
       }
     }
   }
 
-  if ((isProtected || isAdmin) && !session && !hasAuthCookie) {
+  if ((isProtected || isAdmin) && !session) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
 

@@ -42,17 +42,20 @@ const nextConfig: NextConfig = {
   // output: 'standalone', // Commented out for local Windows pnpm compatibility (prevents symlink EPERM errors)
   transpilePackages: ['framer-motion', 'motion'],
   async rewrites() {
-    const rawUrl = process.env.NEXT_PUBLIC_API_URL;
-    if (rawUrl && !rawUrl.includes('localhost') && !rawUrl.includes('127.0.0.1')) {
-      const baseUrl = rawUrl.replace(/\/api\/v1\/?$/, '');
-      return [
-        {
-          source: '/api/v1/:path*',
-          destination: `${baseUrl}/api/v1/:path*`,
-        },
-      ];
+    let rawUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+    if (!rawUrl.startsWith('http://') && !rawUrl.startsWith('https://')) {
+      rawUrl = `http://${rawUrl}`;
     }
-    return [];
+    const cleanUrl = rawUrl.replace(/\/+$/, '');
+    const baseUrl = cleanUrl.endsWith('/api/v1')
+      ? cleanUrl.slice(0, -7)
+      : cleanUrl;
+    return [
+      {
+        source: '/api/v1/:path*',
+        destination: `${baseUrl}/api/v1/:path*`,
+      },
+    ];
   },
   webpack: (config, {dev}) => {
     // HMR is disabled in AI Studio via DISABLE_HMR env var.

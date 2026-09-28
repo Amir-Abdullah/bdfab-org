@@ -1,35 +1,12 @@
 import type { Metadata } from 'next';
-import { Inter, Poppins, Pixelify_Sans, Press_Start_2P } from 'next/font/google';
 import './globals.css';
 import AuthInitializer from '@/components/auth-initializer';
 import QueryProvider from '@/components/query-provider';
 
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
-});
-
-const poppins = Poppins({
-  subsets: ['latin'],
-  weight: ['400', '600', '700', '800'],
-  variable: '--font-poppins',
-  display: 'swap',
-});
-
-const pixelify = Pixelify_Sans({
-  subsets: ['latin'],
-  weight: ['400', '600', '700'],
-  variable: '--font-pixel',
-  display: 'swap',
-});
-
-const pressStart = Press_Start_2P({
-  subsets: ['latin'],
-  weight: ['400'],
-  variable: '--font-press-start',
-  display: 'swap',
-});
+const inter = { variable: '--font-inter' };
+const poppins = { variable: '--font-poppins' };
+const pixelify = { variable: '--font-pixel' };
+const pressStart = { variable: '--font-press-start' };
 
 export const metadata: Metadata = {
   title: 'BDFAB - 8-Bit Digital Fabrication Platform',

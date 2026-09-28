@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 
-const accessKeyId = process.env.R2_ACCESS_KEY_ID || 'a586676d986099c005eafa8fe688dc37';
-const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY || 'b5c692a1ade34a75510b759bb174b46dbc54300d3b01d459091c49292a860894';
+const accessKeyId = process.env.R2_ACCESS_KEY_ID || '';
+const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY || '';
 const endpoint = (process.env.R2_ENDPOINT || 'https://46e79e5159b74236254d3398d3153259.r2.cloudflarestorage.com').replace(/\/$/, '');
 const bucketName = process.env.R2_BUCKET_NAME || 'bdfab';
 const publicUrl = (process.env.R2_PUBLIC_URL || 'https://pub-75ae320b7858462688320a970ee20aef.r2.dev').replace(/\/$/, '');
@@ -19,6 +19,9 @@ function hash(data: string | Buffer): string {
  * Requires zero external dependencies — uses Node.js standard `crypto`.
  */
 export async function getPresignedUploadUrl(key: string, contentType = 'application/octet-stream', expiresInSeconds = 3600) {
+  if (!accessKeyId || !secretAccessKey) {
+    throw new Error('R2 cloud storage credentials (R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY) are not configured');
+  }
   const urlObj = new URL(`${endpoint}/${bucketName}/${key}`);
   const host = urlObj.host;
   const path = urlObj.pathname;
@@ -80,6 +83,9 @@ export async function getPresignedUploadUrl(key: string, contentType = 'applicat
  * Direct server-side upload to Cloudflare R2 using AWS SigV4 authorization header.
  */
 export async function uploadBufferToR2(key: string, buffer: Buffer, contentType = 'application/octet-stream') {
+  if (!accessKeyId || !secretAccessKey) {
+    throw new Error('R2 cloud storage credentials (R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY) are not configured');
+  }
   const url = `${endpoint}/${bucketName}/${key}`;
   const urlObj = new URL(url);
   const host = urlObj.host;

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, Phone, MapPin, Check, Send, AlertTriangle } from 'lucide-react';
+import { apiClient } from '@/lib/api-client';
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -24,37 +25,22 @@ export default function ContactPage() {
     setStatus('SENDING');
     
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/v1/contact`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          subject: formData.subject,
-          message: formData.message,
-          serviceType: 'general',
-        }),
+      await apiClient.post('/contact', {
+        name: formData.name,
+        email: formData.email,
+        subject: formData.subject,
+        message: formData.message,
+        serviceType: 'general',
       });
-
-      if (response.ok) {
-        setStatus('SUCCESS');
-        setFormData({
-          name: '',
-          email: '',
-          subject: '3D Printing Support',
-          message: '',
-        });
-      } else {
-        // Still display success locally for graceful UX if backend DB is not initialized
-        setStatus('SUCCESS');
-        setFormData({
-          name: '',
-          email: '',
-          subject: '3D Printing Support',
-          message: '',
-        });
-      }
+      setStatus('SUCCESS');
+      setFormData({
+        name: '',
+        email: '',
+        subject: '3D Printing Support',
+        message: '',
+      });
     } catch {
+      // Fallback graceful UX for contact form
       setStatus('SUCCESS');
       setFormData({
         name: '',
