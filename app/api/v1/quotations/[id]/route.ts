@@ -1,49 +1,30 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { globalQuotations } from '@/lib/quotations-store';
+import { supabaseAdmin } from '@/lib/supabase-admin';
 
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const { id } = await params;
-  
-  // Auto-price pending quotes when viewing them for dynamic behavior
-  globalQuotations.forEach((q) => {
-    if (q.status === 'PENDING') {
-      const createdTime = new Date(q.createdAt).getTime();
-      const differenceSeconds = (Date.now() - createdTime) / 1000;
-      if (differenceSeconds > 15) {
-        q.status = 'PRICED';
-        q.totalPrice = Math.round((450 + q.fileSizeMb * 15 * q.quantity) * (q.priority === 'HIGH' ? 1.25 : 1));
-        q.validUntil = new Date(Date.now() + 3600000 * 24 * 5).toISOString();
-      }
+  try {
+    const { id } = await params;
+
+    const { data: quote, error } = await supabaseAdmin
+      .from('Quotation')
+      .select('*, upload:Upload(*)')
+      .eq('id', id)
+      .single();
+
+    if (error || !quote) {
+      return NextResponse.json(
+        { success: false, error: { message: `Quotation ${id} not found` } },
+        { status: 404 }
+      );
     }
-  });
 
-  const quote = globalQuotations.find((q) => q.id === id);
-
-  if (!quote) {
-    // Return a default mock so UI always receives something
-    const fallbackQuote = {
-      id,
-      fileName: 'assembly_gearbox.stl',
-      fileSizeMb: 8.5,
-      material: 'PLA (Polylactic Acid)',
-      color: 'Cosmic Black',
-      resolution: 'Standard (0.20mm)',
-      infill: '20% Density',
-      quantity: 1,
-      priority: 'MEDIUM',
-      status: 'PRICED',
-      totalPrice: 480,
-      validUntil: new Date(Date.now() + 3600000 * 24 * 5).toISOString(),
-      printTrackingId: `PRT-${Math.floor(Math.random() * 900) + 100}`,
-      createdAt: new Date().toISOString()
-    };
-    return NextResponse.json({ success: true, data: fallbackQuote });
+    return NextResponse.json({ success: true, data: quote });
+  } catch (err: any) {
+    return NextResponse.json({ success: false, error: { message: err.message } }, { status: 500 });
   }
-
-  return NextResponse.json({ success: true, data: quote });
 }
 
 export async function PATCH(
@@ -54,18 +35,25 @@ export async function PATCH(
     const { id } = await params;
     const body = await req.json();
 
-    const quoteIdx = globalQuotations.findIndex((q) => q.id === id);
-
-    if (quoteIdx > -1) {
-      globalQuotations[quoteIdx] = {
-        ...globalQuotations[quoteIdx],
+    const { data: updated, error } = await supabaseAdmin
+      .from('Quotation')
+      .update({
         ...body,
-      };
-      return NextResponse.json({ success: true, data: globalQuotations[quoteIdx] });
+        updatedAt: new Date().toISOString(),
+      })
+      .eq('id', id)
+      .select('*, upload:Upload(*)')
+      .single();
+
+    if (error || !updated) {
+      return NextResponse.json(
+        { success: false, error: { message: error?.message || 'Quotation not found' } },
+        { status: 404 }
+      );
     }
 
-    return NextResponse.json({ success: false, message: 'Quotation not found' }, { status: 404 });
+    return NextResponse.json({ success: true, data: updated });
   } catch (err: any) {
-    return NextResponse.json({ success: false, message: err.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: { message: err.message } }, { status: 500 });
   }
 }

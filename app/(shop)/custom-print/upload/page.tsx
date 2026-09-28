@@ -193,6 +193,50 @@ export default function CustomPrintUploadPage() {
     }
   };
 
+  const uploadFileDirect = async (fileToUpload: File): Promise<{ id: string; storagePath: string }> => {
+    const fileSizeMb = parseFloat((fileToUpload.size / (1024 * 1024)).toFixed(2));
+    
+    // 1. Try Presigned URL direct R2 upload (supports up to 100MB+, bypasses Vercel 4.5MB limit)
+    try {
+      const presignRes = await apiClient.post('/uploads/presigned', {
+        fileName: fileToUpload.name,
+        fileType: 'STL',
+        fileSizeMb,
+      });
+
+      if (presignRes.data?.success && presignRes.data.data?.uploadUrl) {
+        const { id, uploadUrl, storagePath } = presignRes.data.data;
+        
+        const r2Res = await fetch(uploadUrl, {
+          method: 'PUT',
+          body: fileToUpload,
+          headers: {
+            'Content-Type': 'application/octet-stream',
+          },
+        });
+
+        if (r2Res.ok) {
+          return { id, storagePath };
+        }
+      }
+    } catch (presignErr) {
+      console.warn('Presigned upload fallback to multipart:', presignErr);
+    }
+
+    // 2. Fallback to standard multipart upload
+    const formData = new FormData();
+    formData.append('file', fileToUpload);
+    const uploadRes = await apiClient.post('/uploads', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+
+    const uploadData = uploadRes.data?.data;
+    return {
+      id: uploadData?.id || `upload-${Date.now()}`,
+      storagePath: uploadData?.storagePath || '',
+    };
+  };
+
   // Add to Cart directly with Instant Algorithmic Estimate
   const handleAddToCartWithEstimate = async () => {
     if (!file || !priceEst || !analysis || !weightEst) return;
@@ -200,13 +244,7 @@ export default function CustomPrintUploadPage() {
 
     try {
       // 1. Upload the file to Backend R2 bucket & Database
-      const formData = new FormData();
-      formData.append('file', file);
-      const uploadRes = await apiClient.post('/uploads', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-
-      const uploadData = uploadRes.data?.data;
+      const uploadData = await uploadFileDirect(file);
       const uploadId = uploadData?.id;
 
       // 2. Create Quotation on backend with clientEstimate
@@ -295,13 +333,7 @@ export default function CustomPrintUploadPage() {
     setSubmittingQuote(true);
 
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      const uploadRes = await apiClient.post('/uploads', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-
-      const uploadData = uploadRes.data?.data;
+      const uploadData = await uploadFileDirect(file);
       if (!uploadData?.id) throw new Error('Upload failed');
 
       const quoteRes = await apiClient.post('/quotations', {
