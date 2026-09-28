@@ -25,16 +25,18 @@ export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData();
     const file = formData.get('file') as File;
-    const userId = (formData.get('userId') as string) || 'guest';
+    const rawUserId = formData.get('userId') as string;
+    const userId = rawUserId && rawUserId !== 'guest' ? rawUserId : null;
     
     if (!file) {
       return NextResponse.json({ success: false, error: { message: 'No file uploaded' } }, { status: 400 });
     }
 
     const timestamp = Date.now();
-    const cleanFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-    const storagePath = `uploads/user-${userId}/${timestamp}-${cleanFileName}`;
-    const fileSizeMb = parseFloat((file.size / (1024 * 1024)).toFixed(2));
+    const originalName = file.name;
+    const cleanFileName = originalName.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const storagePath = `uploads/user-${userId || 'guest'}/${timestamp}-${cleanFileName}`;
+    const fileSize = file.size;
     const ext = cleanFileName.split('.').pop()?.toUpperCase() || 'STL';
 
     // Upload to R2
@@ -43,34 +45,33 @@ export async function POST(req: NextRequest) {
     const fileUrl = await uploadBufferToR2(storagePath, buffer, file.type || 'application/octet-stream');
 
     const uploadId = crypto.randomUUID();
+    const now = new Date().toISOString();
+
     const { data: uploadRecord, error: dbError } = await supabaseAdmin
       .from('Upload')
       .insert({
         id: uploadId,
         fileName: cleanFileName,
-        fileType: (['STL', 'OBJ', 'STEP', '3MF'].includes(ext) ? ext : 'STL'),
-        fileSizeMb,
+        originalName,
+        fileType: ['STL', 'OBJ', 'STEP', '3MF'].includes(ext) ? ext : 'STL',
+        fileSize,
         storagePath: fileUrl,
-        userId: userId !== 'guest' ? userId : null,
-        metadata: {},
-        updatedAt: new Date().toISOString(),
+        userId,
+        status: 'ANALYZED',
+        analysisData: {},
+        updatedAt: now,
       })
       .select()
       .single();
 
     if (dbError) {
       console.error('Database error storing upload:', dbError);
+      return NextResponse.json({ success: false, error: { message: dbError.message } }, { status: 500 });
     }
 
     return NextResponse.json({
       success: true,
-      data: uploadRecord || {
-        id: uploadId,
-        fileName: cleanFileName,
-        fileType: ext,
-        fileSizeMb,
-        storagePath: fileUrl,
-      },
+      data: uploadRecord,
       message: 'File uploaded successfully',
     });
   } catch (err: any) {
