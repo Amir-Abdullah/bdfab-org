@@ -212,7 +212,8 @@ function LoginForm() {
   const handleGoogleLogin = async () => {
     setAuthError(null);
     try {
-      const redirectUrl = redirectTarget !== '/' ? `${window.location.origin}${redirectTarget}` : `${window.location.origin}/`;
+      const callbackTarget = redirectTarget !== '/' ? `/auth/callback?redirect=${encodeURIComponent(redirectTarget)}` : '/auth/callback';
+      const redirectUrl = `${window.location.origin}${callbackTarget}`;
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {

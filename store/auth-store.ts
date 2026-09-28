@@ -24,6 +24,24 @@ interface AuthState {
   logout: () => Promise<void>;
 }
 
+const buildFallbackProfile = (sessionUser: any): UserProfile => {
+  const meta = sessionUser?.user_metadata || {};
+  const fullName = meta.full_name || meta.name || '';
+  const parts = fullName.trim().split(' ');
+  const firstName = meta.first_name || meta.firstName || parts[0] || 'User';
+  const lastName = meta.last_name || meta.lastName || parts.slice(1).join(' ') || '';
+
+  return {
+    id: sessionUser?.id || 'oauth-user',
+    email: sessionUser?.email || '',
+    firstName,
+    lastName,
+    avatarUrl: meta.avatar_url || meta.picture || undefined,
+    role: (meta.role as any) || 'CUSTOMER',
+    status: 'ACTIVE',
+  };
+};
+
 export const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
@@ -35,9 +53,8 @@ export const useAuthStore = create<AuthState>()(
           const { data: { session } } = await supabase.auth.getSession();
           if (session) {
             const profile = await get().fetchAndSetProfile(session.access_token);
-            if (profile) {
-              get().setSession(session.access_token, profile);
-            }
+            const finalProfile = profile || buildFallbackProfile(session.user);
+            get().setSession(session.access_token, finalProfile);
           }
         } catch (err) {
           console.error('Error initializing auth store:', err);
@@ -49,12 +66,13 @@ export const useAuthStore = create<AuthState>()(
         supabase.auth.onAuthStateChange(async (event, session) => {
           if (session) {
             const currentToken = get().sessionToken;
-            if (session.access_token !== currentToken) {
+            if (session.access_token !== currentToken || !get().user) {
               const profile = await get().fetchAndSetProfile(session.access_token);
-              if (profile) {
-                get().setSession(session.access_token, profile);
-              }
+              const finalProfile = profile || buildFallbackProfile(session.user);
+              get().setSession(session.access_token, finalProfile);
             }
+          } else if (event === 'SIGNED_OUT') {
+            get().setSession(null, null);
           }
         });
       },
@@ -75,12 +93,15 @@ export const useAuthStore = create<AuthState>()(
             headers: { Authorization: `Bearer ${token}` },
           });
           if (res.data?.success) {
-            return res.data.data;
+            const pData = res.data.data?.data || res.data.data;
+            if (pData && pData.id && pData.email) {
+              return pData;
+            }
           }
           return null;
         } catch (err: any) {
           if (err?.response?.status === 401) {
-            console.warn('Profile authentication check returned 401 (Unauthorized). Returning null fallback.');
+            console.warn('Profile authentication check returned 401. Returning null fallback.');
           } else {
             console.error('Error fetching user profile:', err?.message || err);
           }
