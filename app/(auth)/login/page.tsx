@@ -276,6 +276,7 @@ function LoginForm() {
               {...register('email')}
               type="email"
               id="email"
+              autoComplete="email"
               placeholder="name@example.com"
               className="w-full pl-10 pr-4 py-2.5 bg-[#FFF7F0] border border-[#F5E6D3] rounded-xl text-sm focus:outline-none focus:border-[#FF7A3D] text-[#1C1410] font-sans"
               disabled={loading}
@@ -306,6 +307,7 @@ function LoginForm() {
               {...register('password')}
               type="password"
               id="password"
+              autoComplete="current-password"
               placeholder="••••••••"
               className="w-full pl-10 pr-4 py-2.5 bg-[#FFF7F0] border border-[#F5E6D3] rounded-xl text-sm focus:outline-none focus:border-[#FF7A3D] text-[#1C1410] font-sans"
               disabled={loading}
