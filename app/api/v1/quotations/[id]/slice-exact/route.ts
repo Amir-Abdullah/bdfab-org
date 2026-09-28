@@ -38,9 +38,9 @@ export async function POST(
     if (slicerUrl && stlUrl) {
       const cleanUrl = slicerUrl.replace(/\/+$/, '');
       try {
-        // Direct on-demand slicing request with 45s timeout
+        // Direct on-demand slicing request with 120s timeout
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 45000);
+        const timeoutId = setTimeout(() => controller.abort(), 120000);
 
         const sliceRes = await fetch(`${cleanUrl}/slice-direct`, {
           method: 'POST',
@@ -61,7 +61,7 @@ export async function POST(
         clearTimeout(timeoutId);
 
         if (sliceRes.ok) {
-          // Fetch the refreshed quotation record updated by the slicer
+          // Refetch updated record
           const { data: updatedRecord } = await supabaseAdmin
             .from('Quotation')
             .select('*, upload:Upload(*)')
@@ -78,11 +78,6 @@ export async function POST(
         }
       } catch (sliceErr: any) {
         console.warn('⚠️ Direct slice call in-flight or timed out (falling back to background worker):', sliceErr.message);
-        // Also trigger /wake just in case
-        fetch(`${cleanUrl}/trigger`, {
-          method: 'POST',
-          headers: { 'x-slicer-secret': slicerSecret },
-        }).catch(() => {});
       }
     }
 
