@@ -75,13 +75,12 @@ export default function AdminOrdersPage() {
     try {
       const res = await apiClient.patch(`/orders/${updatingOrderId}/status`, {
         status: statusOverride,
-        notes: overrideNotes
+        notes: overrideNotes,
       });
 
       if (res.data?.success) {
         fetchAdminOrders();
       } else {
-        // Mock in local state
         setOrders((prev) =>
           prev.map((o) => (o.id === updatingOrderId ? { ...o, orderStatus: statusOverride } : o))
         );
@@ -89,12 +88,30 @@ export default function AdminOrdersPage() {
     } catch (err) {
       console.warn('API status patch failed, updating state index in-memory.');
       setOrders((prev) =>
-        prev.map((o) => (o.id === updatingOrderId ? { ... o, orderStatus: statusOverride } : o))
+        prev.map((o) => (o.id === updatingOrderId ? { ...o, orderStatus: statusOverride } : o))
       );
     }
 
     setUpdatingOrderId(null);
     setToastMessage(`Order status modified for ${updatingOrderId}`);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
+
+  const handleVerifyPayment = async (orderId: string) => {
+    try {
+      await apiClient.patch(`/orders/${orderId}/status`, {
+        paymentStatus: 'PAID',
+        notes: 'Payment verified manually by Admin',
+      });
+      fetchAdminOrders();
+      setToastMessage(`Payment marked as PAID for order ${orderId}`);
+    } catch (err: any) {
+      console.warn('Verify payment failed:', err);
+      setOrders((prev) =>
+        prev.map((o) => (o.id === orderId ? { ...o, paymentStatus: 'PAID' } : o))
+      );
+      setToastMessage(`Payment marked as PAID (local update)`);
+    }
     setTimeout(() => setToastMessage(null), 3000);
   };
 
@@ -208,10 +225,9 @@ export default function AdminOrdersPage() {
                   <th className="p-5 text-left">Order Number</th>
                   <th className="p-5 text-left">Customer Name</th>
                   <th className="p-5 text-center">Filing Date</th>
-                  <th className="p-5 text-left">Items Specification</th>
-                  <th className="p-5 text-right">Aggregate Total BDT</th>
-                  <th className="p-5 text-center">Receipt System</th>
-                  <th className="p-5 text-center">Check status</th>
+                  <th className="p-5 text-left">Payment & TrxID</th>
+                  <th className="p-5 text-right">Total BDT</th>
+                  <th className="p-5 text-center">Payment Status</th>
                   <th className="p-5 text-center">Fulfillment State</th>
                   <th className="p-5 text-right">Actions</th>
                 </tr>
@@ -219,25 +235,46 @@ export default function AdminOrdersPage() {
               <tbody className="divide-y divide-[rgba(255,122,61,0.06)] font-sans text-xs">
                 {filteredOrders.map((ord) => (
                   <tr key={ord.id} className="hover:bg-white/2 transition-all">
-                    <td className="p-5 font-bold font-mono text-[#FF7A3D]">{ord.id}</td>
-                    <td className="p-5 text-[#FFF7F0] font-bold">{ord.customerName}</td>
+                    <td className="p-5 font-bold font-mono text-[#FF7A3D]">{ord.id || ord.orderNumber}</td>
+                    <td className="p-5 text-[#FFF7F0] font-bold">
+                      {ord.customerName || (ord.user ? `${ord.user.firstName} ${ord.user.lastName}` : 'Guest')}
+                    </td>
                     <td className="p-5 text-center text-gray-400 text-3xs">
-                      {new Date(ord.date).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })}
+                      {new Date(ord.date || ord.createdAt).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })}
                     </td>
-                    <td className="p-5 text-gray-400 font-sans italic max-w-[200px] truncate" title={ord.items}>
-                      {ord.items}
+                    <td className="p-5 text-gray-300 font-sans">
+                      <span className="block font-bold text-xs">{ord.paymentMethod}</span>
+                      {(ord.paymentReference || ord.transactions?.[0]?.paymentReference) && (
+                        <span className="block font-mono text-[10px] text-[#FF7A3D] mt-0.5">
+                          Trx: {ord.paymentReference || ord.transactions?.[0]?.paymentReference}
+                        </span>
+                      )}
                     </td>
-                    <td className="p-5 font-black text-right font-mono text-[#FFF7F0]">{ord.total.toFixed(2)}</td>
-                    <td className="p-5 text-center text-gray-400 text-3xs font-bold font-mono">{ord.paymentMethod}</td>
-                    <td className="p-5 text-center">{getPaymentBadge(ord.paymentStatus)}</td>
-                    <td className="p-5 text-center">{getStatusBadge(ord.orderStatus)}</td>
+                    <td className="p-5 font-black text-right font-mono text-[#FFF7F0]">
+                      {Number(ord.total || ord.totalAmount || 0).toFixed(2)}
+                    </td>
+                    <td className="p-5 text-center">
+                      {getPaymentBadge(ord.paymentStatus)}
+                    </td>
+                    <td className="p-5 text-center">{getStatusBadge(ord.orderStatus || ord.status)}</td>
                     <td className="p-5 text-right">
-                      <button
-                        onClick={() => handleOpenStatusModal(ord)}
-                        className="px-3 py-1.5 bg-white/5 border border-white/10 hover:border-[#FF7A3D]/40 text-[#FFF7F0] text-3xs font-extrabold rounded-lg tracking-wider uppercase transition-all inline-flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" /> Override
-                      </button>
+                      <div className="flex gap-2 justify-end items-center">
+                        {ord.paymentStatus !== 'PAID' && (
+                          <button
+                            onClick={() => handleVerifyPayment(ord.id)}
+                            className="px-2.5 py-1.5 bg-emerald-500/15 border border-emerald-500/30 hover:bg-emerald-500/30 text-emerald-400 text-3xs font-extrabold rounded-lg tracking-wider uppercase transition-all cursor-pointer"
+                            title="Verify and mark as PAID"
+                          >
+                            Mark Paid
+                          </button>
+                        )}
+                        <button
+                          onClick={() => handleOpenStatusModal(ord)}
+                          className="px-3 py-1.5 bg-white/5 border border-white/10 hover:border-[#FF7A3D]/40 text-[#FFF7F0] text-3xs font-extrabold rounded-lg tracking-wider uppercase transition-all inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" /> Override
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

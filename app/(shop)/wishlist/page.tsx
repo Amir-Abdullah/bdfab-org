@@ -122,13 +122,11 @@ export default function ShopWishlistPage() {
     });
 
     try {
-      await fetch(`/api/v1/wishlist/${item.id}`, {
-        method: 'DELETE'
-      });
+      await apiClient.delete(`/wishlist/${item.productId || item.id}`);
       setItems(prev => prev.filter(i => i.id !== item.id));
       setFeedback(`"${item.title}" successfully moved to your Shopping Cart!`);
     } catch (err) {
-      console.error('Failed to sync backend removal after cart move:', err);
+      console.warn('Backend wishlist removal fallback:', err);
       setItems(prev => prev.filter(i => i.id !== item.id));
       setFeedback(`Moved "${item.title}" to cart!`);
     } finally {

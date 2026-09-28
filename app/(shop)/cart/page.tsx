@@ -5,20 +5,43 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ShoppingCart, Plus, Minus, Trash2, ArrowRight } from 'lucide-react';
 import { useCartStore } from '@/store/cart-store';
+import { apiClient } from '@/lib/api-client';
 
 export default function CartPage() {
   const [loading, setLoading] = useState(true);
   const items = useCartStore((state) => state.items);
+  const addToCart = useCartStore((state) => state.addToCart);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
   const removeFromCart = useCartStore((state) => state.removeFromCart);
   const getTotalPrice = useCartStore((state) => state.getTotalPrice);
 
   useEffect(() => {
-    // Simulate API fetch to GET /api/v1/cart on mount
-    fetch('/api/v1/cart')
-      .then((res) => res.json())
-      .catch((err) => console.warn('Backend cart fetch fallback to client storage', err))
-      .finally(() => setLoading(false));
+    async function syncServerCart() {
+      try {
+        const res = await apiClient.get('/cart');
+        if (res.data?.success && res.data.data?.items?.length > 0) {
+          // If local store is empty, hydrate from server
+          if (items.length === 0) {
+            res.data.data.items.forEach((item: any) => {
+              addToCart({
+                productId: item.productId,
+                variantId: item.variantId || undefined,
+                name: item.product?.title || 'Product',
+                imageUrl: item.product?.images?.[0]?.imageUrl || 'https://picsum.photos/seed/cart/200/200',
+                price: item.variant ? Number(item.variant.price) : Number(item.product?.basePrice || 0),
+                quantity: item.quantity,
+              });
+            });
+          }
+        }
+      } catch (err) {
+        console.warn('Backend cart sync fallback to client storage');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    syncServerCart();
   }, []);
 
   const handleUpdateQty = async (itemId: string, currentQty: number, change: number) => {
@@ -26,13 +49,9 @@ export default function CartPage() {
     updateQuantity(itemId, newQty);
 
     try {
-      await fetch(`/api/v1/cart/items/${itemId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ quantity: newQty }),
-      });
+      await apiClient.patch(`/cart/items/${itemId}`, { quantity: newQty });
     } catch (err) {
-      console.warn('API update failed, local store updated', err);
+      console.warn('API update failed, local store updated');
     }
   };
 
@@ -40,11 +59,9 @@ export default function CartPage() {
     removeFromCart(itemId);
 
     try {
-      await fetch(`/api/v1/cart/items/${itemId}`, {
-        method: 'DELETE',
-      });
+      await apiClient.delete(`/cart/items/${itemId}`);
     } catch (err) {
-      console.warn('API deletion failed, local store updated', err);
+      console.warn('API deletion failed, local store updated');
     }
   };
 

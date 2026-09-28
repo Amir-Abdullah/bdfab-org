@@ -10,8 +10,8 @@ import { Lock, Loader2, CheckCircle2, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 const resetSchema = z.object({
-  password: z.string().min(8, 'Password must be at least 8 characters long'),
-  confirmPassword: z.string().min(8, 'Confirm password must be at least 8 characters long'),
+  password: z.string().min(6, 'Password must be at least 6 characters long'),
+  confirmPassword: z.string().min(6, 'Confirm password must be at least 6 characters long'),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords do not match",
   path: ["confirmPassword"],

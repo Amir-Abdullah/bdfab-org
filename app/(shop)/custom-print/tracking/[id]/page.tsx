@@ -20,6 +20,7 @@ import {
   Clock
 } from 'lucide-react';
 import Link from 'next/link';
+import { apiClient } from '@/lib/api-client';
 
 const STAGES = [
   'Received',
@@ -56,22 +57,57 @@ export default function TrackingPage() {
   const [activeStageIdx, setActiveStageIdx] = useState(3); // 'Printing' is at index 3
 
   useEffect(() => {
+    async function fetchTracking() {
+      if (!id) return;
+      try {
+        let res;
+        try {
+          res = await apiClient.get(`/print-tracking/${id}`);
+        } catch {
+          res = await apiClient.get(`/print-tracking/quotation/${id}`);
+        }
+        
+        if (res?.data?.success && res.data.data) {
+          const trackData = res.data.data;
+          const status = trackData.status ? trackData.status.replace(/_/g, ' ') : 'Printing';
+          const matchIdx = STAGES.findIndex(s => s.toLowerCase() === status.toLowerCase());
+          const stageIdx = matchIdx >= 0 ? matchIdx : 3;
+          
+          setActiveStageIdx(stageIdx);
+          const computedProgress = Math.round(((stageIdx + 1) / STAGES.length) * 100);
+          setProgress(computedProgress);
+
+          setJob((prev: any) => ({
+            ...prev,
+            id: trackData.id || id,
+            fileName: trackData.quotation?.upload?.originalName || prev.fileName,
+            material: trackData.quotation?.material || prev.material,
+            color: trackData.quotation?.color || prev.color,
+            quantity: trackData.quotation?.quantity || prev.quantity,
+            stage: STAGES[stageIdx],
+            operator: trackData.assignedTo || prev.operator,
+            notes: trackData.notes || prev.notes,
+            completionPercent: computedProgress,
+          }));
+        }
+      } catch (err) {
+        console.warn('Using local simulated telemetry for tracking ID:', id);
+      }
+    }
+
+    fetchTracking();
+  }, [id]);
+
+  useEffect(() => {
     // Simulated live telemetry progress updater
-    // Increment percent slightly over time (every 10 seconds for rapid visible demonstration)
     const interval = setInterval(() => {
       setProgress((prev) => {
         if (prev >= 100) {
-          // Advance stage
-          setActiveStageIdx((stage) => {
-            const next = Math.min(STAGES.length - 1, stage + 1);
-            setJob((j: any) => ({ ...j, stage: STAGES[next] }));
-            return next;
-          });
-          return 0;
+          return 100;
         }
         return prev + 1;
       });
-    }, 10000);
+    }, 15000);
 
     return () => clearInterval(interval);
   }, []);

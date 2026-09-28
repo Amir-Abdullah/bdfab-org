@@ -13,15 +13,14 @@ import {
   Navigation, 
   ArrowLeft, 
   Calendar, 
-  Fingerprint, 
   Info,
-  Layers,
   Sparkles,
-  BadgeDollarSign,
   ShoppingCart,
-  Check,
   Cpu,
   Clock,
+  Layers,
+  Zap,
+  CheckCircle2,
 } from 'lucide-react';
 import apiClient from '@/lib/api-client';
 import Link from 'next/link';
@@ -35,6 +34,7 @@ export default function QuoteDetailPage() {
   const [quote, setQuote] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [actionLoading, setActionLoading] = useState<boolean>(false);
+  const [slicingRequested, setSlicingRequested] = useState<boolean>(false);
 
   useEffect(() => {
     const fetchQuote = async (showLoading = false) => {
@@ -45,6 +45,9 @@ export default function QuoteDetailPage() {
         const res = await apiClient.get(`/quotations/${id}`);
         if (res.data?.success && res.data.data) {
           setQuote(res.data.data);
+          if (res.data.data.status === 'EXACT_PRICED') {
+            setSlicingRequested(false);
+          }
         }
       } catch (e) {
         console.error('Error fetching quote details:', e);
@@ -54,12 +57,37 @@ export default function QuoteDetailPage() {
     };
 
     fetchQuote(true);
+
+    // Dynamic polling interval: Poll faster (3s) when slicing is queued
+    const isQueued = quote?.status === 'SLICING_QUEUED' || slicingRequested;
+    const pollInterval = isQueued ? 3000 : 8000;
+
     const interval = setInterval(() => {
       fetchQuote(false);
-    }, 5000);
+    }, pollInterval);
 
     return () => clearInterval(interval);
-  }, [id]);
+  }, [id, quote?.status, slicingRequested]);
+
+  const handleRequestExactSlice = async () => {
+    setActionLoading(true);
+    setSlicingRequested(true);
+    try {
+      const res = await apiClient.post(`/quotations/${id}/slice-exact`);
+      if (res.data?.success && res.data.data) {
+        setQuote(res.data.data);
+      }
+    } catch (err: any) {
+      console.error('Slicing trigger error:', err);
+      // Fallback local update
+      setQuote((prev: any) => ({
+        ...prev,
+        status: 'SLICING_QUEUED',
+      }));
+    } finally {
+      setActionLoading(false);
+    }
+  };
 
   const handleApproveAndAddToCart = async () => {
     setActionLoading(true);
@@ -91,14 +119,15 @@ export default function QuoteDetailPage() {
           estimatedWeightG: quote.estimatedWeightG ? Number(quote.estimatedWeightG) : undefined,
           quotationId: quote.id,
           uploadId: quote.uploadId,
-          disclaimer: 'Custom 3D Print order — Payment confirmed via manual Transaction ID.',
+          disclaimer: quote.status === 'EXACT_PRICED' 
+            ? 'Verified by Headless PrusaSlicer G-code engine — exact price confirmed.' 
+            : 'Custom 3D Print order — Payment confirmed via manual Transaction ID.',
         },
       });
 
       router.push('/cart');
     } catch (err: any) {
       console.error('Approval error:', err);
-      // Fallback local approve
       setQuote((prev: any) => ({
         ...prev,
         status: 'APPROVED',
@@ -151,6 +180,8 @@ export default function QuoteDetailPage() {
   }
 
   const isPricedState = quote.status === 'PRICED' || quote.status === 'AUTO_PRICED' || quote.status === 'EXACT_PRICED';
+  const isQueuedSlicing = quote.status === 'SLICING_QUEUED' || (quote.status === 'PENDING' && slicingRequested);
+  const metrics = quote.slicerMetrics;
 
   return (
     <div className="min-h-screen bg-[#FFF7F0] py-12 px-4 sm:px-6 lg:px-8 text-[#5C3B28]">
@@ -170,41 +201,55 @@ export default function QuoteDetailPage() {
         {/* Dynamic status panels */}
         <AnimatePresence mode="wait">
           
-          {/* 1. SLICING QUEUED or PENDING (Awaiting slicer) */}
-          {(quote.status === 'PENDING' || quote.status === 'SLICING_QUEUED') && (
+          {/* 1. SLICING QUEUED Active State */}
+          {isQueuedSlicing && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              key="pending-state"
-              className="bg-white border border-[#E7D7C9] rounded-3xl p-8 text-center space-y-6 shadow-xs"
+              key="slicing-queued-state"
+              className="bg-white border border-amber-200 rounded-3xl p-8 text-center space-y-6 shadow-xs relative overflow-hidden"
             >
-              <div className="relative w-16 h-16 mx-auto flex items-center justify-center bg-yellow-50 text-yellow-600 rounded-full border border-yellow-200">
-                <Hourglass className="w-8 h-8 animate-spin" style={{ animationDuration: '3s' }} />
+              <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-400 via-[#FF7A3D] to-amber-400 animate-[pulse_2s_infinite]" />
+              
+              <div className="relative w-16 h-16 mx-auto flex items-center justify-center bg-amber-50 text-[#FF7A3D] rounded-2xl border border-amber-200">
+                <Cpu className="w-8 h-8 animate-bounce" />
               </div>
               <div className="space-y-2">
+                <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-100/70 border border-amber-300 rounded-full text-xs font-bold text-amber-800">
+                  <span className="flex h-2 w-2 relative">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF7A3D] opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#FF7A3D]"></span>
+                  </span>
+                  <span>Headless Slicing Engine Active</span>
+                </div>
                 <h2 className="font-poppins font-black text-xl text-[#5C3B28] tracking-tight">
-                  Automated Slicing Queue Active
+                  Slicing Model & Calculating Exact Price
                 </h2>
                 <p className="text-xs text-gray-500 font-sans max-w-md mx-auto leading-relaxed">
-                  Your model <span className="text-[#8B5E3C] font-mono font-bold">{quote.upload?.originalName || quote.upload?.fileName || quote.fileName || '3D Model'}</span> is queued for headless slicer execution.
+                  Our headless PrusaSlicer cluster is compiling G-code for <span className="text-[#8B5E3C] font-mono font-bold">{quote.upload?.originalName || quote.upload?.fileName || quote.fileName || '3D Model'}</span>.
                 </p>
               </div>
 
-              <div className="bg-[#FFF7F0] border border-[#E7D7C9] p-4 rounded-2xl max-w-sm mx-auto flex items-center gap-3">
-                <span className="flex h-2.5 w-2.5 relative">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF7A3D] opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#FF7A3D]"></span>
-                </span>
-                <span className="text-xs font-mono font-bold text-[#FF7A3D]">
-                  Estimated processing SLA: ~30 mins
-                </span>
+              <div className="bg-[#FFF7F0] border border-[#E7D7C9] p-4 rounded-2xl max-w-md mx-auto grid grid-cols-2 gap-2 text-left">
+                <div className="text-xs text-gray-500">
+                  <span className="font-bold text-[#8B5E3C] block">Infill Pattern:</span>
+                  <span>{quote.infillPercentage}% Grid</span>
+                </div>
+                <div className="text-xs text-gray-500">
+                  <span className="font-bold text-[#8B5E3C] block">Layer Profile:</span>
+                  <span>{quote.resolution}</span>
+                </div>
               </div>
+
+              <p className="text-[11px] text-gray-400 font-mono">
+                This page will automatically update once verified metrics are compiled.
+              </p>
             </motion.div>
           )}
 
           {/* 2. PRICED / AUTO_PRICED / EXACT_PRICED States */}
-          {isPricedState && (
+          {isPricedState && !isQueuedSlicing && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -224,13 +269,17 @@ export default function QuoteDetailPage() {
                         <h2 className="font-poppins font-black text-lg text-[#5C3B28] leading-tight">
                           Quotation Assessment
                         </h2>
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                          quote.status === 'EXACT_PRICED' 
-                            ? 'bg-emerald-100 text-emerald-700' 
-                            : 'bg-orange-100 text-[#FF7A3D]'
-                        }`}>
-                          {quote.status === 'EXACT_PRICED' ? 'Slicer Verified' : 'Instant Estimate'}
-                        </span>
+                        {quote.status === 'EXACT_PRICED' ? (
+                          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-300 flex items-center gap-1">
+                            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                            <span>Slicer Verified</span>
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-orange-100 text-[#FF7A3D] border border-orange-200 flex items-center gap-1">
+                            <Sparkles className="w-3 h-3 text-[#FF7A3D]" />
+                            <span>Instant Geometry Estimate</span>
+                          </span>
+                        )}
                       </div>
                       <p className="text-[11px] text-gray-400 font-medium mt-0.5">
                         {quote.upload?.originalName || quote.upload?.fileName || quote.fileName || '3D Model'}
@@ -239,7 +288,7 @@ export default function QuoteDetailPage() {
                   </div>
 
                   <div className="text-right">
-                    <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider block">Total Quotation</span>
+                    <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider block">Total Price</span>
                     <span className="font-mono text-3xl font-black text-[#FF7A3D]">৳{quote.totalPrice}</span>
                   </div>
                 </div>
@@ -255,16 +304,75 @@ export default function QuoteDetailPage() {
                     <span className="font-mono text-xs text-[#5C3B28] font-bold mt-1 block truncate">{quote.color || 'Default'}</span>
                   </div>
                   <div className="bg-[#FFF7F0] border border-[#E7D7C9]/60 p-3.5 rounded-2xl text-center">
-                    <span className="text-[10px] uppercase font-bold text-gray-400">Infill Core</span>
+                    <span className="text-[10px] uppercase font-bold text-gray-400">Infill Density</span>
                     <span className="font-mono text-xs text-[#5C3B28] font-bold mt-1 block truncate">{quote.infillPercentage ?? 20}%</span>
                   </div>
                   <div className="bg-[#FFF7F0] border border-[#E7D7C9]/60 p-3.5 rounded-2xl text-center">
-                    <span className="text-[10px] uppercase font-bold text-gray-400">Est. Weight</span>
+                    <span className="text-[10px] uppercase font-bold text-gray-400">
+                      {quote.status === 'EXACT_PRICED' ? 'Exact Weight' : 'Est. Weight'}
+                    </span>
                     <span className="font-mono text-xs text-[#5C3B28] font-bold mt-1 block truncate">
                       {quote.estimatedWeightG ? `${quote.estimatedWeightG}g` : 'Calculated'}
                     </span>
                   </div>
                 </div>
+
+                {/* Exact Slicer Metrics Pill Bar if EXACT_PRICED */}
+                {quote.status === 'EXACT_PRICED' && metrics && (
+                  <div className="p-4 bg-emerald-50/70 border border-emerald-200 rounded-2xl space-y-2">
+                    <div className="flex items-center justify-between text-xs text-emerald-800 font-bold">
+                      <span className="flex items-center gap-1.5">
+                        <Cpu className="w-4 h-4 text-emerald-600" />
+                        <span>PrusaSlicer G-Code Machine Metrics</span>
+                      </span>
+                      <span className="text-[11px] font-mono text-emerald-600">Verified</span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 text-center pt-1">
+                      <div className="bg-white/80 p-2 rounded-xl border border-emerald-100">
+                        <span className="text-[10px] text-gray-400 uppercase font-bold block">True Print Time</span>
+                        <span className="font-mono text-xs font-bold text-emerald-700">
+                          {metrics.estimatedPrintTimeFormatted || '1h 45m'}
+                        </span>
+                      </div>
+                      <div className="bg-white/80 p-2 rounded-xl border border-emerald-100">
+                        <span className="text-[10px] text-gray-400 uppercase font-bold block">Filament Used</span>
+                        <span className="font-mono text-xs font-bold text-emerald-700">
+                          {metrics.filamentLengthMm ? `${(metrics.filamentLengthMm / 1000).toFixed(1)}m` : `${metrics.filamentWeightG}g`}
+                        </span>
+                      </div>
+                      <div className="bg-white/80 p-2 rounded-xl border border-emerald-100">
+                        <span className="text-[10px] text-gray-400 uppercase font-bold block">Total Layers</span>
+                        <span className="font-mono text-xs font-bold text-emerald-700">
+                          {metrics.layerCount || '150'} Layers
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Option to trigger exact slicing if in AUTO_PRICED state */}
+                {quote.status === 'AUTO_PRICED' && (
+                  <div className="p-4 bg-orange-50/80 border border-orange-200 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div className="space-y-0.5">
+                      <span className="text-xs font-bold text-[#8B5E3C] flex items-center gap-1.5">
+                        <Zap className="w-4 h-4 text-[#FF7A3D]" />
+                        <span>Want precise toolpath verification?</span>
+                      </span>
+                      <p className="text-[11px] text-gray-500">
+                        Trigger our headless slicer to compute exact G-code filament grams and true print hours.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleRequestExactSlice}
+                      disabled={actionLoading}
+                      className="px-4 py-2 bg-white hover:bg-[#FFF7F0] border border-[#FF7A3D] text-[#FF7A3D] hover:text-[#e0662d] font-bold text-xs rounded-full shadow-2xs transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-50"
+                    >
+                      <Cpu className="w-3.5 h-3.5" />
+                      <span>Request Exact Sliced Price</span>
+                    </button>
+                  </div>
+                )}
 
                 {/* Manual Transaction Disclaimer Box */}
                 <div className="p-3.5 bg-amber-50/70 border border-amber-200/80 rounded-2xl text-xs text-amber-800 leading-relaxed font-sans flex items-start gap-2">

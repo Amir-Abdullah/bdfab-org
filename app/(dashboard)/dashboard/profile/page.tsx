@@ -73,26 +73,21 @@ export default function MyProfilePage() {
       
       if (res.data?.success) {
         setProfileSuccess('Profile configurations successfully committed.');
-        // Update auth state in store
         if (user) {
           setSession(sessionToken, { ...user, ...values });
         }
       } else {
-        // Fallback simulate save locally for demo UI flow
-        setProfileSuccess('Demo Local Mode: Profile changes saved in memory.');
-        if (user) {
-          setSession(sessionToken, { ...user, ...values });
-        }
+        setProfileError(res.data?.message || 'Failed to update profile.');
       }
     } catch (err: any) {
-      console.warn('API update failed, updating store locally for robust simulation');
-      setProfileSuccess('Demo Local Mode: Profile modifications stored.');
-      if (user) {
-        setSession(sessionToken, { ...user, ...values });
-      }
+      console.warn('API update failed:', err);
+      setProfileError('Failed to commit profile updates to server.');
     } finally {
       setSavingProfile(false);
-      setTimeout(() => setProfileSuccess(null), 4000);
+      setTimeout(() => {
+        setProfileSuccess(null);
+        setProfileError(null);
+      }, 4000);
     }
   };
 

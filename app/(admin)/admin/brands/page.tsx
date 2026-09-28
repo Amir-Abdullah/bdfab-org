@@ -115,6 +115,7 @@ export default function AdminBrandsPage() {
         const res = await apiClient.patch(`/brands/${editingBrand.id}`, {
           name: nameField,
           slug: slugField,
+          description: countryField,
           status: statusField,
         });
         if (res.data?.success) {
@@ -127,6 +128,7 @@ export default function AdminBrandsPage() {
         const res = await apiClient.post('/brands', {
           name: nameField,
           slug: slugField,
+          description: countryField,
           logoUrl,
           status: statusField,
         });

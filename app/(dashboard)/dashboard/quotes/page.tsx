@@ -108,19 +108,19 @@ export default function MyQuotesPage() {
     let style = '';
     switch (status.toUpperCase()) {
       case 'PENDING':
-        style = 'bg-yellow-105 text-yellow-800 border-yellow-200';
+        style = 'bg-yellow-100 text-yellow-800 border-yellow-200';
         break;
       case 'PRICED':
-        style = 'bg-blue-105 text-blue-800 border-blue-200';
+        style = 'bg-blue-100 text-blue-800 border-blue-200';
         break;
       case 'APPROVED':
-        style = 'bg-emerald-105 text-emerald-800 border-emerald-200';
+        style = 'bg-emerald-100 text-emerald-800 border-emerald-200';
         break;
       case 'REJECTED':
-        style = 'bg-red-105 text-red-800 border-red-200';
+        style = 'bg-red-100 text-red-800 border-red-200';
         break;
       default:
-        style = 'bg-gray-105 text-gray-800 border-gray-200';
+        style = 'bg-gray-100 text-gray-800 border-gray-200';
     }
     return (
       <span className={`text-[9px] font-extrabold uppercase px-2 py-0.5 border rounded-full tracking-wider ${style}`}>
@@ -269,7 +269,7 @@ export default function MyQuotesPage() {
                   {quote.status.toUpperCase() === 'APPROVED' && (
                     <Link
                       href={`/custom-print/tracking/${quote.printTrackingId || quote.id}`}
-                      className="px-4 py-2.5 bg-emerald-55 hover:bg-emerald-600/95 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 transition-all"
+                      className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 transition-all shadow-xs"
                     >
                       <Navigation className="w-4 h-4 rotate-45" /> Track Print Job
                     </Link>

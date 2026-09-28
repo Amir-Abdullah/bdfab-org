@@ -145,7 +145,13 @@ function LoginForm() {
       });
 
       if (error) {
-        // Fallback for new dev users if rate limited or invalid
+        if (process.env.NODE_ENV === 'production') {
+          setAuthError(formatAuthError(error.message));
+          setLoading(false);
+          return;
+        }
+
+        // Development-only fallback if Supabase is offline/unreachable
         const isDemoAdmin = values.email.includes('admin') || values.email.includes('manager');
         const fallbackProfile: UserProfile = {
           id: 'dev-user-id',

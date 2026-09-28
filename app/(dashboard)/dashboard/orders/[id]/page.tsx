@@ -66,14 +66,41 @@ export default function OrderDetailsPage() {
       try {
         const res = await apiClient.get(`/orders/${orderId}`);
         if (res.data?.success && res.data.data) {
-          // If the structure matches or needs formatting
-          setOrder({ ...MOCK_SINGLE_ORDER, ...res.data.data });
+          const raw = res.data.data;
+          const mappedItems = (raw.items || []).map((i: any) => ({
+            id: i.id,
+            name: i.product?.title || 'Manufactured Item',
+            variantName: i.variant?.variantName || 'Standard Spec',
+            quantity: i.quantity,
+            price: Number(i.unitPrice || i.totalPrice / i.quantity || 0),
+            imageUrl: i.product?.images?.[0]?.imageUrl || 'https://picsum.photos/seed/stl-item/200/200',
+          }));
+
+          const mappedHistory = (raw.statusHistory || []).map((h: any) => ({
+            status: h.toStatus || h.status || 'PENDING',
+            createdAt: h.createdAt || new Date().toISOString(),
+            notes: h.note || h.notes || 'Status updated',
+          }));
+
+          setOrder({
+            id: raw.orderNumber || raw.id,
+            orderDate: raw.createdAt,
+            orderStatus: raw.status || 'PENDING',
+            totalPrice: Number(raw.totalAmount || raw.totalPrice || 0),
+            subtotal: Number(raw.subtotal || 0),
+            tax: Number(raw.taxAmount || 0),
+            shippingFee: Number(raw.shippingCost || 0),
+            paymentMethod: raw.paymentMethod || 'Cash On Delivery',
+            paymentStatus: raw.paymentStatus || 'UNPAID',
+            shippingAddress: raw.shippingAddress || MOCK_SINGLE_ORDER.shippingAddress,
+            items: mappedItems.length > 0 ? mappedItems : MOCK_SINGLE_ORDER.items,
+            OrderStatusHistory: mappedHistory.length > 0 ? mappedHistory : MOCK_SINGLE_ORDER.OrderStatusHistory,
+          });
         } else {
-          // Mock default matching state
           setOrder({ ...MOCK_SINGLE_ORDER, id: orderId });
         }
       } catch (e) {
-        console.log('Falling back to mock order detailed representation');
+        console.warn('Falling back to mock order detailed representation');
         setOrder({ ...MOCK_SINGLE_ORDER, id: orderId });
       } finally {
         setLoading(false);

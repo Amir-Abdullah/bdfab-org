@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import FadeIn from '@/components/fade-in';
 import FeaturedProducts from '@/components/featured-products';
+import StatsBar from '@/components/stats-bar';
 
 export default function HomePage() {
   return (
@@ -318,32 +319,7 @@ export default function HomePage() {
       {/* ════════════════════════════════════════════════════════════
           SECTION 5 — STATS BOARD
           ════════════════════════════════════════════════════════════ */}
-      <section className="bg-[#8B5E3C] border-b-4 border-[#1C1410] text-white py-12" id="bdfab-stats-bar">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            
-            <div className="pixel-box p-4 bg-[#5C3B28] text-white">
-              <div className="font-pixel font-bold text-3xl text-[#FFB84D]">500+</div>
-              <div className="text-xs font-bold uppercase tracking-wider text-gray-200 mt-1 font-sans">Catalog Items</div>
-            </div>
-
-            <div className="pixel-box p-4 bg-[#5C3B28] text-white">
-              <div className="font-pixel font-bold text-3xl text-[#00E5FF]">1000+</div>
-              <div className="text-xs font-bold uppercase tracking-wider text-gray-200 mt-1 font-sans">Prints Delivered</div>
-            </div>
-
-            <div className="pixel-box p-4 bg-[#5C3B28] text-white">
-              <div className="font-pixel font-bold text-3xl text-[#FF7A3D]">50+</div>
-              <div className="text-xs font-bold uppercase tracking-wider text-gray-200 mt-1 font-sans">B2B Clients</div>
-            </div>
-
-            <div className="pixel-box p-4 bg-[#5C3B28] text-white">
-              <div className="font-pixel font-bold text-3xl text-[#2EE6A6]">99%</div>
-              <div className="text-xs font-bold uppercase tracking-wider text-gray-200 mt-1 font-sans">Satisfaction Rate</div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <StatsBar />
 
       {/* ════════════════════════════════════════════════════════════
           SECTION 6 — CTA BANNER

@@ -91,6 +91,7 @@ export default function AdminQuotationsPricingDesk() {
   const [pricingQuoteId, setPricingQuoteId] = useState<string | null>(null);
   const [pricingAmount, setPricingAmount] = useState(0);
   const [pricingDate, setPricingDate] = useState('');
+  const [pricingNotes, setPricingNotes] = useState('Price evaluated and approved by lab technician');
   const [pricingToast, setPricingToast] = useState<string | null>(null);
 
   const formatQuotation = (q: any) => ({
@@ -135,11 +136,25 @@ export default function AdminQuotationsPricingDesk() {
   const handleOpenPricingModal = (quo: any) => {
     setPricingQuoteId(quo.id);
     setPricingAmount(quo.totalPrice || 450);
+    setPricingNotes('Price evaluated and approved by lab technician');
     // Date preset to +7 days from now as specified
     const sevenDaysLater = new Date();
     sevenDaysLater.setDate(sevenDaysLater.getDate() + 7);
     const dateFormatted = sevenDaysLater.toISOString().split('T')[0];
     setPricingDate(dateFormatted);
+  };
+
+  const handleRejectQuote = async (id: string) => {
+    if (!window.confirm('Are you sure you want to decline this quotation request?')) return;
+    try {
+      await apiClient.patch(`/quotations/${id}/reject`, { reason: 'Declined by lab technician' });
+      fetchQuotations(true);
+      setPricingToast('Quotation request declined.');
+    } catch (err: any) {
+      console.error('Failed to reject quotation:', err);
+      setPricingToast('Error declining quotation');
+    }
+    setTimeout(() => setPricingToast(null), 3000);
   };
 
   const handleCommitPricing = async (e: React.FormEvent) => {
@@ -152,13 +167,13 @@ export default function AdminQuotationsPricingDesk() {
       totalPrice: Number(pricingAmount),
       estimatedDays: 3,
       validUntil: new Date(pricingDate).toISOString(),
-      adminNotes: 'Price evaluated and approved by lab technician',
+      adminNotes: pricingNotes,
     };
 
     try {
       const res = await apiClient.patch(`/admin/quotations/${pricingQuoteId}/price`, payload);
       if (res.data?.success) {
-        fetchQuotations();
+        fetchQuotations(true);
         setPricingToast(`Pricing valuation registered for quote`);
       }
     } catch (err: any) {
@@ -324,13 +339,30 @@ export default function AdminQuotationsPricingDesk() {
                 </div>
 
                 {/* Pricing Actions button */}
-                <div>
+                <div className="flex items-center gap-2">
                   {quo.status.toUpperCase() === 'PENDING' && (
+                    <>
+                      <button
+                        onClick={() => handleRejectQuote(quo.id)}
+                        className="p-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 rounded-xl text-3xs font-bold uppercase tracking-wider transition-all cursor-pointer"
+                        title="Decline Request"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleOpenPricingModal(quo)}
+                        className="px-4.5 py-2.5 bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] hover:shadow-lg text-white font-bold text-3xs uppercase tracking-wider rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5"
+                      >
+                        <CircleDollarSign className="w-4 h-4" /> Evaluate & Price
+                      </button>
+                    </>
+                  )}
+                  {quo.status.toUpperCase() === 'PRICED' && (
                     <button
-                      onClick={() => handleOpenPricingModal(quo)}
-                      className="px-4.5 py-2.5 bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] hover:shadow-lg text-white font-bold text-3xs uppercase tracking-wider rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5"
+                      onClick={() => handleRejectQuote(quo.id)}
+                      className="px-3.5 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 rounded-xl text-3xs font-bold uppercase tracking-wider transition-all cursor-pointer inline-flex items-center gap-1.5"
                     >
-                      <CircleDollarSign className="w-4 h-4" /> Evaluate & Price
+                      <X className="w-3.5 h-3.5" /> Decline
                     </button>
                   )}
                 </div>
@@ -389,6 +421,17 @@ export default function AdminQuotationsPricingDesk() {
                     value={pricingDate}
                     onChange={(e) => setPricingDate(e.target.value)}
                     className="w-full bg-[#1C1410] border border-[rgba(255,122,61,0.15)] text-xs px-3.5 py-2.5 rounded-xl text-[#FFF7F0] focus:outline-none font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[9px] font-extrabold uppercase text-gray-400 tracking-wider mb-2">Technician / Slicer Notes</label>
+                  <textarea
+                    rows={2}
+                    value={pricingNotes}
+                    onChange={(e) => setPricingNotes(e.target.value)}
+                    className="w-full bg-[#1C1410] border border-[rgba(255,122,61,0.15)] text-xs px-3.5 py-2 rounded-xl text-[#FFF7F0] focus:outline-none resize-none"
+                    placeholder="Notes for customer..."
                   />
                 </div>
 

@@ -145,6 +145,10 @@ export default function AdminCategoriesPage() {
   };
 
   const handleDeleteCategory = async (id: string) => {
+    if (!window.confirm('Are you sure you want to delete this category? This action cannot be undone.')) {
+      return;
+    }
+
     try {
       await apiClient.delete(`/categories/${id}`);
       setCategories((prev) => prev.filter((c) => c.id !== id));

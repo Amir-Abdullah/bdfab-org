@@ -243,9 +243,23 @@ export default function AdminProductsPage() {
     setPanelOpen(true);
   };
 
+  // File Upload State
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [uploadingImages, setUploadingImages] = useState(false);
+
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const files = Array.from(e.target.files);
+      setImageFiles(files);
+      const previewUrls = files.map((f) => URL.createObjectURL(f));
+      setUploadedImages(previewUrls);
+    }
+  };
+
   // Submit operations
   const handleFormSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    setUploadingImages(true);
 
     const payload = {
       title: formTitle,
@@ -253,62 +267,80 @@ export default function AdminProductsPage() {
       description: formDesc,
       shortDescription: formShortDesc,
       categoryId: formCategory,
-      brandId: formBrand,
+      brandId: formBrand || undefined,
       basePrice: Number(formBasePrice),
-      comparePrice: Number(formComparePrice),
-      sku: formSku,
+      comparePrice: formComparePrice ? Number(formComparePrice) : undefined,
+      sku: formSku || undefined,
       productType: formProductType,
       material: formMaterial,
       dimensions: formDimensions,
-      weight: formWeight,
+      weight: formWeight ? Number(formWeight) : undefined,
       isFeatured: formIsFeatured,
       status: formStatus,
       seoTitle: formSeoTitle,
       seoDescription: formSeoDesc,
-      variants,
-      thumbnail: uploadedImages[0] || 'https://picsum.photos/seed/custom/150/150'
     };
 
     try {
+      let savedProductId = editingId;
+
       if (editingId) {
         // Edit API PATCH
-        const res = await apiClient.patch(`/products/${editingId}`, payload);
-        if (res.data?.success) {
-          fetchAllData();
-        } else {
-          // Simulated in state
-          setProducts((prev) =>
-            prev.map((p) => (p.id === editingId ? { ...p, ...payload, id: editingId } : p))
-          );
-        }
-        setSaveToast('Product structures successfully mutated.');
+        await apiClient.patch(`/products/${editingId}`, payload);
+        setSaveToast('Product updated successfully.');
       } else {
         // Create API POST
         const res = await apiClient.post('/products', payload);
-        if (res.data?.success) {
-          fetchAllData();
-        } else {
-          // Simulated in state
-          const newId = `prod-${Math.floor(Math.random() * 90) + 101}`;
-          setProducts((prev) => [...prev, { ...payload, id: newId }]);
-        }
-        setSaveToast('Product registered in Dublin database catalogs.');
+        savedProductId = res.data?.data?.id;
+        setSaveToast('Product created successfully.');
       }
-    } catch (err) {
-      console.warn('API error, simulating in-memory structure updates');
-      if (editingId) {
-        setProducts((prev) =>
-          prev.map((p) => (p.id === editingId ? { ...p, ...payload, id: editingId } : p))
-        );
-      } else {
-        const newId = `prod-${Math.floor(Math.random() * 90) + 101}`;
-        setProducts((prev) => [...prev, { ...payload, id: newId }]);
-      }
-      setSaveToast('Simulated Action Committed in memory.');
-    }
 
-    setPanelOpen(false);
-    setTimeout(() => setSaveToast(null), 4000);
+      // If we have image files to upload
+      if (savedProductId && imageFiles.length > 0) {
+        const formData = new FormData();
+        imageFiles.forEach((file) => formData.append('images', file));
+        try {
+          await apiClient.post(`/products/${savedProductId}/images`, formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+          });
+        } catch (imgErr) {
+          console.warn('Image upload error:', imgErr);
+        }
+      }
+
+      // Sync Variants
+      if (savedProductId && variants.length > 0) {
+        for (const v of variants) {
+          if (!v.id) {
+            // New variant
+            try {
+              await apiClient.post(`/products/${savedProductId}/variants`, {
+                variantName: v.variantName,
+                price: Number(v.price),
+                comparePrice: v.comparePrice ? Number(v.comparePrice) : undefined,
+                stockQuantity: Number(v.stockQuantity) || 0,
+                color: v.color || undefined,
+                size: v.size || undefined,
+                material: v.material || undefined,
+                sku: v.sku || undefined,
+              });
+            } catch (vErr) {
+              console.warn('Variant creation error:', vErr);
+            }
+          }
+        }
+      }
+
+      fetchAllData();
+      setImageFiles([]);
+    } catch (err: any) {
+      console.warn('Product save error:', err);
+      setSaveToast('Product save error: ' + (err?.response?.data?.message || err.message));
+    } finally {
+      setUploadingImages(false);
+      setPanelOpen(false);
+      setTimeout(() => setSaveToast(null), 4000);
+    }
   };
 
   // Delete handler
@@ -764,24 +796,33 @@ export default function AdminProductsPage() {
                   </div>
                 </div>
 
-                {/* Section 5: Drag and drop area */}
+                {/* Section 5: Gallery file upload (Option A) */}
                 <div className="pt-3 border-t border-[rgba(255,122,61,0.15)]">
                   <label className="block text-[10px] font-extrabold uppercase text-gray-400 tracking-wider mb-2">Product Gallery & Artwork</label>
                   
-                  <div 
-                    onClick={() => setUploadedImages(['https://picsum.photos/seed/uploaded/400/400'])}
-                    className="border-2 border-dashed border-[rgba(255,122,61,0.18)] hover:border-[#FF7A3D]/40 bg-[#1C1410]/30 hover:bg-[#1C1410]/50 rounded-2xl p-6 text-center cursor-pointer transition-all flex flex-col items-center justify-center min-h-[120px]"
-                  >
-                    <UploadCloud className="w-8 h-8 text-[#FF7A3D] animate-pulse mb-2" />
-                    <span className="block text-[11px] font-semibold text-[#FFF7F0]">Click to simulation drag-and-drop imagery</span>
-                    <span className="block text-4xs text-gray-500 mt-1 uppercase font-mono">png / jpg limits 5mb per frame</span>
-                  </div>
+                  <label className="border-2 border-dashed border-[rgba(255,122,61,0.25)] hover:border-[#FF7A3D] bg-[#1C1410]/40 hover:bg-[#1C1410]/70 rounded-2xl p-6 text-center cursor-pointer transition-all flex flex-col items-center justify-center min-h-[120px] block">
+                    <UploadCloud className="w-8 h-8 text-[#FF7A3D] mb-2" />
+                    <span className="block text-[11px] font-semibold text-[#FFF7F0]">Click to choose image files for R2 storage</span>
+                    <span className="block text-4xs text-gray-500 mt-1 uppercase font-mono">PNG, JPG, WEBP • Max 5MB per file</span>
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/*"
+                      onChange={handleImageFileChange}
+                      className="hidden"
+                    />
+                  </label>
 
-                  {uploadedImages.length > 0 && (
-                    <div className="flex items-center gap-2 mt-4 bg-[#1C1410] p-2.5 rounded-xl border border-white/5 max-w-[260px]">
-                      <FileImage className="w-4 h-4 text-emerald-500" />
-                      <span className="text-3xs text-gray-300 truncate font-mono">mock_rendered_file.png</span>
-                      <CheckCircle className="w-3.5 h-3.5 text-emerald-500 shrink-0 ml-auto" />
+                  {imageFiles.length > 0 && (
+                    <div className="space-y-1.5 mt-3">
+                      {imageFiles.map((file, i) => (
+                        <div key={i} className="flex items-center gap-2 bg-[#1C1410] p-2 rounded-xl border border-white/5">
+                          <FileImage className="w-4 h-4 text-emerald-500 shrink-0" />
+                          <span className="text-3xs text-gray-300 truncate font-mono">{file.name}</span>
+                          <span className="text-4xs text-gray-500 shrink-0 font-mono">{(file.size / 1024).toFixed(0)} KB</span>
+                          <CheckCircle className="w-3.5 h-3.5 text-emerald-500 shrink-0 ml-auto" />
+                        </div>
+                      ))}
                     </div>
                   )}
                 </div>
