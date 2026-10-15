@@ -8,15 +8,10 @@ import {
   FileText, 
   Heart, 
   ArrowUpRight, 
-  Clock, 
-  MapPin, 
   Loader2,
   UploadCloud,
   ShoppingBag,
-  Sparkles,
   ChevronRight,
-  PlusCircle,
-  FileCode
 } from 'lucide-react';
 import apiClient from '@/lib/api-client';
 
@@ -39,7 +34,6 @@ export default function CustomerDashboardPage() {
 
   const [recentOrders, setRecentOrders] = useState<any[]>([]);
   const [recentQuotes, setRecentQuotes] = useState<any[]>([]);
-  const [recentUploads, setRecentUploads] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -98,9 +92,7 @@ export default function CustomerDashboardPage() {
 
         let totalUploads = 0;
         if (uploadsRes.status === 'fulfilled' && uploadsRes.value.data?.success && Array.isArray(uploadsRes.value.data.data)) {
-          const upList = uploadsRes.value.data.data;
-          totalUploads = uploadsRes.value.data.meta?.total || upList.length;
-          setRecentUploads(upList.slice(0, 3));
+          totalUploads = uploadsRes.value.data.meta?.total || uploadsRes.value.data.data.length;
         }
 
         setStats({
@@ -110,9 +102,8 @@ export default function CustomerDashboardPage() {
           wishlistItems,
           totalUploads,
         });
-
       } catch (err) {
-        console.error('Error fetching customer dashboard data:', err);
+        console.warn('Dashboard fetch fallback', err);
       } finally {
         setLoading(false);
       }
@@ -123,58 +114,55 @@ export default function CustomerDashboardPage() {
 
   const getStatusBadge = (rawStatus?: string) => {
     const status = (rawStatus || 'PENDING').toUpperCase();
-    let style = '';
+    let badgeClass = 'pixel-badge';
     switch (status) {
       case 'PENDING':
-        style = 'bg-amber-50 text-amber-700 border-amber-200';
+        badgeClass = 'pixel-badge pixel-badge-gold';
         break;
       case 'CONFIRMED':
-        style = 'bg-blue-50 text-blue-700 border-blue-200';
-        break;
       case 'PROCESSING':
       case 'SLICING':
-        style = 'bg-purple-50 text-purple-700 border-purple-200';
+        badgeClass = 'pixel-badge pixel-badge-cyan';
         break;
       case 'PRINTING':
-        style = 'bg-orange-50 text-orange-700 border-orange-200';
-        break;
-      case 'SHIPPED':
-        style = 'bg-teal-50 text-teal-700 border-teal-200';
+        badgeClass = 'pixel-badge pixel-badge-orange';
         break;
       case 'DELIVERED':
       case 'APPROVED':
-        style = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        badgeClass = 'pixel-badge pixel-badge-mint';
         break;
       case 'CANCELLED':
       case 'REJECTED':
-        style = 'bg-red-50 text-red-700 border-red-200';
-        break;
-      case 'PRICED':
-        style = 'bg-indigo-50 text-indigo-700 border-indigo-200';
+        badgeClass = 'pixel-badge bg-rose-600 text-white';
         break;
       default:
-        style = 'bg-gray-50 text-gray-700 border-gray-200';
+        badgeClass = 'pixel-badge';
     }
     return (
-      <span className={`text-[10px] font-extrabold uppercase border px-2.5 py-0.5 rounded-full tracking-wider ${style}`}>
+      <span className={badgeClass}>
         {status}
       </span>
     );
   };
 
   return (
-    <div className="space-y-8 animate-[fadeIn_0.3s_ease-out]">
+    <div className="space-y-6 sm:space-y-8 animate-[fadeIn_0.3s_ease-out]">
       
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-[#F5E6D3] rounded-3xl p-6 shadow-xs">
+      <div className="pixel-box p-6 bg-[var(--bg-surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-poppins font-black text-2xl text-[#5C3B28] tracking-tight">Overview Dashboard</h1>
-          <p className="text-xs text-gray-500 font-sans mt-0.5">Welcome to your manufacturing portal. Monitor CAD slicing, active 3D prints, and orders.</p>
+          <span className="pixel-badge pixel-badge-orange mb-2 inline-block">MEMBER CONSOLE</span>
+          <h1 className="font-pixel font-bold text-2xl sm:text-3xl text-[var(--text-primary)] uppercase tracking-wide">
+            Overview Dashboard
+          </h1>
+          <p className="text-xs text-[var(--text-muted)] font-sans mt-0.5">
+            Welcome to your manufacturing portal. Monitor CAD slicing, active 3D prints, and orders.
+          </p>
         </div>
         <div className="flex items-center gap-3">
           <Link
             href="/custom-print/upload"
-            className="px-5 py-2.5 bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] text-white text-xs font-bold rounded-xl hover:shadow-md transition-all inline-flex items-center gap-2"
+            className="pixel-btn text-xs inline-flex items-center gap-2"
           >
             <UploadCloud className="w-4 h-4" />
             <span>Upload 3D CAD</span>
@@ -183,56 +171,56 @@ export default function CustomerDashboardPage() {
       </div>
 
       {/* Grid of 4 Key Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         
         {/* Total Orders Card */}
         <Link href="/dashboard/orders" className="block group">
-          <div className="bg-white border border-[#F5E6D3] group-hover:border-[#FF7A3D]/40 rounded-2xl p-5 flex items-center gap-4 transition-all shadow-xs">
-            <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-[#FFF7F0] text-[#FF7A3D] border border-[#F5E6D3]">
+          <div className="pixel-box pixel-box-hover p-4 sm:p-5 bg-[var(--bg-surface)] flex items-center gap-4">
+            <div className="w-12 h-12 bg-[#FF7A3D] text-white border-2 border-[var(--border-main)] shadow-[2px_2px_0px_var(--shadow-color)] flex items-center justify-center shrink-0">
               <Package className="w-6 h-6" />
             </div>
             <div>
-              <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider font-sans block">Total Orders</span>
-              <span className="text-2xl font-black text-[#5C3B28] font-mono leading-none">{stats.totalOrders}</span>
+              <span className="text-[10px] uppercase font-bold text-[var(--text-muted)] tracking-wider font-sans block">Total Orders</span>
+              <span className="text-2xl font-pixel font-bold text-[var(--text-primary)] leading-none">{stats.totalOrders}</span>
             </div>
           </div>
         </Link>
 
         {/* Active Prints Card */}
         <Link href="/dashboard/quotes" className="block group">
-          <div className="bg-white border border-[#F5E6D3] group-hover:border-[#FF7A3D]/40 rounded-2xl p-5 flex items-center gap-4 transition-all shadow-xs">
-            <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-emerald-50 text-emerald-600 border border-emerald-100">
+          <div className="pixel-box pixel-box-hover p-4 sm:p-5 bg-[var(--bg-surface)] flex items-center gap-4">
+            <div className="w-12 h-12 bg-[#2EE6A6] text-[#1C1410] border-2 border-[var(--border-main)] shadow-[2px_2px_0px_var(--shadow-color)] flex items-center justify-center shrink-0">
               <Printer className="w-6 h-6" />
             </div>
             <div>
-              <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider font-sans block">Active Prints</span>
-              <span className="text-2xl font-black text-emerald-700 font-mono leading-none">{stats.activePrints}</span>
+              <span className="text-[10px] uppercase font-bold text-[var(--text-muted)] tracking-wider font-sans block">Active Prints</span>
+              <span className="text-2xl font-pixel font-bold text-emerald-600 dark:text-emerald-400 leading-none">{stats.activePrints}</span>
             </div>
           </div>
         </Link>
 
         {/* Pending Quotes Card */}
         <Link href="/dashboard/quotes" className="block group">
-          <div className="bg-white border border-[#F5E6D3] group-hover:border-[#FF7A3D]/40 rounded-2xl p-5 flex items-center gap-4 transition-all shadow-xs">
-            <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-orange-50 text-orange-600 border border-orange-100">
+          <div className="pixel-box pixel-box-hover p-4 sm:p-5 bg-[var(--bg-surface)] flex items-center gap-4">
+            <div className="w-12 h-12 bg-[#FFB84D] text-[#1C1410] border-2 border-[var(--border-main)] shadow-[2px_2px_0px_var(--shadow-color)] flex items-center justify-center shrink-0">
               <FileText className="w-6 h-6" />
             </div>
             <div>
-              <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider font-sans block">Quotations</span>
-              <span className="text-2xl font-black text-orange-600 font-mono leading-none">{stats.pendingQuotes}</span>
+              <span className="text-[10px] uppercase font-bold text-[var(--text-muted)] tracking-wider font-sans block">Quotations</span>
+              <span className="text-2xl font-pixel font-bold text-[#FF7A3D] leading-none">{stats.pendingQuotes}</span>
             </div>
           </div>
         </Link>
 
         {/* Wishlist Items Card */}
         <Link href="/dashboard/wishlist" className="block group">
-          <div className="bg-white border border-[#F5E6D3] group-hover:border-[#FF7A3D]/40 rounded-2xl p-5 flex items-center gap-4 transition-all shadow-xs">
-            <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-rose-50 text-rose-600 border border-rose-100">
+          <div className="pixel-box pixel-box-hover p-4 sm:p-5 bg-[var(--bg-surface)] flex items-center gap-4">
+            <div className="w-12 h-12 bg-rose-500 text-white border-2 border-[var(--border-main)] shadow-[2px_2px_0px_var(--shadow-color)] flex items-center justify-center shrink-0">
               <Heart className="w-6 h-6" />
             </div>
             <div>
-              <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider font-sans block">Saved Items</span>
-              <span className="text-2xl font-black text-rose-600 font-mono leading-none">{stats.wishlistItems}</span>
+              <span className="text-[10px] uppercase font-bold text-[var(--text-muted)] tracking-wider font-sans block">Saved Items</span>
+              <span className="text-2xl font-pixel font-bold text-rose-500 leading-none">{stats.wishlistItems}</span>
             </div>
           </div>
         </Link>
@@ -240,17 +228,17 @@ export default function CustomerDashboardPage() {
       </div>
 
       {/* Two Column Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
         
         {/* Left Column: Recent Orders */}
-        <div className="lg:col-span-7 bg-white border border-[#F5E6D3] rounded-3xl p-6 shadow-xs flex flex-col justify-between">
+        <div className="lg:col-span-7 pixel-box p-5 sm:p-6 bg-[var(--bg-surface)] flex flex-col justify-between">
           <div>
-            <div className="flex justify-between items-center mb-6">
+            <div className="flex justify-between items-center mb-5 pb-3 border-b-2 border-[var(--border-soft)]">
               <div>
-                <h3 className="font-poppins font-bold text-base text-[#5C3B28] flex items-center gap-2">
-                  <Package className="w-5 h-5 text-[#FF7A3D]" /> Recent Purchases
+                <h3 className="font-pixel font-bold text-base sm:text-lg text-[var(--text-primary)] uppercase flex items-center gap-2">
+                  <Package className="w-4 h-4 text-[#FF7A3D]" /> Recent Purchases
                 </h3>
-                <p className="text-3xs text-gray-400 font-mono mt-0.5 uppercase">E-Commerce & Finished Parts</p>
+                <p className="text-[10px] text-[var(--text-muted)] font-mono mt-0.5 uppercase">E-Commerce & Finished Parts</p>
               </div>
               <Link href="/dashboard/orders" className="text-xs font-bold text-[#FF7A3D] inline-flex items-center gap-1 hover:underline">
                 <span>View All</span>
@@ -261,20 +249,20 @@ export default function CustomerDashboardPage() {
             {loading ? (
               <div className="py-12 text-center">
                 <Loader2 className="w-6 h-6 text-[#FF7A3D] animate-spin mx-auto mb-2" />
-                <p className="text-xs text-gray-400 font-mono">Syncing order ledger...</p>
+                <p className="text-xs text-[var(--text-muted)] font-mono">Syncing order ledger...</p>
               </div>
             ) : recentOrders.length === 0 ? (
-              <div className="py-10 px-4 text-center border border-dashed border-[#F5E6D3] rounded-2xl space-y-3">
-                <div className="w-12 h-12 rounded-full bg-[#FFF7F0] text-[#FF7A3D] flex items-center justify-center mx-auto border border-[#F5E6D3]">
+              <div className="py-10 px-4 text-center pixel-box-sm bg-[var(--bg-surface-warm)] space-y-3">
+                <div className="w-12 h-12 bg-[var(--bg-surface)] text-[#FF7A3D] border-2 border-[var(--border-main)] flex items-center justify-center mx-auto">
                   <ShoppingBag className="w-6 h-6" />
                 </div>
                 <div className="space-y-1">
-                  <h4 className="font-poppins font-bold text-sm text-[#5C3B28]">No orders placed yet</h4>
-                  <p className="text-gray-400 text-xs max-w-xs mx-auto">Explore high-precision filaments, resins, and CNC tooling components in our shop.</p>
+                  <h4 className="font-pixel font-bold text-sm text-[var(--text-primary)] uppercase">No orders placed yet</h4>
+                  <p className="text-[var(--text-muted)] text-xs max-w-xs mx-auto">Explore high-precision filaments, resins, and CNC tooling components in our shop.</p>
                 </div>
                 <Link
                   href="/products"
-                  className="inline-block px-5 py-2 bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] text-white text-xs font-bold rounded-xl hover:shadow-xs"
+                  className="pixel-btn text-xs inline-block"
                 >
                   Browse Products
                 </Link>
@@ -283,7 +271,7 @@ export default function CustomerDashboardPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#F5E6D3] text-3xs font-extrabold uppercase text-gray-400 tracking-wider">
+                    <tr className="border-b-2 border-[var(--border-soft)] text-[10px] font-extrabold uppercase text-[var(--text-muted)] tracking-wider">
                       <th className="pb-3 text-left">Order #</th>
                       <th className="pb-3 text-center">Date</th>
                       <th className="pb-3 text-right">Total</th>
@@ -291,19 +279,19 @@ export default function CustomerDashboardPage() {
                       <th className="pb-3 text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F5E6D3]/60">
+                  <tbody className="divide-y divide-[var(--border-soft)]">
                     {recentOrders.map((order) => (
-                      <tr key={order.id} className="text-xs hover:bg-[#FFF7F0]/50 transition-all">
-                        <td className="py-3 font-bold font-mono text-[#5C3B28]">{order.id}</td>
-                        <td className="py-3 text-center text-gray-500 font-sans">
+                      <tr key={order.id} className="text-xs hover:bg-[var(--bg-surface-warm)] transition-colors">
+                        <td className="py-3 font-bold font-mono text-[var(--text-primary)]">{order.id}</td>
+                        <td className="py-3 text-center text-[var(--text-muted)] font-sans">
                           {new Date(order.orderDate).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })}
                         </td>
-                        <td className="py-3 text-right font-black font-mono text-[#5C3B28]">৳{order.totalPrice.toFixed(0)}</td>
+                        <td className="py-3 text-right font-bold font-mono text-[var(--text-primary)]">৳{order.totalPrice.toFixed(0)}</td>
                         <td className="py-3 text-center">{getStatusBadge(order.orderStatus)}</td>
                         <td className="py-3 text-right">
                           <Link
                             href="/dashboard/orders"
-                            className="px-3 py-1 bg-[#FFF7F0] hover:bg-[#F5E6D3]/60 transition-all font-bold text-3xs text-[#8B5E3C] rounded-lg tracking-wide uppercase inline-block border border-[#F5E6D3]"
+                            className="pixel-btn-outline px-2.5 py-1 text-[10px] font-bold"
                           >
                             View
                           </Link>
@@ -318,14 +306,14 @@ export default function CustomerDashboardPage() {
         </div>
 
         {/* Right Column: Recent Custom Print Quotes */}
-        <div className="lg:col-span-5 bg-white border border-[#F5E6D3] rounded-3xl p-6 shadow-xs flex flex-col justify-between">
+        <div className="lg:col-span-5 pixel-box p-5 sm:p-6 bg-[var(--bg-surface)] flex flex-col justify-between">
           <div>
-            <div className="flex justify-between items-center mb-6">
+            <div className="flex justify-between items-center mb-5 pb-3 border-b-2 border-[var(--border-soft)]">
               <div>
-                <h3 className="font-poppins font-bold text-base text-[#5C3B28] flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-[#FF7A3D]" /> Custom Print Quotes
+                <h3 className="font-pixel font-bold text-base sm:text-lg text-[var(--text-primary)] uppercase flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-[#FF7A3D]" /> Custom Print Quotes
                 </h3>
-                <p className="text-3xs text-gray-400 font-mono mt-0.5 uppercase">3D CAD Slicing Estimates</p>
+                <p className="text-[10px] text-[var(--text-muted)] font-mono mt-0.5 uppercase">3D CAD Slicing Estimates</p>
               </div>
               <Link href="/dashboard/quotes" className="text-xs font-bold text-[#FF7A3D] inline-flex items-center gap-1 hover:underline">
                 <span>View All</span>
@@ -336,50 +324,50 @@ export default function CustomerDashboardPage() {
             {loading ? (
               <div className="py-12 text-center">
                 <Loader2 className="w-6 h-6 text-[#FF7A3D] animate-spin mx-auto mb-2" />
-                <p className="text-xs text-gray-400 font-mono">Loading quotations...</p>
+                <p className="text-xs text-[var(--text-muted)] font-mono">Loading quotations...</p>
               </div>
             ) : recentQuotes.length === 0 ? (
-              <div className="py-10 px-4 text-center border border-dashed border-[#F5E6D3] rounded-2xl space-y-3">
-                <div className="w-12 h-12 rounded-full bg-[#FFF7F0] text-[#FF7A3D] flex items-center justify-center mx-auto border border-[#F5E6D3]">
+              <div className="py-10 px-4 text-center pixel-box-sm bg-[var(--bg-surface-warm)] space-y-3">
+                <div className="w-12 h-12 bg-[var(--bg-surface)] text-[#FF7A3D] border-2 border-[var(--border-main)] flex items-center justify-center mx-auto">
                   <UploadCloud className="w-6 h-6" />
                 </div>
                 <div className="space-y-1">
-                  <h4 className="font-poppins font-bold text-sm text-[#5C3B28]">No quotes submitted</h4>
-                  <p className="text-gray-400 text-xs max-w-xs mx-auto">Upload an STL or STEP model to receive an instant slicing and manufacturing quote.</p>
+                  <h4 className="font-pixel font-bold text-sm text-[var(--text-primary)] uppercase">No quotes submitted</h4>
+                  <p className="text-[var(--text-muted)] text-xs max-w-xs mx-auto">Upload an STL or STEP model to receive an instant slicing and manufacturing quote.</p>
                 </div>
                 <Link
                   href="/custom-print/upload"
-                  className="inline-block px-5 py-2 bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] text-white text-xs font-bold rounded-xl hover:shadow-xs"
+                  className="pixel-btn text-xs inline-block"
                 >
                   Upload 3D Model
                 </Link>
               </div>
             ) : (
-              <div className="space-y-3.5">
+              <div className="space-y-3">
                 {recentQuotes.map((quote) => (
-                  <div key={quote.id} className="border border-[#F5E6D3] hover:border-[#FF7A3D]/40 bg-[#FFF7F0]/30 hover:bg-[#FFF7F0]/60 rounded-2xl p-4 transition-all flex flex-col justify-between gap-3">
+                  <div key={quote.id} className="pixel-box-sm p-3.5 bg-[var(--bg-surface-warm)] flex flex-col justify-between gap-2.5">
                     <div className="flex justify-between items-start">
-                      <span className="font-mono text-3xs font-bold text-[#8B5E3C]">{quote.id}</span>
+                      <span className="font-mono text-[10px] font-bold text-[var(--text-muted)]">{quote.id}</span>
                       {getStatusBadge(quote.status)}
                     </div>
                     <div>
-                      <h4 className="font-poppins font-bold text-xs truncate text-[#5C3B28]" title={quote.fileName}>
+                      <h4 className="font-bold text-xs truncate text-[var(--text-primary)]" title={quote.fileName}>
                         {quote.fileName}
                       </h4>
-                      <p className="text-3xs text-gray-400 font-sans mt-0.5">{quote.material}</p>
+                      <p className="text-[10px] text-[var(--text-muted)] font-sans mt-0.5">{quote.material}</p>
                     </div>
 
-                    <div className="flex justify-between items-center pt-2.5 border-t border-[#F5E6D3]/60">
+                    <div className="flex justify-between items-center pt-2 border-t border-[var(--border-soft)]">
                       <div>
-                        <span className="text-[9px] uppercase font-bold text-gray-400 block tracking-wide">Quotation Price</span>
-                        <span className="font-mono text-xs font-black text-[#FF7A3D]">
-                          {quote.totalPrice ? `৳${quote.totalPrice.toFixed(0)} BDT` : 'Awaiting Lab Review'}
+                        <span className="text-[9px] uppercase font-bold text-[var(--text-muted)] block">Quotation Price</span>
+                        <span className="font-mono text-xs font-bold text-[#FF7A3D]">
+                          {quote.totalPrice ? `৳${quote.totalPrice.toFixed(0)} BDT` : 'Awaiting Review'}
                         </span>
                       </div>
 
                       <Link
                         href={`/custom-print/quote/${quote.rawId || quote.id}`}
-                        className="px-3.5 py-1.5 bg-[#8B5E3C] hover:bg-[#FF7A3D] transition-all font-bold text-3xs text-white rounded-xl tracking-wide uppercase inline-flex items-center gap-1"
+                        className="pixel-btn text-[10px] px-2.5 py-1 flex items-center gap-1"
                       >
                         <span>Inspect</span>
                         <ChevronRight className="w-3 h-3" />

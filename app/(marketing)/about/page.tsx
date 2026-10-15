@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Shield, Sparkles, Cpu, Target, Heart, Award } from 'lucide-react';
+import { Shield, Sparkles, Cpu, Target } from 'lucide-react';
 import Image from 'next/image';
 
 const teamMembers = [
@@ -20,7 +20,7 @@ const teamMembers = [
   {
     name: 'Nayeem Islam',
     role: 'Lead Labs Technologist',
-    bio: 'Expert in SLA curing and post-processing polymers with a passion for jewelery prototyping.',
+    bio: 'Expert in SLA curing and post-processing polymers with a passion for jewelry prototyping.',
     image: 'https://picsum.photos/seed/nayeem/300/300',
   },
 ];
@@ -38,31 +38,37 @@ const equipment = [
   },
   {
     name: 'Multi-Axis industrial CNC Mills',
-    type: 'Subtractive high-speed steel and billing blocks for functional mild metals, alloys, and robust polyacetals.',
+    type: 'Subtractive high-speed steel and milling blocks for functional mild metals, alloys, and robust polyacetals.',
     count: '3 Units',
   },
 ];
 
 export default function AboutPage() {
   return (
-    <div className="bg-[#FCF8F5] text-[#5C3B28] min-h-screen py-16 px-4 md:px-8">
-      <div className="max-w-6xl mx-auto space-y-20">
+    <div className="bg-[var(--bg-primary)] text-[var(--text-primary)] min-h-screen py-12 sm:py-16 px-4 sm:px-6 lg:px-8 transition-colors duration-200">
+      <div className="max-w-6xl mx-auto space-y-16 sm:space-y-20">
         
         {/* Story Section */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 items-center">
           <motion.div 
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5 }}
             className="space-y-6"
           >
-            <h1 className="font-poppins font-black text-4xl text-[#5C3B28] leading-tight tracking-tight">
-              Our Journey to <span className="bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] bg-clip-text text-transparent">Pioneering</span> Prototyping
+            <div className="pixel-badge pixel-badge-orange inline-block">
+              OUR STORY & MISSION
+            </div>
+            <h1 className="font-pixel font-bold text-3xl sm:text-5xl text-[var(--text-primary)] leading-tight uppercase">
+              Our Journey to <br />
+              <span className="text-[#FF7A3D] bg-[#1C1410] px-2.5 py-0.5 border-3 border-[var(--border-main)] inline-block mt-1 shadow-[3px_3px_0px_#FFB84D]">
+                Pioneering
+              </span> Prototyping
             </h1>
-            <p className="text-gray-500 font-sans text-sm leading-relaxed">
+            <p className="text-[var(--text-secondary)] font-sans text-sm sm:text-base leading-relaxed">
               Founded in 2021, Bangladesh Fabrication (BDFAB) was born out of a simple, audacious goal: to democratize advanced physical manufacturing. In a fast-evolving digital economy, innovators, students, and engineers in Dhaka faced weeks of shipping delays just to test custom design iterations. 
             </p>
-            <p className="text-gray-500 font-sans text-sm leading-relaxed">
+            <p className="text-[var(--text-secondary)] font-sans text-sm sm:text-base leading-relaxed">
               Today, BDFAB operates Dhaka’s premier interactive manufacturing laboratory, offering instantaneous cloud-based pricing quotients, professional slicing assessments, and lightning-fast local shipping. We bring blueprints to physical life within 24 hours.
             </p>
           </motion.div>
@@ -70,7 +76,7 @@ export default function AboutPage() {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="relative h-96 w-full rounded-2xl overflow-hidden shadow-xl"
+            className="pixel-box-lg relative h-72 sm:h-96 w-full overflow-hidden"
           >
             <Image 
               src="https://picsum.photos/seed/bdfab-about/800/800" 
@@ -85,34 +91,35 @@ export default function AboutPage() {
         {/* Values Section */}
         <div className="space-y-8">
           <div className="text-center space-y-2">
-            <h2 className="font-poppins font-black text-3xl text-[#5C3B28] tracking-tight">Founding Values</h2>
-            <p className="text-xs text-gray-400 font-sans max-w-md mx-auto">The core operational pillars that guide our customer-first fabrication processes.</p>
+            <span className="pixel-badge pixel-badge-gold">CORE VALUES</span>
+            <h2 className="font-pixel font-bold text-2xl sm:text-4xl text-[var(--text-primary)] uppercase">Founding Values</h2>
+            <p className="text-xs sm:text-sm text-[var(--text-muted)] font-sans max-w-md mx-auto">The core operational pillars that guide our customer-first fabrication processes.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="h-full bg-white p-6 border border-[#F5E6D3] rounded-2xl space-y-4">
-              <div className="p-3 bg-[#FFF7F0] border border-[#F5E6D3] text-[#FF7A3D] rounded-xl w-fit">
+            <div className="pixel-box pixel-box-hover h-full p-6 space-y-4 bg-[var(--bg-surface-warm)]">
+              <div className="w-12 h-12 bg-[#FFB84D] border-3 border-[var(--border-main)] shadow-[3px_3px_0px_var(--shadow-color)] flex items-center justify-center text-[#1C1410]">
                 <Shield className="w-6 h-6" />
               </div>
-              <h3 className="font-poppins font-bold text-base text-[#5C3B28]">Absolute Precision</h3>
-              <p className="text-gray-400 text-xs leading-relaxed font-sans">
+              <h3 className="font-pixel font-bold text-lg text-[var(--text-primary)] uppercase">Absolute Precision</h3>
+              <p className="text-[var(--text-secondary)] text-xs sm:text-sm leading-relaxed font-sans">
                 We calibrate and check every print or CNC run against CAD specifications. If a component is outside our tolerance boundaries, we run it again automatically.
               </p>
             </div>
-            <div className="h-full bg-white p-6 border border-[#F5E6D3] rounded-2xl space-y-4">
-              <div className="p-3 bg-[#FFF7F0] border border-[#F5E6D3] text-[#FF7A3D] rounded-xl w-fit">
+            <div className="pixel-box pixel-box-hover h-full p-6 space-y-4 bg-[var(--bg-surface-warm)]">
+              <div className="w-12 h-12 bg-[#00E5FF] border-3 border-[var(--border-main)] shadow-[3px_3px_0px_var(--shadow-color)] flex items-center justify-center text-[#1C1410]">
                 <Cpu className="w-6 h-6" />
               </div>
-              <h3 className="font-poppins font-bold text-base text-[#5C3B28]">Accessible Technology</h3>
-              <p className="text-gray-400 text-xs leading-relaxed font-sans">
+              <h3 className="font-pixel font-bold text-lg text-[var(--text-primary)] uppercase">Accessible Tech</h3>
+              <p className="text-[var(--text-secondary)] text-xs sm:text-sm leading-relaxed font-sans">
                 We believe heavy mechanics shouldn&apos;t lock out independent developers. We keep minimal orders affordable and pricing processes entirely transparent.
               </p>
             </div>
-            <div className="h-full bg-white p-6 border border-[#F5E6D3] rounded-2xl space-y-4">
-              <div className="p-3 bg-[#FFF7F0] border border-[#F5E6D3] text-[#FF7A3D] rounded-xl w-fit">
+            <div className="pixel-box pixel-box-hover h-full p-6 space-y-4 bg-[var(--bg-surface-warm)]">
+              <div className="w-12 h-12 bg-[#2EE6A6] border-3 border-[var(--border-main)] shadow-[3px_3px_0px_var(--shadow-color)] flex items-center justify-center text-[#1C1410]">
                 <Sparkles className="w-6 h-6" />
               </div>
-              <h3 className="font-poppins font-bold text-base text-[#5C3B28]">Customer Partnership</h3>
-              <p className="text-gray-400 text-xs leading-relaxed font-sans">
+              <h3 className="font-pixel font-bold text-lg text-[var(--text-primary)] uppercase">Customer Partnership</h3>
+              <p className="text-[var(--text-secondary)] text-xs sm:text-sm leading-relaxed font-sans">
                 We are more than a service pipeline. We actively analyze shell infills, suggest draft angles, and advise on optimal materials for end-use.
               </p>
             </div>
@@ -120,22 +127,22 @@ export default function AboutPage() {
         </div>
 
         {/* Equipment Section */}
-        <div className="space-y-8 bg-white border border-[#F5E6D3] rounded-3xl p-8 md:p-12">
+        <div className="pixel-box-lg p-6 sm:p-10 space-y-6 bg-[var(--bg-surface)]">
           <div className="flex gap-4 items-center">
-            <div className="p-3 bg-orange-100 rounded-xl text-[#FF7A3D] shrink-0">
+            <div className="w-12 h-12 bg-[#FF7A3D] text-white border-3 border-[var(--border-main)] shadow-[3px_3px_0px_var(--shadow-color)] flex items-center justify-center shrink-0">
               <Target className="w-6 h-6" />
             </div>
             <div>
-              <h2 className="font-poppins font-black text-2xl text-[#5C3B28] tracking-tight">Advanced Equipment</h2>
-              <p className="text-2xs text-gray-400 font-sans uppercase tracking-widest mt-0.5">High Performance Fabrication Machinery</p>
+              <h2 className="font-pixel font-bold text-xl sm:text-3xl text-[var(--text-primary)] uppercase">Advanced Equipment</h2>
+              <p className="text-xs font-mono font-bold text-[var(--text-muted)] uppercase tracking-wider mt-0.5">High Performance Fabrication Machinery</p>
             </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 pt-2">
             {equipment.map((eq, i) => (
-              <div key={i} className="bg-[#FFF7F0]/45 border border-[#F5E6D3]/60 rounded-2xl p-6 space-y-3">
-                <span className="text-[10px] font-mono font-extrabold text-[#FF7A3D]">{eq.count} active</span>
-                <h3 className="font-poppins font-bold text-sm text-[#5C3B28]">{eq.name}</h3>
-                <p className="text-gray-400 text-xs font-sans leading-relaxed">{eq.type}</p>
+              <div key={i} className="pixel-box p-5 space-y-2 bg-[var(--bg-surface-warm)]">
+                <span className="pixel-badge pixel-badge-orange text-[10px] font-mono">{eq.count} active</span>
+                <h3 className="font-pixel font-bold text-base text-[var(--text-primary)]">{eq.name}</h3>
+                <p className="text-[var(--text-secondary)] text-xs font-sans leading-relaxed">{eq.type}</p>
               </div>
             ))}
           </div>
@@ -144,17 +151,18 @@ export default function AboutPage() {
         {/* Team Section */}
         <div className="space-y-8">
           <div className="text-center space-y-2">
-            <h2 className="font-poppins font-black text-3xl text-[#5C3B28] tracking-tight">The Technical Board</h2>
-            <p className="text-xs text-gray-400 font-sans max-w-md mx-auto">Meet the passionate laboratory directors and engineering consultants powering our fabrication floor.</p>
+            <span className="pixel-badge pixel-badge-cyan">LAB LEADERSHIP</span>
+            <h2 className="font-pixel font-bold text-2xl sm:text-4xl text-[var(--text-primary)] uppercase">The Technical Board</h2>
+            <p className="text-xs sm:text-sm text-[var(--text-muted)] font-sans max-w-md mx-auto">Meet the passionate laboratory directors and engineering consultants powering our fabrication floor.</p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {teamMembers.map((member, idx) => (
               <motion.div 
-                whileHover={{ y: -5 }}
+                whileHover={{ y: -4 }}
                 key={idx} 
-                className="bg-white border border-[#F5E6D3] rounded-2xl overflow-hidden shadow-xs"
+                className="pixel-box pixel-box-hover overflow-hidden flex flex-col justify-between bg-[var(--bg-surface)]"
               >
-                <div className="relative h-64 w-full bg-gray-100">
+                <div className="relative h-56 sm:h-64 w-full border-b-3 border-[var(--border-main)] bg-[var(--bg-surface-warm)]">
                   <Image 
                     src={member.image} 
                     alt={member.name} 
@@ -163,12 +171,12 @@ export default function AboutPage() {
                     referrerPolicy="no-referrer"
                   />
                 </div>
-                <div className="p-6 space-y-2 text-center">
-                  <h3 className="font-poppins font-bold text-sm text-[#5C3B28]">{member.name}</h3>
-                  <span className="inline-block text-[9px] font-extrabold uppercase tracking-widest bg-orange-100 text-[#FF7A3D] px-2.5 py-0.5 rounded-full">
+                <div className="p-5 space-y-2 text-center">
+                  <h3 className="font-pixel font-bold text-base sm:text-lg text-[var(--text-primary)]">{member.name}</h3>
+                  <span className="pixel-badge pixel-badge-gold text-[10px]">
                     {member.role}
                   </span>
-                  <p className="text-[#8B5E3C]/80 text-xs font-sans mt-3 leading-relaxed">{member.bio}</p>
+                  <p className="text-[var(--text-secondary)] text-xs font-sans mt-3 leading-relaxed">{member.bio}</p>
                 </div>
               </motion.div>
             ))}

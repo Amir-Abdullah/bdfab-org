@@ -28,16 +28,19 @@ export async function middleware(request: NextRequest) {
     return response;
   }
 
-  // Fast path 2: Check if the request contains any Supabase auth cookies.
-  const hasAuthCookie = request.cookies.getAll().some(cookie => cookie.name.startsWith('sb-'));
+  // Fast path 2: Check if the request contains any Supabase auth cookies or local session cookie.
+  const hasSupabaseCookie = request.cookies.getAll().some(cookie => cookie.name.startsWith('sb-'));
+  const bdfabSessionCookie = request.cookies.get('bdfab-session')?.value;
+  const bdfabRoleCookie = request.cookies.get('bdfab-role')?.value;
+  const hasAuthCookie = hasSupabaseCookie || bdfabSessionCookie === 'active';
 
-  let session = null;
+  let session: any = null;
 
-  if (isSupabaseConfigured) {
-    // Only call getSession if we have an auth cookie AND:
+  if (isSupabaseConfigured && hasSupabaseCookie) {
+    // Only call getSession if we have a Supabase auth cookie AND:
     // - The route is protected/admin/auth (where we must redirect based on auth status), OR
     // - The route is public but we want to refresh the active session (only for real/non-prefetch navigations).
-    const shouldCheckSession = hasAuthCookie && (!isPublicRoute || !isPrefetch);
+    const shouldCheckSession = !isPublicRoute || !isPrefetch;
 
     if (shouldCheckSession) {
       try {
@@ -52,18 +55,51 @@ export async function middleware(request: NextRequest) {
           }
         );
         const { data: { user } } = await supabase.auth.getUser();
-        session = user ? { user } : null;
+        if (user) {
+          session = { user };
+        }
       } catch (err) {
         console.warn('Error reading session in middleware, defaulting to null:', err);
       }
     }
   }
 
-  if ((isProtected || isAdmin) && !session) {
-    return NextResponse.redirect(new URL('/login', request.url));
+  // Fallback to active app session cookie if Supabase user check didn't produce a session
+  if (!session && bdfabSessionCookie === 'active') {
+    session = {
+      user: {
+        role: bdfabRoleCookie || 'CUSTOMER',
+      },
+    };
+  }
+
+  if (process.env.NODE_ENV === 'development' && (isProtected || isAdmin || isAuthRoute)) {
+    console.log(`[Middleware] Path: ${pathname} | Auth: ${session ? 'Authenticated (' + (session.user?.role || 'User') + ')' : 'Guest'}`);
+  }
+
+  if (isProtected && !session) {
+    console.log(`[Middleware] Redirecting unauthenticated user from ${pathname} to /login`);
+    const redirectUrl = new URL('/login', request.url);
+    redirectUrl.searchParams.set('redirect', pathname);
+    return NextResponse.redirect(redirectUrl);
+  }
+
+  if (isAdmin) {
+    if (!session) {
+      console.log(`[Middleware] Redirecting unauthenticated user from admin ${pathname} to /login`);
+      const redirectUrl = new URL('/login', request.url);
+      redirectUrl.searchParams.set('redirect', pathname);
+      return NextResponse.redirect(redirectUrl);
+    }
+    const userRole = session.user?.user_metadata?.role || session.user?.role || bdfabRoleCookie;
+    if (userRole !== 'ADMIN' && userRole !== 'SUPER_ADMIN') {
+      console.log(`[Middleware] Denied non-admin user (${userRole}) access to ${pathname}, redirecting to /dashboard`);
+      return NextResponse.redirect(new URL('/dashboard', request.url));
+    }
   }
 
   if (isAuthRoute && session) {
+    console.log(`[Middleware] Authenticated user on ${pathname}, redirecting to /dashboard`);
     return NextResponse.redirect(new URL('/dashboard', request.url));
   }
 

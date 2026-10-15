@@ -7,7 +7,7 @@ import * as z from 'zod';
 import { useAuthStore } from '@/store/auth-store';
 import { supabase } from '@/lib/supabase-client';
 import apiClient from '@/lib/api-client';
-import { User, ShieldCheck, KeyRound, Sparkles, Check, AlertCircle } from 'lucide-react';
+import { User, KeyRound, Check, AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // Profile form schemas
@@ -115,21 +115,26 @@ export default function MyProfilePage() {
   };
 
   return (
-    <div className="space-y-8 animate-[fadeIn_0.3s_ease-out]">
+    <div className="space-y-6 sm:space-y-8 animate-[fadeIn_0.3s_ease-out]">
       
       {/* Upper Headers */}
-      <div>
-        <h2 className="font-poppins font-black text-2xl text-[#5C3B28] tracking-tight">Account Profile</h2>
-        <p className="text-xs text-gray-400 font-sans mt-0.5">Customize your personal coordinates, billing contacts, and passwords.</p>
+      <div className="pixel-box p-6 bg-[var(--bg-surface)]">
+        <span className="pixel-badge pixel-badge-orange mb-2 inline-block">SECURITY VAULT</span>
+        <h1 className="font-pixel font-bold text-2xl sm:text-3xl text-[var(--text-primary)] uppercase tracking-wide">
+          Account Profile
+        </h1>
+        <p className="text-xs text-[var(--text-muted)] font-sans mt-0.5">
+          Customize your personal coordinates, billing contacts, and passwords.
+        </p>
       </div>
 
       {/* Two Column Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-start">
         
         {/* Left column - Profile Information */}
-        <div className="bg-white border border-[#F5E6D3] rounded-3xl p-6 shadow-sm space-y-6">
-          <h3 className="font-poppins font-bold text-sm text-[#5C3B28] pb-3 border-b border-[#FFF7F0] flex items-center gap-1.5">
-            <User className="w-5 h-5 text-[#FF7A3D]" /> Profile Information
+        <div className="pixel-box p-6 bg-[var(--bg-surface)] space-y-6">
+          <h3 className="font-pixel font-bold text-sm text-[var(--text-primary)] pb-3 border-b border-[var(--border-soft)] flex items-center gap-2 uppercase">
+            <User className="w-5 h-5 text-[var(--border-main)]" /> Profile Information
           </h3>
 
           {/* Toast and Alert state banners */}
@@ -139,72 +144,83 @@ export default function MyProfilePage() {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="p-3.5 bg-emerald-50 text-emerald-800 text-xs font-bold rounded-2xl flex items-center gap-2 border border-emerald-100"
+                className="p-3.5 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-pixel uppercase flex items-center gap-2"
               >
-                <Check className="w-4.5 h-4.5 text-emerald-600 shrink-0" />
+                <Check className="w-4.5 h-4.5 shrink-0" />
                 <span>{profileSuccess}</span>
+              </motion.div>
+            )}
+            {profileError && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="p-3.5 bg-rose-500/15 text-rose-400 border border-rose-500/30 text-xs font-pixel uppercase flex items-center gap-2"
+              >
+                <AlertCircle className="w-4.5 h-4.5 shrink-0" />
+                <span>{profileError}</span>
               </motion.div>
             )}
           </AnimatePresence>
 
           {/* Form fields */}
-          <form onSubmit={handleSubmitProfile(handleSaveProfile)} className="space-y-5">
+          <form onSubmit={handleSubmitProfile(handleSaveProfile)} className="space-y-4">
             
             {/* Avatar upload circle view */}
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#8B5E3C] to-[#FF7A3D] text-white flex items-center justify-center font-poppins font-bold text-xl leading-none shadow-sm shadow-orange-100 shrink-0">
-                {user?.firstName ? user.firstName[0].toUpperCase() : user?.email[0].toUpperCase()}
+              <div className="w-14 h-14 bg-[#FF7A3D] text-white border-2 border-[var(--border-main)] shadow-[2px_2px_0px_var(--shadow-color)] flex items-center justify-center font-pixel font-bold text-xl shrink-0">
+                {user?.firstName ? user.firstName[0].toUpperCase() : user?.email ? user.email[0].toUpperCase() : 'U'}
               </div>
               <div>
-                <span className="block text-xs font-bold text-[#5C3B28]">Digital Avatar Signature</span>
-                <span className="block text-3xs text-gray-400 font-sans mt-0.5">Vector generated using your primary first initial.</span>
+                <span className="block text-xs font-pixel uppercase text-[var(--text-primary)]">Digital Avatar</span>
+                <span className="block text-[10px] text-[var(--text-muted)] font-sans mt-0.5">8-bit badge generated from your initials.</span>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[10px] font-extrabold uppercase text-gray-400 tracking-wider mb-2">First Name *</label>
+                <label className="block text-[10px] font-pixel uppercase text-[var(--text-muted)] mb-1">First Name *</label>
                 <input
                   {...registerProfile('firstName')}
-                  className="w-full bg-[#FFF7F0]/40 border border-[#F5E6D3] text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#FF7A3D]"
+                  className="pixel-input text-xs"
                 />
-                {errorsProfile.firstName && <p className="text-3xs text-red-500 mt-1 font-bold">{errorsProfile.firstName.message}</p>}
+                {errorsProfile.firstName && <p className="text-[10px] text-red-500 mt-1 font-bold">{errorsProfile.firstName.message}</p>}
               </div>
 
               <div>
-                <label className="block text-[10px] font-extrabold uppercase text-gray-400 tracking-wider mb-2">Last Name *</label>
+                <label className="block text-[10px] font-pixel uppercase text-[var(--text-muted)] mb-1">Last Name *</label>
                 <input
                   {...registerProfile('lastName')}
-                  className="w-full bg-[#FFF7F0]/40 border border-[#F5E6D3] text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#FF7A3D]"
+                  className="pixel-input text-xs"
                 />
-                {errorsProfile.lastName && <p className="text-3xs text-red-500 mt-1 font-bold">{errorsProfile.lastName.message}</p>}
+                {errorsProfile.lastName && <p className="text-[10px] text-red-500 mt-1 font-bold">{errorsProfile.lastName.message}</p>}
               </div>
             </div>
 
             <div>
-              <label className="block text-[10px] font-extrabold uppercase text-gray-400 tracking-wider mb-2">Primary Email (Cannot change)</label>
+              <label className="block text-[10px] font-pixel uppercase text-[var(--text-muted)] mb-1">Primary Email (Locked)</label>
               <input
                 type="email"
                 disabled
                 value={user?.email || ''}
-                className="w-full bg-gray-50 border border-gray-100 text-xs px-3.5 py-2.5 rounded-xl text-gray-400 cursor-not-allowed font-semibold"
+                className="pixel-input text-xs opacity-60 cursor-not-allowed"
               />
             </div>
 
             <div>
-              <label className="block text-[10px] font-extrabold uppercase text-gray-400 tracking-wider mb-2">Contact Phone *</label>
+              <label className="block text-[10px] font-pixel uppercase text-[var(--text-muted)] mb-1">Contact Phone *</label>
               <input
                 {...registerProfile('phone')}
-                className="w-full bg-[#FFF7F0]/40 border border-[#F5E6D3] text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#FF7A3D]"
+                className="pixel-input text-xs"
               />
-              {errorsProfile.phone && <p className="text-3xs text-red-500 mt-1 font-bold">{errorsProfile.phone.message}</p>}
+              {errorsProfile.phone && <p className="text-[10px] text-red-500 mt-1 font-bold">{errorsProfile.phone.message}</p>}
             </div>
 
-            <div className="flex justify-end pt-3">
+            <div className="flex justify-end pt-2">
               <button
                 type="submit"
                 disabled={savingProfile}
-                className="px-6 py-3 bg-[#8B5E3C] hover:bg-[#FF7A3D] text-white text-xs font-bold rounded-xl transition-all cursor-pointer disabled:opacity-50"
+                className="pixel-btn text-xs min-h-[44px] cursor-pointer disabled:opacity-50"
               >
                 {savingProfile ? 'Updating Profile...' : 'Save Profile Details'}
               </button>
@@ -214,9 +230,9 @@ export default function MyProfilePage() {
         </div>
 
         {/* Right column - Change Password */}
-        <div className="bg-white border border-[#F5E6D3] rounded-3xl p-6 shadow-sm space-y-6">
-          <h3 className="font-poppins font-bold text-sm text-[#5C3B28] pb-3 border-b border-[#FFF7F0] flex items-center gap-1.5">
-            <KeyRound className="w-5 h-5 text-[#FF7A3D]" /> Credentials & Access
+        <div className="pixel-box p-6 bg-[var(--bg-surface)] space-y-6">
+          <h3 className="font-pixel font-bold text-sm text-[var(--text-primary)] pb-3 border-b border-[var(--border-soft)] flex items-center gap-2 uppercase">
+            <KeyRound className="w-5 h-5 text-[var(--border-main)]" /> Credentials & Access
           </h3>
 
           {/* Toast and Alert state banners */}
@@ -226,9 +242,9 @@ export default function MyProfilePage() {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0 }}
-                className="p-3.5 bg-emerald-50 text-emerald-800 text-xs font-bold rounded-2xl flex items-center gap-2 border border-emerald-100"
+                className="p-3.5 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-pixel uppercase flex items-center gap-2"
               >
-                <Check className="w-4.5 h-4.5 text-emerald-600 shrink-0" />
+                <Check className="w-4.5 h-4.5 shrink-0" />
                 <span>{passSuccess}</span>
               </motion.div>
             )}
@@ -238,47 +254,47 @@ export default function MyProfilePage() {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0 }}
-                className="p-3.5 bg-red-50 text-red-800 text-xs font-bold rounded-2xl flex items-center gap-2 border border-red-100"
+                className="p-3.5 bg-rose-500/15 text-rose-400 border border-rose-500/30 text-xs font-pixel uppercase flex items-center gap-2"
               >
-                <AlertCircle className="w-4.5 h-4.5 text-red-600 shrink-0" />
+                <AlertCircle className="w-4.5 h-4.5 shrink-0" />
                 <span>{passError}</span>
               </motion.div>
             )}
           </AnimatePresence>
 
-          <form onSubmit={handleSubmitPass(handleUpdatePassword)} className="space-y-5">
+          <form onSubmit={handleSubmitPass(handleUpdatePassword)} className="space-y-4">
             
             <div>
-              <label className="block text-[10px] font-extrabold uppercase text-gray-400 tracking-wider mb-2">New Account Password *</label>
+              <label className="block text-[10px] font-pixel uppercase text-[var(--text-muted)] mb-1">New Account Password *</label>
               <input
                 type="password"
                 {...registerPass('newPassword')}
-                className="w-full bg-[#FFF7F0]/40 border border-[#F5E6D3] text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#FF7A3D]"
+                className="pixel-input text-xs"
                 placeholder="Minimum 8 characters"
               />
-              {errorsPass.newPassword && <p className="text-3xs text-red-500 mt-1 font-bold">{errorsPass.newPassword.message}</p>}
+              {errorsPass.newPassword && <p className="text-[10px] text-red-500 mt-1 font-bold">{errorsPass.newPassword.message}</p>}
             </div>
 
             <div>
-              <label className="block text-[10px] font-extrabold uppercase text-gray-400 tracking-wider mb-2">Re-type New Password *</label>
+              <label className="block text-[10px] font-pixel uppercase text-[var(--text-muted)] mb-1">Re-type New Password *</label>
               <input
                 type="password"
                 {...registerPass('confirmPassword')}
-                className="w-full bg-[#FFF7F0]/40 border border-[#F5E6D3] text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#FF7A3D]"
+                className="pixel-input text-xs"
                 placeholder="Confirm password"
               />
-              {errorsPass.confirmPassword && <p className="text-3xs text-red-500 mt-1 font-bold">{errorsPass.confirmPassword.message}</p>}
+              {errorsPass.confirmPassword && <p className="text-[10px] text-red-500 mt-1 font-bold">{errorsPass.confirmPassword.message}</p>}
             </div>
 
-            <div className="bg-orange-50/20 border border-[#F5E6D3]/40 p-3.5 rounded-2xl text-[10px] text-gray-400 leading-relaxed font-sans">
-              Changing your credentials forces encryption key validation. Your security is paramount - never reuse passwords from other online portals.
+            <div className="bg-[var(--bg-primary)] border border-[var(--border-soft)] p-3.5 text-[10px] text-[var(--text-muted)] leading-relaxed font-sans">
+              Changing your credentials forces encryption key validation. Your security is paramount - never reuse passwords from other portals.
             </div>
 
-            <div className="flex justify-end pt-3">
+            <div className="flex justify-end pt-2">
               <button
                 type="submit"
                 disabled={savingPassword}
-                className="px-6 py-3 bg-[#8B5E3C] hover:bg-[#FF7A3D] text-white text-xs font-bold rounded-xl transition-all cursor-pointer disabled:opacity-50"
+                className="pixel-btn text-xs min-h-[44px] cursor-pointer disabled:opacity-50"
               >
                 {savingPassword ? 'Changing credentials...' : 'Commit Password Revision'}
               </button>

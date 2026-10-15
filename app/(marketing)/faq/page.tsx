@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, ChevronDown, HelpCircle, Package, BrainCircuit, CreditCard, Layers } from 'lucide-react';
+import { Search, ChevronDown, HelpCircle } from 'lucide-react';
 
 const faqs = [
   // General
@@ -25,7 +25,7 @@ const faqs = [
   {
     category: 'FABRICATION',
     question: 'What filaments do you keep regularly stocked in Dhaka?',
-    answer: 'We maintain regular local stocks of Premium PLA (biodegradabile, rigid), Engineering ABS (rigid with impact resistance), PETG (chemical-resistant and outdoor proof), SLA polymers (highly precise dental/jewelry formulations), and performance nylon-carbon fiber composites.',
+    answer: 'We maintain regular local stocks of Premium PLA (biodegradable, rigid), Engineering ABS (rigid with impact resistance), PETG (chemical-resistant and outdoor proof), SLA polymers (highly precise dental/jewelry formulations), and performance nylon-carbon fiber composites.',
   },
   {
     category: 'FABRICATION',
@@ -55,7 +55,7 @@ const categories = ['ALL', 'GENERAL', 'FABRICATION', 'SHIPPING & PAYMENTS'];
 export default function FAQPage() {
   const [activeCategory, setActiveCategory] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
-  const [openIndexes, setOpenIndexes] = useState<number[]>([]);
+  const [openIndexes, setOpenIndexes] = useState<number[]>([0]); // Open first FAQ by default
 
   const toggleIndex = (idx: number) => {
     if (openIndexes.includes(idx)) {
@@ -74,26 +74,27 @@ export default function FAQPage() {
   });
 
   return (
-    <div className="bg-[#FCF8F5] text-[#5C3B28] min-h-screen py-16 px-4 md:px-8">
-      <div className="max-w-4xl mx-auto space-y-12">
+    <div className="bg-[var(--bg-primary)] text-[var(--text-primary)] min-h-screen py-12 sm:py-16 px-4 sm:px-6 lg:px-8 transition-colors duration-200">
+      <div className="max-w-4xl mx-auto space-y-10 sm:space-y-12">
         
         {/* Header */}
         <div className="text-center space-y-3">
-          <h1 className="font-poppins font-black text-3xl text-[#5C3B28] tracking-tight">Technical FAQ</h1>
-          <p className="text-xs text-gray-400 font-sans max-w-sm mx-auto">Got questions about infills, layer widths, and express Banani pickups? Search our repository.</p>
+          <span className="pixel-badge pixel-badge-cyan">KNOWLEDGE BASE</span>
+          <h1 className="font-pixel font-bold text-3xl sm:text-4xl text-[var(--text-primary)] uppercase">Technical FAQ</h1>
+          <p className="text-xs sm:text-sm text-[var(--text-muted)] font-sans max-w-sm mx-auto">Got questions about infills, layer widths, and express Banani pickups? Search our repository.</p>
         </div>
 
         {/* Filters & Search bar section */}
         <div className="space-y-4">
           {/* Search Input bar */}
-          <div className="relative bg-white border border-[#F5E6D3] rounded-2xl px-4 py-3 flex items-center shadow-xs">
-            <Search className="w-5 h-5 text-gray-400 mr-3 shrink-0" />
+          <div className="relative pixel-box p-1 flex items-center bg-[var(--bg-surface)]">
+            <Search className="w-5 h-5 text-[#FF7A3D] ml-3 mr-2 shrink-0" />
             <input 
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search custom slicing queries or shipping times..."
-              className="w-full bg-transparent border-none outline-none text-xs text-[#5C3B28] font-sans placeholder-gray-400 focus:ring-0"
+              className="w-full bg-transparent border-none outline-none text-xs sm:text-sm text-[var(--text-primary)] font-sans placeholder-gray-400 py-2.5 px-2"
             />
           </div>
 
@@ -106,10 +107,10 @@ export default function FAQPage() {
                   setActiveCategory(cat);
                   setOpenIndexes([]);
                 }}
-                className={`text-[9px] font-extrabold px-4 py-2 rounded-full border transition-all cursor-pointer ${
+                className={`text-[10px] sm:text-xs font-bold px-3.5 sm:px-4 py-2 border-2 border-[var(--border-main)] transition-all cursor-pointer min-h-[38px] flex items-center ${
                   activeCategory === cat
-                    ? 'bg-[#8B5E3C] text-white border-[#8B5E3C]'
-                    : 'bg-white text-gray-500 border-[#F5E6D3] hover:text-[#FF7A3D]'
+                    ? 'bg-[#FF7A3D] text-white shadow-[2px_2px_0px_var(--shadow-color)]'
+                    : 'bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-warm)]'
                 }`}
               >
                 {cat}
@@ -118,7 +119,7 @@ export default function FAQPage() {
           </div>
         </div>
 
-        {/* FAQ Accoridon Rows */}
+        {/* FAQ Accordion Rows */}
         <div className="space-y-4">
           <AnimatePresence mode="popLayout">
             {filteredFaqs.length === 0 ? (
@@ -126,11 +127,11 @@ export default function FAQPage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="bg-white border border-[#F5E6D3] rounded-2xl p-12 text-center"
+                className="pixel-box p-8 sm:p-12 text-center bg-[var(--bg-surface)]"
               >
-                <HelpCircle className="w-10 h-10 text-orange-300 mx-auto mb-3" />
-                <h3 className="font-poppins font-bold text-sm text-[#5C3B28]">No results found</h3>
-                <p className="text-3xs text-gray-400 mt-1">Try testing other terms like PLA, stl, bkash, or timing.</p>
+                <HelpCircle className="w-10 h-10 text-[#FFB84D] mx-auto mb-3" />
+                <h3 className="font-pixel font-bold text-base sm:text-lg text-[var(--text-primary)] uppercase">No results found</h3>
+                <p className="text-xs text-[var(--text-muted)] mt-1">Try testing other terms like PLA, STL, bKash, or shipping.</p>
               </motion.div>
             ) : (
               filteredFaqs.map((faq, index) => {
@@ -143,17 +144,17 @@ export default function FAQPage() {
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.2 }}
                     key={`${faq.question}-${index}`}
-                    className="bg-white border border-[#F5E6D3] hover:border-[#FF7A3D]/30 rounded-2xl overflow-hidden transition-all shadow-xs"
+                    className="pixel-box overflow-hidden bg-[var(--bg-surface)]"
                   >
                     <button
                       onClick={() => toggleIndex(index)}
-                      className="w-full flex justify-between items-center px-6 py-4.5 text-left text-xs font-semibold font-poppins text-[#5C3B28] hover:text-[#FF7A3D] select-none cursor-pointer"
+                      className="w-full flex justify-between items-center p-4 sm:p-5 text-left text-xs sm:text-sm font-bold text-[var(--text-primary)] hover:text-[#FF7A3D] select-none cursor-pointer min-h-[48px]"
                     >
-                      <span className="flex items-center gap-3 pr-4 leading-relaxed">
-                        <HelpCircle className="w-4.5 h-4.5 text-[#FF7A3D] shrink-0" />
+                      <span className="flex items-center gap-3 pr-3 leading-relaxed">
+                        <HelpCircle className="w-4 h-4 text-[#FF7A3D] shrink-0" />
                         <span>{faq.question}</span>
                       </span>
-                      <ChevronDown className={`w-4 h-4 text-[#8B5E3C] shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                      <ChevronDown className={`w-4 h-4 text-[#FF7A3D] shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
                     </button>
                     
                     <AnimatePresence initial={false}>
@@ -164,11 +165,13 @@ export default function FAQPage() {
                           exit={{ height: 0, opacity: 0 }}
                           transition={{ duration: 0.2 }}
                         >
-                          <div className="px-6 pb-5 pt-1 border-t border-orange-50/50 text-gray-500 font-sans text-xs leading-relaxed">
+                          <div className="px-4 sm:px-5 pb-5 pt-2 border-t-2 border-[var(--border-main)] bg-[var(--bg-surface-warm)] text-[var(--text-secondary)] font-sans text-xs sm:text-sm leading-relaxed">
                             {faq.answer}
-                            <span className="inline-block mt-3 text-[8px] font-extrabold uppercase bg-orange-100/60 text-[#FF7A3D] px-2 py-0.5 rounded-md">
-                              {faq.category}
-                            </span>
+                            <div className="mt-3">
+                              <span className="pixel-badge pixel-badge-gold text-[9px]">
+                                {faq.category}
+                              </span>
+                            </div>
                           </div>
                         </motion.div>
                       )}

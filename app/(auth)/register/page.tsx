@@ -122,28 +122,28 @@ export default function RegisterPage() {
   return (
     <div id="register-module" className="space-y-4">
       <div className="text-center space-y-1">
-        <h2 className="font-poppins font-bold text-xl text-[#5C3B28]">
+        <h2 className="font-pixel font-bold text-2xl text-[var(--text-primary)] uppercase">
           Create BDFAB Account
         </h2>
-        <p className="text-xs text-gray-500 font-sans">
+        <p className="text-xs text-[var(--text-muted)] font-sans">
           Join Bangladesh&apos;s leading digital manufacturing platform
         </p>
       </div>
 
       {authError && (
-        <div className="p-3 bg-red-50 border border-red-200 text-xs text-[#FF4D6D] rounded-xl font-medium">
+        <div className="p-3 bg-red-50 border-2 border-red-400 text-xs text-[#FF4D6D] font-medium">
           {typeof authError === 'string' ? authError : JSON.stringify(authError)}
         </div>
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" id="register-form">
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-[#8B5E3C] uppercase tracking-wider" htmlFor="firstName">
+            <label className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider" htmlFor="firstName">
               First Name
             </label>
             <div className="relative">
-              <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
+              <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-[#FF7A3D]">
                 <User className="w-3.5 h-3.5" />
               </span>
               <input
@@ -151,7 +151,7 @@ export default function RegisterPage() {
                 type="text"
                 id="firstName"
                 placeholder="Rahim"
-                className="w-full pl-8 pr-3 py-2 bg-[#FFF7F0] border border-[#F5E6D3] rounded-xl text-sm focus:outline-none focus:border-[#FF7A3D] text-[#1C1410] font-sans"
+                className="pixel-input w-full pl-8 pr-3 text-sm"
                 disabled={loading}
               />
             </div>
@@ -161,11 +161,11 @@ export default function RegisterPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-[#8B5E3C] uppercase tracking-wider" htmlFor="lastName">
+            <label className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider" htmlFor="lastName">
               Last Name
             </label>
             <div className="relative">
-              <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
+              <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-[#FF7A3D]">
                 <User className="w-3.5 h-3.5" />
               </span>
               <input
@@ -173,7 +173,7 @@ export default function RegisterPage() {
                 type="text"
                 id="lastName"
                 placeholder="Uddin"
-                className="w-full pl-8 pr-3 py-2 bg-[#FFF7F0] border border-[#F5E6D3] rounded-xl text-sm focus:outline-none focus:border-[#FF7A3D] text-[#1C1410] font-sans"
+                className="pixel-input w-full pl-8 pr-3 text-sm"
                 disabled={loading}
               />
             </div>
@@ -184,7 +184,7 @@ export default function RegisterPage() {
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-[#8B5E3C] uppercase tracking-wider" htmlFor="email">
+          <label className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider" htmlFor="email">
             Email Address
           </label>
           <input
@@ -192,7 +192,7 @@ export default function RegisterPage() {
             type="email"
             id="email"
             placeholder="rahim@gmail.com"
-            className="w-full px-4 py-2 bg-[#FFF7F0] border border-[#F5E6D3] rounded-xl text-sm focus:outline-none focus:border-[#FF7A3D] text-[#1C1410] font-sans"
+            className="pixel-input w-full px-4 text-sm"
             disabled={loading}
           />
           {errors.email && (
@@ -200,9 +200,9 @@ export default function RegisterPage() {
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-[#8B5E3C] uppercase tracking-wider" htmlFor="password">
+            <label className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider" htmlFor="password">
               Password
             </label>
             <input
@@ -210,7 +210,7 @@ export default function RegisterPage() {
               type="password"
               id="password"
               placeholder="••••••••"
-              className="w-full px-4 py-2 bg-[#FFF7F0] border border-[#F5E6D3] rounded-xl text-sm focus:outline-none focus:border-[#FF7A3D] text-[#1C1410] font-sans"
+              className="pixel-input w-full px-4 text-sm"
               disabled={loading}
             />
             {errors.password && (
@@ -219,7 +219,7 @@ export default function RegisterPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-[#8B5E3C] uppercase tracking-wider" htmlFor="confirmPassword">
+            <label className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider" htmlFor="confirmPassword">
               Confirm
             </label>
             <input
@@ -227,7 +227,7 @@ export default function RegisterPage() {
               type="password"
               id="confirmPassword"
               placeholder="••••••••"
-              className="w-full px-4 py-2 bg-[#FFF7F0] border border-[#F5E6D3] rounded-xl text-sm focus:outline-none focus:border-[#FF7A3D] text-[#1C1410] font-sans"
+              className="pixel-input w-full px-4 text-sm"
               disabled={loading}
             />
             {errors.confirmPassword && (
@@ -238,7 +238,7 @@ export default function RegisterPage() {
 
         <button
           type="submit"
-          className="w-full py-3 bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] hover:from-[#FF7A3D] hover:to-[#8B5E3C] text-white rounded-full text-sm font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 mt-4"
+          className="pixel-btn w-full py-3 text-sm font-bold flex items-center justify-center gap-2 mt-4"
           disabled={loading}
           id="btn-submit-register"
         >
@@ -258,7 +258,7 @@ export default function RegisterPage() {
 
       {/* Redirect Login page */}
       <div className="text-center pt-2">
-        <p className="text-xs text-gray-500 font-sans">
+        <p className="text-xs text-[var(--text-muted)] font-sans">
           Already have an account?{' '}
           <Link href="/login" className="font-bold text-[#FF7A3D] hover:underline" id="link-goto-login">
             Login

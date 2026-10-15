@@ -218,37 +218,37 @@ function LoginForm() {
   return (
     <div id="login-module" className="space-y-4">
       <div className="text-center space-y-1">
-        <h2 className="font-poppins font-bold text-xl text-[#5C3B28]">
+        <h2 className="font-pixel font-bold text-2xl text-[var(--text-primary)] uppercase">
           Welcome Back
         </h2>
-        <p className="text-xs text-gray-500 font-sans">
+        <p className="text-xs text-[var(--text-muted)] font-sans">
           Log in to manage custom quote configurations
         </p>
       </div>
 
       {resetSuccess && (
-        <div className="p-3.5 bg-emerald-50 border border-emerald-100 text-xs text-emerald-600 rounded-xl font-medium animate-[fadeIn_0.2s_ease-out] flex items-start gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+        <div className="p-3.5 bg-emerald-50 border-2 border-emerald-500 text-xs text-emerald-800 font-medium animate-[fadeIn_0.2s_ease-out] flex items-start gap-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
           <div>
             <p className="font-bold">Password Reset Successful</p>
-            <p className="text-[11px] text-emerald-500/90 mt-0.5">Please sign in below with your updated password key.</p>
+            <p className="text-[11px] text-emerald-700 mt-0.5">Please sign in below with your updated password key.</p>
           </div>
         </div>
       )}
 
       {authError && (
-        <div className="p-3 bg-red-50 border border-red-200 text-xs text-[#FF4D6D] rounded-xl font-medium animate-[fadeIn_0.2s_ease-out]">
+        <div className="p-3 bg-red-50 border-2 border-red-400 text-xs text-[#FF4D6D] font-medium animate-[fadeIn_0.2s_ease-out]">
           {typeof authError === 'string' ? authError : JSON.stringify(authError)}
         </div>
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" id="login-form">
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-[#8B5E3C] uppercase tracking-wider" htmlFor="email">
+          <label className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider" htmlFor="email">
             Email Address
           </label>
           <div className="relative">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-gray-400">
+            <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-[#FF7A3D]">
               <Mail className="w-4 h-4" />
             </span>
             <input
@@ -257,7 +257,7 @@ function LoginForm() {
               id="email"
               autoComplete="email"
               placeholder="name@example.com"
-              className="w-full pl-10 pr-4 py-2.5 bg-[#FFF7F0] border border-[#F5E6D3] rounded-xl text-sm focus:outline-none focus:border-[#FF7A3D] text-[#1C1410] font-sans"
+              className="pixel-input w-full pl-10 pr-4 text-sm"
               disabled={loading}
             />
           </div>
@@ -268,7 +268,7 @@ function LoginForm() {
 
         <div className="space-y-1.5">
           <div className="flex justify-between items-center">
-            <label className="text-xs font-bold text-[#8B5E3C] uppercase tracking-wider" htmlFor="password">
+            <label className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider" htmlFor="password">
               Password
             </label>
             <Link
@@ -279,7 +279,7 @@ function LoginForm() {
             </Link>
           </div>
           <div className="relative">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-gray-400">
+            <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-[#FF7A3D]">
               <Lock className="w-4 h-4" />
             </span>
             <input
@@ -288,7 +288,7 @@ function LoginForm() {
               id="password"
               autoComplete="current-password"
               placeholder="••••••••"
-              className="w-full pl-10 pr-4 py-2.5 bg-[#FFF7F0] border border-[#F5E6D3] rounded-xl text-sm focus:outline-none focus:border-[#FF7A3D] text-[#1C1410] font-sans"
+              className="pixel-input w-full pl-10 pr-4 text-sm"
               disabled={loading}
             />
           </div>
@@ -299,7 +299,7 @@ function LoginForm() {
 
         <button
           type="submit"
-          className="w-full py-3 bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] hover:from-[#FF7A3D] hover:to-[#8B5E3C] text-white rounded-full text-sm font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
+          className="pixel-btn w-full py-3 text-sm font-bold flex items-center justify-center gap-2"
           disabled={loading}
           id="btn-submit-login"
         >
@@ -319,16 +319,16 @@ function LoginForm() {
 
       {/* Divider */}
       <div className="relative flex py-2 items-center">
-        <div className="flex-grow border-t border-[#F5E6D3]"></div>
-        <span className="flex-shrink mx-4 text-[10px] text-gray-400 font-bold uppercase tracking-widest">or</span>
-        <div className="flex-grow border-t border-[#F5E6D3]"></div>
+        <div className="flex-grow border-t-2 border-[var(--border-soft)]"></div>
+        <span className="flex-shrink mx-4 text-[10px] text-[var(--text-muted)] font-bold uppercase tracking-widest font-mono">or</span>
+        <div className="flex-grow border-t-2 border-[var(--border-soft)]"></div>
       </div>
 
       {/* Third Party Login */}
       <button
         onClick={handleGoogleLogin}
         type="button"
-        className="w-full py-2.5 bg-white hover:bg-gray-50 text-gray-700 border border-[#F5E6D3] rounded-full text-sm font-semibold transition-all flex items-center justify-center gap-2 shadow-xs"
+        className="pixel-btn-outline w-full py-2.5 text-xs font-bold flex items-center justify-center gap-2"
         id="btn-google-login"
       >
         <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -342,7 +342,7 @@ function LoginForm() {
 
       {/* Redirect Register page */}
       <div className="text-center pt-2">
-        <p className="text-xs text-gray-500 font-sans">
+        <p className="text-xs text-[var(--text-muted)] font-sans">
           Don&apos;t have an account?{' '}
           <Link href="/register" className="font-bold text-[#FF7A3D] hover:underline" id="link-goto-register">
             Create Account

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Package, Search, Filter, RefreshCw, ShoppingBag } from 'lucide-react';
+import { Package, Filter, ShoppingBag } from 'lucide-react';
 import apiClient from '@/lib/api-client';
 
 const MOCK_ORDERS = [
@@ -27,15 +27,13 @@ export default function MyOrdersPage() {
       if (res.data?.success && res.data.data) {
         setOrders(res.data.data);
       } else {
-        // Apply filter manually to mock orders as safety
         if (status === 'ALL') {
           setOrders(MOCK_ORDERS);
         } else {
           setOrders(MOCK_ORDERS.filter(o => o.orderStatus === status));
         }
       }
-    } catch (e) {
-      console.log('Using manual filtering on mock array');
+    } catch {
       if (status === 'ALL') {
         setOrders(MOCK_ORDERS);
       } else {
@@ -52,34 +50,29 @@ export default function MyOrdersPage() {
   }, [statusFilter]);
 
   const getStatusBadge = (status: string) => {
-    let style = '';
+    let badgeClass = 'pixel-badge';
     switch (status.toUpperCase()) {
       case 'PENDING':
-        style = 'bg-yellow-100 text-yellow-800';
+        badgeClass = 'pixel-badge pixel-badge-gold';
         break;
       case 'CONFIRMED':
-        style = 'bg-blue-100 text-blue-800';
-        break;
       case 'PROCESSING':
-        style = 'bg-purple-100 text-purple-800';
+        badgeClass = 'pixel-badge pixel-badge-cyan';
         break;
       case 'PRINTING':
-        style = 'bg-orange-100 text-orange-800';
-        break;
-      case 'SHIPPED':
-        style = 'bg-teal-100 text-teal-800';
+        badgeClass = 'pixel-badge pixel-badge-orange';
         break;
       case 'DELIVERED':
-        style = 'bg-emerald-100 text-emerald-800';
+        badgeClass = 'pixel-badge pixel-badge-mint';
         break;
       case 'CANCELLED':
-        style = 'bg-red-100 text-red-800';
+        badgeClass = 'pixel-badge bg-rose-600 text-white';
         break;
       default:
-        style = 'bg-gray-100 text-gray-800';
+        badgeClass = 'pixel-badge';
     }
     return (
-      <span className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full tracking-wider ${style}`}>
+      <span className={badgeClass}>
         {status}
       </span>
     );
@@ -91,18 +84,23 @@ export default function MyOrdersPage() {
       {/* Head section */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-poppins font-black text-2xl text-[#5C3B28] tracking-tight">My Orders</h2>
-          <p className="text-xs text-gray-400 font-sans mt-0.5">Visualize, filter, and review histories of checkout fulfillments.</p>
+          <span className="pixel-badge pixel-badge-orange mb-2 inline-block">FULFILLMENT LEDGER</span>
+          <h2 className="font-pixel font-bold text-2xl sm:text-3xl text-[var(--text-primary)] uppercase tracking-wide">
+            My Orders
+          </h2>
+          <p className="text-xs text-[var(--text-muted)] font-sans mt-0.5">
+            Visualize, filter, and review histories of checkout fulfillments.
+          </p>
         </div>
 
         {/* Status Dropdown Filter */}
         <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-gray-400 shrink-0" />
-          <span className="text-xs font-bold text-[#8B5E3C] uppercase tracking-wider font-mono">Stage:</span>
+          <Filter className="w-4 h-4 text-[#FF7A3D] shrink-0" />
+          <span className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider font-mono">Stage:</span>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="bg-white border border-[#F5E6D3] text-xs font-bold text-[#5C3B28] px-3.5 py-2 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#FF7A3D]"
+            className="pixel-input text-xs font-bold py-1.5 px-3"
           >
             <option value="ALL">All States</option>
             <option value="PENDING">Pending</option>
@@ -118,57 +116,57 @@ export default function MyOrdersPage() {
 
       {/* Orders Container */}
       {loading ? (
-        <div className="bg-white border border-[#F5E6D3] rounded-3xl p-16 text-center">
-          <div className="w-8 h-8 border-3 border-[#FF7A3D] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-xs font-bold text-[#FF7A3D]">Indexing order tables...</p>
+        <div className="pixel-box p-16 text-center bg-[var(--bg-surface)]">
+          <div className="w-8 h-8 border-4 border-[#FF7A3D] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-xs font-bold text-[#FF7A3D] font-mono">Indexing order tables...</p>
         </div>
       ) : orders.length === 0 ? (
-        <div className="bg-white border border-[#F5E6D3] rounded-3xl p-16 text-center max-w-xl mx-auto flex flex-col items-center">
-          <div className="w-14 h-14 bg-orange-50 text-[#FF7A3D] rounded-full flex items-center justify-center mb-4 border border-[#F5E6D3]">
+        <div className="pixel-box p-12 sm:p-16 text-center max-w-xl mx-auto flex flex-col items-center bg-[var(--bg-surface)]">
+          <div className="w-14 h-14 bg-[var(--bg-surface-warm)] text-[#FF7A3D] border-2 border-[var(--border-main)] flex items-center justify-center mb-4">
             <Package className="w-7 h-7" />
           </div>
-          <h3 className="font-poppins font-bold text-base text-[#5C3B28]">No orders yet</h3>
-          <p className="text-xs text-gray-400 font-sans mt-1.5 mb-6 max-w-sm">
+          <h3 className="font-pixel font-bold text-lg text-[var(--text-primary)] uppercase">No orders yet</h3>
+          <p className="text-xs text-[var(--text-muted)] font-sans mt-1.5 mb-6 max-w-sm">
             It looks like there are no matching checkout logs for this profile. Browse our products for premium 3D designs or custom upload mechanical files.
           </p>
           <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 px-6 py-3 bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] text-white text-xs font-bold rounded-full transition-all hover:shadow-md hover:-translate-y-0.5"
+            href="/products"
+            className="pixel-btn text-xs inline-flex items-center gap-2"
           >
             <ShoppingBag className="w-4 h-4" />
             <span>Shop Products Now</span>
           </Link>
         </div>
       ) : (
-        <div className="bg-white border border-[#F5E6D3] rounded-3xl overflow-hidden shadow-xs">
+        <div className="pixel-box overflow-hidden bg-[var(--bg-surface)]">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#FFF7F0] text-3xs font-extrabold uppercase text-gray-400 tracking-wider">
-                  <th className="p-5 text-left">Order Number</th>
-                  <th className="p-5 text-center">Checkout Date</th>
-                  <th className="p-5 text-center">Items Count</th>
-                  <th className="p-5 className='text-right'">Total BDT</th>
-                  <th className="p-5 text-center">Payment System</th>
-                  <th className="p-5 text-center">Fulfillment Status</th>
-                  <th className="p-5 text-right">View Detail</th>
+                <tr className="border-b-2 border-[var(--border-soft)] text-[10px] font-extrabold uppercase text-[var(--text-muted)] tracking-wider">
+                  <th className="p-4 sm:p-5 text-left">Order Number</th>
+                  <th className="p-4 sm:p-5 text-center">Checkout Date</th>
+                  <th className="p-4 sm:p-5 text-center">Items Count</th>
+                  <th className="p-4 sm:p-5 text-right">Total BDT</th>
+                  <th className="p-4 sm:p-5 text-center">Payment System</th>
+                  <th className="p-4 sm:p-5 text-center">Fulfillment Status</th>
+                  <th className="p-4 sm:p-5 text-right">View Detail</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#FFF7F0]/60">
+              <tbody className="divide-y divide-[var(--border-soft)]">
                 {orders.map((order) => (
-                  <tr key={order.id} className="text-xs hover:bg-[#FFF7F0]/20 transition-all font-sans">
-                    <td className="p-5 font-bold font-mono text-[#5C3B28]">{order.id}</td>
-                    <td className="p-5 text-center text-gray-400">
+                  <tr key={order.id} className="text-xs hover:bg-[var(--bg-surface-warm)] transition-colors font-sans">
+                    <td className="p-4 sm:p-5 font-bold font-mono text-[var(--text-primary)]">{order.id}</td>
+                    <td className="p-4 sm:p-5 text-center text-[var(--text-muted)]">
                       {new Date(order.orderDate).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })}
                     </td>
-                    <td className="p-5 text-center font-bold font-mono text-gray-600">{order.itemsCount}</td>
-                    <td className="p-5 font-black text-right font-mono text-[#5C3B28]">{order.totalPrice.toFixed(2)} BDT</td>
-                    <td className="p-5 text-center font-bold text-gray-500 text-3xs uppercase tracking-wider">{order.paymentMethod}</td>
-                    <td className="p-5 text-center">{getStatusBadge(order.orderStatus)}</td>
-                    <td className="p-5 text-right">
+                    <td className="p-4 sm:p-5 text-center font-bold font-mono text-[var(--text-primary)]">{order.itemsCount}</td>
+                    <td className="p-4 sm:p-5 font-bold text-right font-mono text-[var(--text-primary)]">{order.totalPrice.toFixed(2)} BDT</td>
+                    <td className="p-4 sm:p-5 text-center font-bold text-[var(--text-muted)] text-[10px] uppercase tracking-wider">{order.paymentMethod}</td>
+                    <td className="p-4 sm:p-5 text-center">{getStatusBadge(order.orderStatus)}</td>
+                    <td className="p-4 sm:p-5 text-right">
                       <Link
                         href={`/dashboard/orders/${order.id}`}
-                        className="px-4 py-1.5 bg-[#FFF7F0] hover:bg-[#F5E6D3]/60 transition-all font-bold text-3xs text-[#8B5E3C] rounded-lg tracking-wide uppercase inline-block whitespace-nowrap"
+                        className="pixel-btn-outline px-3 py-1.5 font-bold text-[10px] tracking-wide uppercase inline-block whitespace-nowrap"
                       >
                         Details
                       </Link>

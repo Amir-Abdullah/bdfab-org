@@ -134,13 +134,13 @@ export default function FeaturedProducts() {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 font-sans">
         {[1, 2, 3, 4].map((n) => (
-          <div key={n} className="pixel-box p-4 bg-white space-y-3 animate-pulse">
-            <div className="bg-[#F5E6D3] aspect-square w-full border-2 border-[#1C1410]" />
-            <div className="h-4 bg-[#F5E6D3] w-1/2" />
-            <div className="h-6 bg-[#F5E6D3] w-3/4" />
+          <div key={n} className="pixel-box p-4 bg-[var(--bg-surface)] space-y-3 animate-pulse">
+            <div className="bg-[var(--bg-surface-warm)] aspect-square w-full border-2 border-[var(--border-main)]" />
+            <div className="h-4 bg-[var(--bg-surface-warm)] w-1/2" />
+            <div className="h-6 bg-[var(--bg-surface-warm)] w-3/4" />
             <div className="flex justify-between items-center pt-2">
-              <div className="h-5 bg-[#F5E6D3] w-1/3" />
-              <div className="h-8 bg-[#F5E6D3] w-20" />
+              <div className="h-5 bg-[var(--bg-surface-warm)] w-1/3" />
+              <div className="h-8 bg-[var(--bg-surface-warm)] w-20" />
             </div>
           </div>
         ))}
@@ -155,7 +155,7 @@ export default function FeaturedProducts() {
       
       {/* Toast Feedback */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center bg-[#FFB84D] text-[#1C1410] font-sans font-bold text-xs py-3 px-4 border-3 border-[#1C1410] shadow-[4px_4px_0px_#1C1410] animate-bounce gap-2">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center bg-[#FFB84D] text-[#1C1410] font-sans font-bold text-xs py-3 px-4 border-3 border-[var(--border-main)] shadow-[4px_4px_0px_var(--shadow-color)] animate-bounce gap-2">
           <CheckCircle className="w-4 h-4 text-[#1C1410] shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -167,13 +167,13 @@ export default function FeaturedProducts() {
           return (
             <div
               key={product.id}
-              className="pixel-box pixel-box-hover p-4 bg-white flex flex-col justify-between"
+              className="pixel-box pixel-box-hover p-4 bg-[var(--bg-surface)] flex flex-col justify-between"
               id={`product-card-${product.id}`}
             >
               <Link href={`/products/${product.slug}`} className="cursor-pointer block flex-grow">
                 
                 {/* 8-Bit Product Image Frame */}
-                <div className="relative aspect-square border-3 border-[#1C1410] overflow-hidden bg-[#FFF7F0] mb-3">
+                <div className="relative aspect-square border-3 border-[var(--border-main)] overflow-hidden bg-[var(--bg-surface-warm)] mb-3">
                   <Image
                     src={product.primaryImage?.imageUrl || 'https://picsum.photos/seed/placeholder/400/400'}
                     alt={product.title}
@@ -195,7 +195,7 @@ export default function FeaturedProducts() {
                   <div className="text-xs font-bold text-[#FF7A3D] uppercase tracking-wider font-sans">
                     {product.category?.name || '3D PRINT STORE'}
                   </div>
-                  <h3 className="font-poppins font-bold text-base text-[#1C1410] line-clamp-2 leading-snug hover:text-[#FF7A3D] transition-colors">
+                  <h3 className="font-poppins font-bold text-base text-[var(--text-primary)] line-clamp-2 leading-snug hover:text-[#FF7A3D] transition-colors">
                     {product.title}
                   </h3>
 
@@ -203,25 +203,25 @@ export default function FeaturedProducts() {
                   <div className="flex items-center space-x-1 py-1">
                     <div className="flex text-[#FFB84D] text-xs">
                       {Array.from({ length: 5 }).map((_, i) => (
-                        <span key={i} className={i < Math.floor(rating) ? 'text-[#FFB84D]' : 'text-gray-300'}>
+                        <span key={i} className={i < Math.floor(rating) ? 'text-[#FFB84D]' : 'text-gray-400'}>
                           ★
                         </span>
                       ))}
                     </div>
-                    <span className="text-xs font-semibold text-gray-600 font-sans">{rating}</span>
+                    <span className="text-xs font-semibold text-[var(--text-muted)] font-sans">{rating}</span>
                   </div>
                 </div>
               </Link>
 
               {/* Pricing & Add Button */}
-              <div className="flex items-center justify-between pt-3 mt-2 border-t-2 border-[#1C1410]">
+              <div className="flex items-center justify-between pt-3 mt-2 border-t-2 border-[var(--border-main)]">
                 <div className="flex flex-col">
                   {product.comparePrice && (
                     <span className="text-xs text-gray-400 line-through font-sans">
                       ৳{product.comparePrice} BDT
                     </span>
                   )}
-                  <span className="text-base font-extrabold text-[#1C1410] font-sans">
+                  <span className="text-base font-extrabold text-[var(--text-primary)] font-sans">
                     ৳{product.basePrice} BDT
                   </span>
                 </div>

@@ -15,26 +15,26 @@ export default function DashboardError({
   }, [error]);
 
   return (
-    <div className="p-8 bg-white border border-[#F5E6D3] rounded-3xl text-center max-w-md mx-auto my-12 space-y-4">
-      <div className="w-14 h-14 rounded-2xl bg-orange-50 border border-orange-200 flex items-center justify-center text-[#FF7A3D] mx-auto">
+    <div className="p-8 pixel-box bg-[var(--bg-surface)] text-center max-w-md mx-auto my-12 space-y-4">
+      <div className="w-14 h-14 bg-orange-100 border-3 border-[var(--border-main)] shadow-[3px_3px_0px_var(--shadow-color)] flex items-center justify-center text-[#FF7A3D] mx-auto">
         <AlertCircle className="w-7 h-7" />
       </div>
       
       <div className="space-y-1">
-        <h3 className="font-poppins font-bold text-base text-[#5C3B28]">
+        <h3 className="font-pixel font-bold text-xl text-[var(--text-primary)] uppercase">
           Dashboard Sync Interrupted
         </h3>
-        <p className="text-xs text-gray-500 font-sans">
+        <p className="text-xs text-[var(--text-muted)] font-sans">
           Could not complete telemetry exchange for this dashboard panel.
         </p>
       </div>
 
       <button
         onClick={() => reset()}
-        className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#8B5E3C] hover:bg-[#FF7A3D] text-white text-xs font-bold rounded-xl cursor-pointer transition-all shadow-xs"
+        className="pixel-btn text-xs inline-flex items-center gap-2"
       >
         <RefreshCw className="w-4 h-4" />
-        Retry Dashboard Query
+        <span>Retry Dashboard Query</span>
       </button>
     </div>
   );

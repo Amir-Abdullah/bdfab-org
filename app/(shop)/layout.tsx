@@ -35,29 +35,29 @@ export default function ShopLayout({
   });
 
   return (
-    <div id="shop-root-container" className="flex flex-col min-h-screen bg-[#FCF8F5]">
-      {/* Universal Corporate Navbar */}
+    <div id="shop-root-container" className="flex flex-col min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors duration-200">
+      {/* Universal Pixel Art Navbar */}
       <Navbar />
 
       {/* Breadcrumbs Bar below Navbar */}
       {pathname !== '/' && (
-        <div id="shop-breadcrumbs-bar" className="w-full bg-[#FFFDFB] border-b border-[#F2E5D5] py-3 px-4 sm:px-6 md:px-8">
-          <div className="max-w-7xl mx-auto flex items-center gap-1.5 text-xs text-gray-400 font-sans">
+        <div id="shop-breadcrumbs-bar" className="w-full bg-[var(--bg-surface)] border-b-2 border-[var(--border-main)] py-2.5 px-4 sm:px-6 md:px-8 overflow-x-auto whitespace-nowrap">
+          <div className="max-w-7xl mx-auto flex items-center gap-2 text-xs text-[var(--text-muted)] font-sans">
             <Link 
               href="/" 
-              className="flex items-center gap-1 hover:text-[#FF7A3D] text-[#8B5E3C] transition-colors font-medium"
+              className="flex items-center gap-1 hover:text-[#FF7A3D] text-[var(--text-primary)] font-bold transition-colors"
               id="breadcrumb-home-link"
             >
-              <Home className="w-3.5 h-3.5" />
+              <Home className="w-3.5 h-3.5 text-[#FF7A3D]" />
               <span className="sr-only">Home</span>
             </Link>
             
-            {breadcrumbs.length > 0 && <ChevronRight className="w-3 h-3 text-gray-300" />}
+            {breadcrumbs.length > 0 && <ChevronRight className="w-3.5 h-3.5 text-[var(--border-main)]" />}
 
             {breadcrumbs.map((crumb, idx) => (
               <React.Fragment key={crumb.href}>
                 {crumb.isLast ? (
-                  <span className="text-gray-500 font-semibold truncate max-w-[200px] md:max-w-xs" id={`breadcrumb-active-${idx}`}>
+                  <span className="text-[var(--text-primary)] font-bold truncate max-w-[200px] md:max-w-xs" id={`breadcrumb-active-${idx}`}>
                     {crumb.name}
                   </span>
                 ) : (
@@ -71,7 +71,7 @@ export default function ShopLayout({
                 )}
                 
                 {idx < breadcrumbs.length - 1 && (
-                  <ChevronRight className="w-3 h-3 text-gray-300" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[var(--border-main)]" />
                 )}
               </React.Fragment>
             ))}

@@ -3,30 +3,30 @@ import { Compass, ArrowLeft } from 'lucide-react';
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-[#FFF7F0] flex flex-col justify-center items-center py-12 px-4 sm:px-6 lg:px-8 text-center space-y-6">
-      <div className="w-20 h-20 rounded-3xl bg-white border border-[#F5E6D3] flex items-center justify-center text-[#FF7A3D] mx-auto shadow-sm">
+    <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] flex flex-col justify-center items-center py-12 px-4 sm:px-6 lg:px-8 text-center space-y-6 transition-colors duration-200">
+      <div className="w-20 h-20 bg-[var(--bg-surface)] border-3 border-[var(--border-main)] shadow-[4px_4px_0px_var(--shadow-color)] flex items-center justify-center text-[#FF7A3D] mx-auto">
         <Compass className="w-10 h-10 animate-spin" style={{ animationDuration: '10s' }} />
       </div>
       
       <div className="space-y-2 max-w-md">
-        <span className="text-[11px] font-mono font-bold tracking-widest text-[#FF7A3D] uppercase">
-          404 • Coordinate Disconnect
+        <span className="pixel-badge pixel-badge-orange text-[10px]">
+          404 • SIGNAL DISCONNECT
         </span>
-        <h1 className="font-poppins font-black text-3xl text-[#5C3B28] tracking-tight">
+        <h1 className="font-pixel font-bold text-3xl sm:text-4xl text-[var(--text-primary)] uppercase tracking-tight">
           Page Not Located
         </h1>
-        <p className="text-xs text-gray-500 font-sans leading-relaxed">
-          The requested path or fabrication record could not be identified in the BDFAB cluster.
+        <p className="text-xs sm:text-sm text-[var(--text-muted)] font-sans leading-relaxed">
+          The requested path or fabrication record could not be identified in the BDFAB digital cluster.
         </p>
       </div>
 
-      <div className="flex gap-3">
+      <div className="flex gap-3 pt-2">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] text-white text-xs font-bold rounded-xl shadow-xs hover:shadow-md transition-all"
+          className="pixel-btn text-xs sm:text-sm flex items-center gap-2"
         >
           <ArrowLeft className="w-4 h-4" />
-          Return to Headquarters
+          <span>Return to Headquarters</span>
         </Link>
       </div>
     </div>

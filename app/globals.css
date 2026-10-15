@@ -1,5 +1,39 @@
 @import "tailwindcss";
 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Pixelify+Sans:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800;900&family=Press+Start+2P&display=swap');
+
+@variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-primary: #FFF8F0;
+  --bg-surface: #FFFFFF;
+  --bg-surface-warm: #FFF3EB;
+  --bg-surface-accent: #FDF1E7;
+  --text-primary: #1C1410;
+  --text-secondary: #5C3B28;
+  --text-muted: #8B5E3C;
+  --border-main: #1C1410;
+  --border-soft: #F5E6D3;
+  --shadow-color: #1C1410;
+  --input-bg: #FFF7F0;
+  --input-focus-bg: #FFFFFF;
+}
+
+.dark {
+  --bg-primary: #120D0A;
+  --bg-surface: #1E1612;
+  --bg-surface-warm: #281E18;
+  --bg-surface-accent: #35261F;
+  --text-primary: #FFF8F0;
+  --text-secondary: #F5E6D3;
+  --text-muted: #D8B99B;
+  --border-main: #FF7A3D;
+  --border-soft: #422D22;
+  --shadow-color: #000000;
+  --input-bg: #281E18;
+  --input-focus-bg: #1E1612;
+}
+
 @theme {
   --color-wood-brown: #8B5E3C;
   --color-deep-walnut: #5C3B28;
@@ -10,11 +44,21 @@
   --color-mint-green: #2EE6A6;
   --color-gold: #FFB84D;
   --color-dark-surface: #1C1410;
+
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-surface-warm: var(--bg-surface-warm);
+  --color-bg-surface-accent: var(--bg-surface-accent);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-border-main: var(--border-main);
+  --color-border-soft: var(--border-soft);
   
-  --font-pixel: var(--font-pixel);
-  --font-press-start: var(--font-press-start);
-  --font-display: var(--font-pixel), var(--font-poppins), sans-serif;
-  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-pixel: 'Pixelify Sans', cursive, sans-serif;
+  --font-press-start: 'Press Start 2P', monospace;
+  --font-display: 'Pixelify Sans', 'Poppins', sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -34,33 +78,37 @@
 
 /* Hard 8-Bit Pixel Shadow Containers */
 .pixel-box {
-  background-color: #ffffff;
-  border: 3px solid #1C1410;
-  box-shadow: 4px 4px 0px #1C1410;
+  background-color: var(--bg-surface);
+  border: 3px solid var(--border-main);
+  box-shadow: 4px 4px 0px var(--shadow-color);
+  color: var(--text-primary);
   transition: all 0.15s cubic-bezier(0, 0, 0.2, 1);
 }
 
 .pixel-box-sm {
-  background-color: #ffffff;
-  border: 2px solid #1C1410;
-  box-shadow: 3px 3px 0px #1C1410;
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-main);
+  box-shadow: 3px 3px 0px var(--shadow-color);
+  color: var(--text-primary);
 }
 
 .pixel-box-lg {
-  background-color: #ffffff;
-  border: 4px solid #1C1410;
-  box-shadow: 6px 6px 0px #1C1410;
+  background-color: var(--bg-surface);
+  border: 4px solid var(--border-main);
+  box-shadow: 6px 6px 0px var(--shadow-color);
+  color: var(--text-primary);
 }
 
 .pixel-box-hover:hover {
   transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0px #1C1410;
+  box-shadow: 6px 6px 0px var(--shadow-color);
 }
 
 .pixel-box-orange {
-  background-color: #FFF3EB;
-  border: 3px solid #1C1410;
+  background-color: var(--bg-surface-warm);
+  border: 3px solid var(--border-main);
   box-shadow: 4px 4px 0px #FF7A3D;
+  color: var(--text-primary);
 }
 
 .pixel-box-dark {
@@ -75,14 +123,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-pixel), var(--font-inter), sans-serif;
+  font-family: var(--font-pixel), var(--font-sans), sans-serif;
   font-size: 0.95rem;
   font-weight: 700;
   background-color: #FF7A3D;
   color: #FFFFFF;
-  border: 3px solid #1C1410;
-  box-shadow: 4px 4px 0px #1C1410;
+  border: 3px solid var(--border-main);
+  box-shadow: 4px 4px 0px var(--shadow-color);
   padding: 0.6rem 1.4rem;
+  min-height: 44px;
   transition: all 0.1s ease;
   user-select: none;
   cursor: pointer;
@@ -91,67 +140,109 @@
 .pixel-btn:hover {
   background-color: #FF8F57;
   transform: translate(-1px, -1px);
-  box-shadow: 5px 5px 0px #1C1410;
+  box-shadow: 5px 5px 0px var(--shadow-color);
 }
 
 .pixel-btn:active {
   transform: translate(3px, 3px);
-  box-shadow: 1px 1px 0px #1C1410;
+  box-shadow: 1px 1px 0px var(--shadow-color);
 }
 
 .pixel-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background-color: #8B5E3C;
   color: #FFFFFF;
-  border: 3px solid #1C1410;
-  box-shadow: 4px 4px 0px #1C1410;
-  font-family: var(--font-pixel), var(--font-inter), sans-serif;
+  border: 3px solid var(--border-main);
+  box-shadow: 4px 4px 0px var(--shadow-color);
+  font-family: var(--font-pixel), var(--font-sans), sans-serif;
   font-size: 0.95rem;
   font-weight: 700;
+  padding: 0.6rem 1.4rem;
+  min-height: 44px;
+  transition: all 0.1s ease;
+  cursor: pointer;
 }
 
 .pixel-btn-secondary:hover {
   background-color: #9E6B45;
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px var(--shadow-color);
+}
+
+.pixel-btn-secondary:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0px var(--shadow-color);
 }
 
 .pixel-btn-outline {
-  background-color: #FFFFFF;
-  color: #1C1410;
-  border: 3px solid #1C1410;
-  box-shadow: 4px 4px 0px #1C1410;
-  font-family: var(--font-pixel), var(--font-inter), sans-serif;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 3px solid var(--border-main);
+  box-shadow: 4px 4px 0px var(--shadow-color);
+  font-family: var(--font-pixel), var(--font-sans), sans-serif;
   font-size: 0.95rem;
   font-weight: 700;
+  padding: 0.6rem 1.4rem;
+  min-height: 44px;
+  transition: all 0.1s ease;
+  cursor: pointer;
 }
 
 .pixel-btn-outline:hover {
-  background-color: #FFF5EC;
+  background-color: var(--bg-surface-warm);
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px var(--shadow-color);
+}
+
+.pixel-btn-outline:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0px var(--shadow-color);
 }
 
 .pixel-btn-accent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background-color: #FFB84D;
   color: #1C1410;
-  border: 3px solid #1C1410;
-  box-shadow: 4px 4px 0px #1C1410;
-  font-family: var(--font-pixel), var(--font-inter), sans-serif;
+  border: 3px solid var(--border-main);
+  box-shadow: 4px 4px 0px var(--shadow-color);
+  font-family: var(--font-pixel), var(--font-sans), sans-serif;
   font-size: 0.95rem;
   font-weight: 700;
+  padding: 0.6rem 1.4rem;
+  min-height: 44px;
+  transition: all 0.1s ease;
+  cursor: pointer;
 }
 
 .pixel-btn-accent:hover {
   background-color: #FFC56E;
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px var(--shadow-color);
+}
+
+.pixel-btn-accent:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0px var(--shadow-color);
 }
 
 /* Arcade Badges & Tags */
 .pixel-badge {
   display: inline-block;
-  font-family: var(--font-pixel), var(--font-inter), sans-serif;
+  font-family: var(--font-pixel), var(--font-sans), sans-serif;
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   padding: 0.25rem 0.6rem;
-  border: 2px solid #1C1410;
-  box-shadow: 2px 2px 0px #1C1410;
+  border: 2px solid var(--border-main);
+  box-shadow: 2px 2px 0px var(--shadow-color);
 }
 
 .pixel-badge-orange {
@@ -176,21 +267,22 @@
 
 /* Pixel Input Fields - 100% Readable Inter Font */
 .pixel-input {
-  background-color: #FFF7F0;
-  border: 3px solid #1C1410;
+  background-color: var(--input-bg);
+  border: 3px solid var(--border-main);
   box-shadow: inset 2px 2px 0px rgba(0, 0, 0, 0.06);
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-sans), sans-serif;
   font-size: 0.95rem;
   font-weight: 500;
-  color: #1C1410;
+  color: var(--text-primary);
   padding: 0.65rem 1rem;
+  min-height: 44px;
   outline: none;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .pixel-input:focus {
   border-color: #FF7A3D;
-  background-color: #FFFFFF;
+  background-color: var(--input-focus-bg);
   box-shadow: 3px 3px 0px #FF7A3D;
 }
 
@@ -213,18 +305,19 @@
 
 /* Legacy visual utilities compatibility */
 .bdfab-card {
-  background-color: #ffffff;
-  border: 3px solid #1C1410;
-  box-shadow: 4px 4px 0px #1C1410;
+  background-color: var(--bg-surface);
+  border: 3px solid var(--border-main);
+  box-shadow: 4px 4px 0px var(--shadow-color);
+  color: var(--text-primary);
   transition: all 0.15s ease;
 }
 
 .bdfab-card:hover {
   transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0px #1C1410;
+  box-shadow: 6px 6px 0px var(--shadow-color);
 }
 
 .bdfab-gradient {
   background: #FF7A3D;
-  border: 3px solid #1C1410;
+  border: 3px solid var(--border-main);
 }

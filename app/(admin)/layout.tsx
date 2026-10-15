@@ -1,40 +1,40 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAuthStore } from '@/store/auth-store';
-import { 
-  LayoutDashboard, 
-  Box, 
-  FolderTree, 
-  Tag, 
-  Package, 
-  FileText, 
-  Printer, 
-  Users, 
-  CreditCard,
+import {
+  LayoutDashboard,
+  Package,
+  Layers,
+  FileCheck2,
+  DollarSign,
+  Tag,
+  FolderTree,
+  Mail,
+  Users,
+  Compass,
   LogOut,
   Menu,
   X,
-  Mail
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 
 const ADMIN_LINKS = [
-  { name: 'Overview', href: '/admin', icon: LayoutDashboard },
-  { name: 'Products', href: '/admin/products', icon: Box },
-  { name: 'Categories', href: '/admin/categories', icon: FolderTree },
-  { name: 'Brands', href: '/admin/brands', icon: Tag },
-  { name: 'Orders', href: '/admin/orders', icon: Package },
-  { name: 'Quotations', href: '/admin/quotations', icon: FileText },
-  { name: 'Print Tracking', href: '/admin/print-tracking', icon: Printer },
-  { name: 'Users', href: '/admin/users', icon: Users },
+  { name: 'Dashboard Overview', href: '/admin', icon: LayoutDashboard },
+  { name: 'Custom Quotations', href: '/admin/quotations', icon: FileCheck2 },
+  { name: 'Orders Management', href: '/admin/orders', icon: Package },
+  { name: 'Live Print Tracking', href: '/admin/print-tracking', icon: Compass },
+  { name: 'Product Inventory', href: '/admin/products', icon: Layers },
+  { name: 'Categories Manager', href: '/admin/categories', icon: FolderTree },
+  { name: 'Brands / Producers', href: '/admin/brands', icon: Tag },
+  { name: 'Ledger & Payments', href: '/admin/transactions', icon: DollarSign },
   { name: 'Contact Inquiries', href: '/admin/contact', icon: Mail },
-  { name: 'Transactions', href: '/admin/transactions', icon: CreditCard },
+  { name: 'Users & Roles', href: '/admin/users', icon: Users },
 ];
 
-export default function AdminDashboardLayout({
+export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
@@ -45,12 +45,8 @@ export default function AdminDashboardLayout({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    if (!loading) {
-      if (!user) {
-        router.push('/login');
-      } else if (user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN') {
-        router.push('/login');
-      }
+    if (!loading && (!user || (user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN'))) {
+      router.push('/login?redirect=/admin');
     }
   }, [user, loading, router]);
 
@@ -66,30 +62,26 @@ export default function AdminDashboardLayout({
     return null;
   }
 
-  const activeGradStyle = {
-    background: 'linear-gradient(135deg, #8B5E3C, #FF7A3D)',
-    color: '#FFF7F0'
-  };
-
   return (
-    <div className="min-h-screen bg-[#1C1410] text-[#FFF7F0] flex flex-col md:flex-row font-sans">
+    <div className="min-h-screen bg-[#140E0A] text-[#FFF7F0] flex flex-col md:flex-row font-sans">
       
       {/* Mobile AppBar / Top Header */}
-      <div className="md:hidden bg-[#2A1F1A] border-b border-[rgba(255,122,61,0.15)] flex justify-between items-center px-4 py-3.5 sticky top-0 z-45">
+      <div className="md:hidden bg-[#1C1410] border-b-3 border-[#FF7A3D] flex justify-between items-center px-4 py-3 sticky top-0 z-40">
         <div className="flex items-center gap-2">
-          <span className="font-poppins font-black text-sm tracking-widest text-[#FF7A3D]">
-            BDFAB LABS
-          </span>
-          <span className="text-[8px] uppercase tracking-wider font-mono bg-orange-500/10 text-[#FF7A3D] px-2 py-0.5 rounded border border-[#FF7A3D]/25 font-bold">
-            Root
+          <Link href="/" className="bg-[#FFB84D] text-[#1C1410] px-2.5 py-1 border-2 border-white shadow-[2px_2px_0px_#000] font-pixel text-sm font-black">
+            👾 BDFAB
+          </Link>
+          <span className="text-[10px] uppercase font-pixel tracking-wider bg-orange-500/20 text-[#FF7A3D] px-2 py-0.5 border border-[#FF7A3D]/40 font-bold">
+            ADMIN ROOT
           </span>
         </div>
 
         <button
           onClick={() => setMobileOpen(true)}
-          className="p-1.5 hover:bg-orange-500/10 text-[#FFF7F0] rounded-lg transition-all"
+          className="pixel-btn-outline p-2 min-h-[40px] min-w-[40px]"
+          aria-label="Toggle Admin Navigation"
         >
-          <Menu className="w-5.5 h-5.5 text-[#FF7A3D]" />
+          <Menu className="w-5 h-5 text-white" />
         </button>
       </div>
 
@@ -100,9 +92,9 @@ export default function AdminDashboardLayout({
             {/* Backdrop lock */}
             <motion.div
               initial={{ opacity: 0 }}
-              animate={{ opacity: 0.6 }}
+              animate={{ opacity: 0.7 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black z-45 md:hidden"
+              className="fixed inset-0 bg-black z-40 md:hidden"
               onClick={() => setMobileOpen(false)}
             />
 
@@ -112,25 +104,25 @@ export default function AdminDashboardLayout({
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 220 }}
-              className="fixed inset-y-0 left-0 w-[270px] bg-[#2A1F1A] border-r border-[rgba(255,122,61,0.15)] z-50 p-6 flex flex-col justify-between md:hidden"
+              className="fixed inset-y-0 left-0 w-[280px] bg-[#1C1410] border-r-3 border-[#FF7A3D] z-50 p-6 flex flex-col justify-between md:hidden"
             >
               <div className="space-y-6">
-                <div className="flex justify-between items-center pb-3 border-b border-[rgba(255,122,61,0.1)]">
+                <div className="flex justify-between items-center pb-3 border-b-2 border-white/20">
                   <div>
-                    <span className="font-poppins font-black text-base text-[#FF7A3D] tracking-wide block">
+                    <span className="font-pixel font-bold text-lg text-[#FF7A3D] uppercase tracking-wide block">
                       ADMIN PORTAL
                     </span>
                     <span className="text-[10px] text-gray-400 font-mono block"> Dhaka HQ Network </span>
                   </div>
                   <button
                     onClick={() => setMobileOpen(false)}
-                    className="p-1 hover:bg-orange-500/10 text-gray-400 hover:text-white rounded-lg transition-all"
+                    className="p-1.5 text-gray-400 hover:text-white"
                   >
                     <X className="w-5 h-5" />
                   </button>
                 </div>
 
-                <nav className="flex flex-col space-y-1">
+                <nav className="flex flex-col space-y-1.5 overflow-y-auto max-h-[60vh]">
                   {ADMIN_LINKS.map((link) => {
                     const Icon = link.icon;
                     const isActive = pathname === link.href;
@@ -139,12 +131,13 @@ export default function AdminDashboardLayout({
                         key={link.name}
                         href={link.href}
                         onClick={() => setMobileOpen(false)}
-                        className={`flex items-center gap-3 px-4 py-2.5 text-xs font-bold transition-all rounded-lg ${
-                          isActive ? 'text-white' : 'text-gray-300 hover:text-[#FF7A3D] hover:bg-white/5'
+                        className={`flex items-center gap-3 px-3.5 py-2 text-xs font-bold transition-all border-2 ${
+                          isActive
+                            ? 'bg-[#FF7A3D] text-white border-white shadow-[2px_2px_0px_#000]'
+                            : 'border-transparent text-gray-300 hover:text-white hover:bg-white/10'
                         }`}
-                        style={isActive ? activeGradStyle : undefined}
                       >
-                        <Icon className="w-4 h-4 shrink-0" />
+                        <Icon className="w-4 h-4 shrink-0 text-[#FFB84D]" />
                         <span>{link.name}</span>
                       </Link>
                     );
@@ -153,29 +146,26 @@ export default function AdminDashboardLayout({
               </div>
 
               {/* Bottom section */}
-              <div className="pt-6 border-t border-[rgba(255,122,61,0.1)] space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#8B5E3C] to-[#FF7A3D] flex items-center justify-center font-bold text-xs text-white">
+              <div className="pt-6 border-t-2 border-white/20 space-y-4">
+                <div className="flex items-center gap-3 p-2 bg-[#2B1E17] border-2 border-white/30">
+                  <div className="w-8 h-8 border-2 border-white bg-[#FFB84D] text-[#1C1410] flex items-center justify-center font-bold text-xs shrink-0">
                     {user.firstName ? user.firstName[0].toUpperCase() : 'A'}
                   </div>
-                  <div>
-                    <h4 className="font-poppins font-bold text-xs truncate max-w-[140px]">
+                  <div className="min-w-0 flex-1">
+                    <h4 className="font-bold text-xs truncate text-white">
                       {user.firstName} {user.lastName}
                     </h4>
-                    <span className="inline-block text-[8px] font-black tracking-widest text-[#FF7A3D] uppercase bg-orange-500/20 border border-[#FF7A3D]/40 px-1.5 py-0.5 rounded mt-0.5">
+                    <span className="inline-block text-[9px] font-mono font-bold uppercase tracking-wider text-[#00E5FF]">
                       {user.role}
                     </span>
                   </div>
                 </div>
 
                 <button
-                  onClick={() => {
-                    setMobileOpen(false);
-                    logout().then(() => router.push('/login'));
-                  }}
-                  className="w-full flex items-center justify-between px-4 py-2 bg-red-950/20 hover:bg-red-950/50 text-red-400 text-3xs font-extrabold uppercase tracking-widest rounded-lg border border-red-900/30 transition-all"
+                  onClick={() => logout().then(() => router.push('/login'))}
+                  className="w-full flex items-center justify-between px-3.5 py-2 border-2 border-red-500 bg-red-950/40 text-red-400 hover:text-red-300 font-bold text-xs uppercase tracking-wider"
                 >
-                  <span>Logout Space</span>
+                  <span>Log Out Root</span>
                   <LogOut className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -185,16 +175,21 @@ export default function AdminDashboardLayout({
       </AnimatePresence>
 
       {/* Desktop Persistent Left Sidebar */}
-      <aside className="hidden md:flex flex-col w-[260px] bg-[#2A1F1A] border-r border-[rgba(255,122,61,0.15)] fixed top-0 bottom-0 left-0 z-40 p-6 justify-between select-none shrink-0">
-        <div className="space-y-8">
+      <aside className="hidden md:flex flex-col w-[260px] bg-[#1C1410] border-r-3 border-[#FF7A3D] fixed top-0 bottom-0 left-0 z-40 p-5 justify-between select-none shrink-0 overflow-y-auto">
+        <div className="space-y-6">
           
           {/* Logo Brand Header */}
           <div>
-            <span className="font-poppins font-black text-lg tracking-wider bg-gradient-to-r from-[#FFF7F0] via-[#FF7A3D] to-[#8B5E3C] bg-clip-text text-transparent block">
-              BDFAB CENTRAL
+            <Link href="/" className="inline-block group mb-1">
+              <div className="bg-[#FFB84D] text-[#1C1410] px-3 py-1 border-3 border-white shadow-[3px_3px_0px_#FF7A3D] font-pixel text-lg font-black tracking-wider">
+                👾 BDFAB
+              </div>
+            </Link>
+            <span className="font-pixel font-bold text-sm tracking-wide text-[#FF7A3D] block mt-2 uppercase">
+              ADMIN CENTRAL
             </span>
-            <span className="text-[9px] font-mono font-bold text-orange-500/65 uppercase tracking-widest mt-1 block">
-              Administrative Router CLI
+            <span className="text-[9px] font-mono font-bold text-orange-400/80 uppercase tracking-widest block">
+              Operations & Logistics
             </span>
           </div>
 
@@ -207,12 +202,13 @@ export default function AdminDashboardLayout({
                 <Link
                   key={link.name}
                   href={link.href}
-                  className={`flex items-center gap-3 px-4 py-3 text-xs font-bold transition-all rounded-lg ${
-                    isActive ? 'text-white' : 'text-[#FFF7F0]/70 hover:text-white hover:bg-white/5'
+                  className={`flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold transition-all border-2 ${
+                    isActive
+                      ? 'bg-[#FF7A3D] text-white border-white shadow-[2px_2px_0px_#000]'
+                      : 'border-transparent text-gray-300 hover:text-white hover:bg-white/10'
                   }`}
-                  style={isActive ? activeGradStyle : undefined}
                 >
-                  <Icon className="w-4.5 h-4.5 shrink-0 text-[#FF7A3D]" />
+                  <Icon className="w-4 h-4 shrink-0 text-[#FFB84D]" />
                   <span>{link.name}</span>
                 </Link>
               );
@@ -222,16 +218,16 @@ export default function AdminDashboardLayout({
         </div>
 
         {/* User Badge At Bottom */}
-        <div className="pt-6 border-t border-[rgba(255,122,61,0.1)] space-y-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#8B5E3C] to-[#FF7A3D] text-white flex items-center justify-center font-bold text-sm shrink-0">
+        <div className="pt-5 border-t-2 border-white/20 space-y-3">
+          <div className="flex items-center gap-3 p-2 bg-[#2B1E17] border-2 border-white/30">
+            <div className="w-9 h-9 border-2 border-white bg-[#FFB84D] text-[#1C1410] flex items-center justify-center font-bold text-xs shrink-0">
               {user.firstName ? user.firstName[0].toUpperCase() : 'A'}
             </div>
             <div className="min-w-0 flex-1">
-              <h4 className="font-poppins font-bold text-xs truncate">
+              <h4 className="font-bold text-xs truncate text-white">
                 {user.firstName} {user.lastName}
               </h4>
-              <span className="inline-block text-[9px] font-extrabold uppercase tracking-widest bg-orange-500/20 text-[#FF7A3D] px-2 py-0.5 rounded mt-0.5 border border-[#FF7A3D]/40">
+              <span className="inline-block text-[9px] font-mono font-bold uppercase tracking-wider text-[#00E5FF]">
                 {user.role}
               </span>
             </div>
@@ -239,17 +235,17 @@ export default function AdminDashboardLayout({
 
           <button
             onClick={() => logout().then(() => router.push('/login'))}
-            className="w-full flex items-center justify-between px-4 py-2.5 rounded-lg border border-red-950/40 hover:bg-red-950/20 text-red-400 font-extrabold text-3xs uppercase tracking-wider transition-all"
+            className="w-full flex items-center justify-between px-3 py-2 border-2 border-red-500 bg-red-950/40 text-red-400 hover:text-red-300 font-bold text-xs uppercase tracking-wider transition-colors"
           >
-            <span>Terminate Shell</span>
+            <span>Log Out Root</span>
             <LogOut className="w-3.5 h-3.5" />
           </button>
         </div>
       </aside>
 
-      {/* Main Content Pane */}
-      <main className="flex-1 md:pl-[260px] p-6 max-w-full overflow-hidden">
-        <div id="admin-view-wrapper" className="max-w-6xl mx-auto py-2">
+      {/* Main Administrative Control Pane */}
+      <main className="flex-1 md:pl-[260px] p-4 sm:p-6 max-w-full overflow-hidden">
+        <div id="admin-workspace-wrapper" className="max-w-7xl mx-auto py-2">
           {children}
         </div>
       </main>

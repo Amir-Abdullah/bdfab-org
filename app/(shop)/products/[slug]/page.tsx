@@ -272,9 +272,9 @@ export default function ProductDetailPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" id={`product-detail-module-${product.id}`}>
       {/* Page Header Alerts */}
       {addedSuccess && (
-        <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 text-[#156B4D] rounded-2xl text-xs font-bold flex items-center justify-between gap-2 animate-[fadeIn_0.2s_ease-out] shadow-xs" id="detail-alert-added">
+        <div className="mb-6 p-4 bg-emerald-50 border-3 border-emerald-500 text-emerald-800 rounded-none pixel-box-sm text-xs font-bold flex items-center justify-between gap-2 animate-[fadeIn_0.2s_ease-out]" id="detail-alert-added">
           <div className="flex items-center gap-2">
-            <Check className="w-4 h-4 text-emerald-500" />
+            <Check className="w-4 h-4 text-emerald-600" />
             <span>Success: {quantity} Spools/Units and configured parameters have been loaded to your cart!</span>
           </div>
           <Link href="/cart" className="text-xs font-extrabold text-[#FF7A3D] hover:underline uppercase tracking-wider">View Cart</Link>
@@ -282,18 +282,18 @@ export default function ProductDetailPage() {
       )}
 
       {wishlistSuccess && (
-        <div className="mb-6 p-4 bg-rose-50 border border-rose-100 text-[#9E1B32] rounded-2xl text-xs font-bold flex items-center gap-2 animate-[fadeIn_0.2s_ease-out]" id="detail-alert-wishlist">
+        <div className="mb-6 p-4 bg-rose-50 border-3 border-rose-500 text-[#9E1B32] rounded-none pixel-box-sm text-xs font-bold flex items-center gap-2 animate-[fadeIn_0.2s_ease-out]" id="detail-alert-wishlist">
           <Heart className="w-4 h-4 text-rose-500 fill-rose-500" />
           <span>Product design configurations successfully indexed in your private wishlist folder.</span>
         </div>
       )}
 
       {/* Primary Detail Structure Card */}
-      <div className="bg-white border border-[#F2E5D5] rounded-3xl p-6 sm:p-8 lg:p-10 shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div className="pixel-box p-6 sm:p-8 lg:p-10 bg-[var(--bg-surface)] grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10">
         
         {/* LEFT COLUMN: Image Gallery Viewport & Thumbnails */}
         <div className="lg:col-span-5 space-y-4" id="detail-gallery">
-          <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-gray-50 border border-[#FFF7F0] shadow-2xs">
+          <div className="relative aspect-square w-full pixel-box-sm overflow-hidden bg-[var(--bg-surface-warm)]">
             <Image
               src={product.images[activeImageIdx] || product.images[0]}
               alt={product.name}
@@ -312,8 +312,10 @@ export default function ProductDetailPage() {
                   key={img}
                   type="button"
                   onClick={() => setActiveImageIdx(index)}
-                  className={`relative w-16 h-16 rounded-xl overflow-hidden bg-gray-50 shrink-0 border-2 transition-all ${
-                    activeImageIdx === index ? 'border-[#FF7A3D] shadow-xs scale-102' : 'border-[#F2E5D5] hover:border-gray-400'
+                  className={`relative w-16 h-16 shrink-0 border-3 transition-all ${
+                    activeImageIdx === index
+                      ? 'border-[var(--border-main)] shadow-[2px_2px_0px_var(--shadow-color)] scale-105'
+                      : 'border-[var(--border-soft)] opacity-70 hover:opacity-100'
                   }`}
                 >
                   <Image
@@ -334,36 +336,36 @@ export default function ProductDetailPage() {
           <div className="space-y-5">
             {/* Tag & Rating */}
             <div className="flex items-center justify-between gap-4">
-              <span className="px-3 py-1 bg-[#FFF7F0] border border-[#F2E5D5] rounded-full text-[10px] font-bold text-[#8B5E3C] uppercase tracking-widest font-mono">
+              <span className="pixel-badge pixel-badge-gold">
                 {product.categoryName}
               </span>
-              <div className="flex items-center gap-1.5 bg-[#FFFDFB] px-2.5 py-1 rounded-lg border border-[#F2E5D5]">
-                <Star className="w-4 h-4 fill-[#FBBC05] text-[#FBBC05]" />
-                <span className="text-xs font-extrabold text-gray-700 font-mono">{product.rating}</span>
-                <span className="text-[10px] text-gray-400 font-medium">({product.reviews.length} reviews)</span>
+              <div className="flex items-center gap-1.5 pixel-box-sm px-2.5 py-1 bg-[var(--bg-surface-warm)]">
+                <Star className="w-4 h-4 fill-[var(--accent-gold)] text-[var(--accent-gold)]" />
+                <span className="text-xs font-extrabold text-[var(--text-primary)] font-mono">{product.rating}</span>
+                <span className="text-[10px] text-[var(--text-muted)] font-medium">({product.reviews.length} reviews)</span>
               </div>
             </div>
 
             {/* Product Title */}
             <div className="space-y-1">
-              <h1 className="text-2xl sm:text-3xl font-poppins font-bold text-[#5C3B28] leading-tight">
+              <h1 className="text-2xl sm:text-3xl font-pixel font-bold text-[var(--text-primary)] leading-tight uppercase">
                 {product.name}
               </h1>
-              <p className="text-xs text-gray-400 font-bold font-mono">ID CODE: BDFAB-{product.id.toUpperCase()}</p>
+              <p className="text-xs text-[var(--text-muted)] font-bold font-mono">ID CODE: BDFAB-{product.id.toUpperCase()}</p>
             </div>
 
             {/* Sub-Description */}
-            <p className="text-xs sm:text-sm text-gray-500 font-sans leading-relaxed">
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)] font-sans leading-relaxed">
               {product.shortDescription}
             </p>
 
             {/* Dynamic Variant Switcher Swatches */}
             {product.variants && product.variants.length > 0 && (
-              <div className="space-y-2.5 pt-4 border-t border-[#FFF7F0]">
+              <div className="space-y-2.5 pt-4 border-t-2 border-[var(--border-soft)]">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#8B5E3C] uppercase tracking-wider">Select Variant / Color</span>
+                  <span className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider">Select Variant / Color</span>
                   {selectedVariant && (
-                    <span className="text-xs font-extrabold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md font-mono">
+                    <span className="pixel-badge pixel-badge-mint text-[10px] font-mono">
                       {selectedVariant.stock} left in Dhaka stock
                     </span>
                   )}
@@ -377,15 +379,15 @@ export default function ProductDetailPage() {
                         setSelectedVariant(v);
                         setQuantity(1); // safety reset
                       }}
-                      className={`px-4 py-2 text-xs font-bold rounded-full transition-all border ${
+                      className={`px-4 py-2 text-xs font-bold transition-all ${
                         selectedVariant?.id === v.id
-                          ? 'border-[#FF7A3D] bg-orange-50 text-[#FF7A3D] shadow-2xs'
-                          : 'border-[#F2E5D5] bg-white text-gray-700 hover:border-gray-500'
+                          ? 'pixel-btn text-xs py-1.5 px-3'
+                          : 'pixel-btn-outline text-xs py-1.5 px-3'
                       }`}
                     >
                       <span className="block">{v.name}</span>
                       {v.priceDelta > 0 && (
-                        <span className="text-[9px] text-[#8B5E3C] font-mono block mt-0.5">
+                        <span className="text-[9px] opacity-80 font-mono block mt-0.5">
                           (+ ৳{v.priceDelta} BDT)
                         </span>
                       )}
@@ -396,35 +398,35 @@ export default function ProductDetailPage() {
             )}
 
             {/* Stepper & Pricing Section */}
-            <div className="p-4 bg-[#FFFDFB] border border-[#F2E5D5] rounded-2xl flex flex-wrap items-center justify-between gap-4 mt-6">
+            <div className="p-4 bg-[var(--bg-surface-warm)] border-2 border-[var(--border-main)] flex flex-wrap items-center justify-between gap-4 mt-6">
               <div className="space-y-1">
-                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Real-time configuration subtotal</span>
+                <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider block">Configuration subtotal</span>
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-2xl font-bold font-mono text-[#5C3B28]">
+                  <span className="text-2xl font-bold font-mono text-[var(--text-primary)]">
                     ৳ {finalQuantityPrice.toLocaleString()}
                   </span>
-                  <span className="text-xs font-bold text-gray-500 font-sans">BDT</span>
+                  <span className="text-xs font-bold text-[var(--text-muted)] font-sans">BDT</span>
                 </div>
               </div>
 
               {/* Quantity Stepper */}
               <div className="space-y-1">
-                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block text-center">Quantity spool(s)</span>
-                <div className="flex items-center bg-white border border-[#F2E5D5] rounded-xl overflow-hidden max-w-[124px]">
+                <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider block text-center">Quantity spool(s)</span>
+                <div className="flex items-center bg-[var(--bg-surface)] border-2 border-[var(--border-main)] max-w-[124px]">
                   <button
                     type="button"
                     onClick={() => handleQuantityChange('dec')}
-                    className="p-2 text-gray-500 hover:text-red-500 hover:bg-[#FFF7F0] transition-colors"
+                    className="p-2 text-[var(--text-primary)] hover:text-red-500 hover:bg-[var(--bg-surface-warm)] transition-colors min-h-[40px] min-w-[36px]"
                   >
                     <Minus className="w-3.5 h-3.5" />
                   </button>
-                  <span className="flex-1 w-10 text-center text-xs font-bold text-gray-800 font-mono">
+                  <span className="flex-1 w-10 text-center text-xs font-bold text-[var(--text-primary)] font-mono">
                     {quantity}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleQuantityChange('inc')}
-                    className="p-2 text-gray-500 hover:text-emerald-500 hover:bg-[#FFF7F0] transition-colors"
+                    className="p-2 text-[var(--text-primary)] hover:text-emerald-500 hover:bg-[var(--bg-surface-warm)] transition-colors min-h-[40px] min-w-[36px]"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </button>
@@ -434,10 +436,10 @@ export default function ProductDetailPage() {
           </div>
 
           {/* Action CTAs */}
-          <div className="flex flex-col sm:flex-row gap-3 pt-6 mt-6 border-t border-[#FFF7F0]">
+          <div className="flex flex-col sm:flex-row gap-3 pt-6 mt-6 border-t-2 border-[var(--border-soft)]">
             <button
               onClick={handleAddToCart}
-              className="flex-grow py-3 px-6 bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] hover:from-[#FF7A3D] hover:to-[#8B5E3C] text-white rounded-full text-sm font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
+              className="pixel-btn flex-grow py-3 px-6 text-sm flex items-center justify-center gap-2"
               id="detail-btn-add-to-cart"
             >
               <ShoppingCart className="w-4 h-4" />
@@ -446,7 +448,7 @@ export default function ProductDetailPage() {
             
             <button
               onClick={handleAddToWishlist}
-              className="px-5 py-3 border border-[#F2E5D5] text-gray-600 hover:text-[#FF7A3D] hover:bg-orange-50 rounded-full transition-all flex items-center justify-center gap-1.5"
+              className="pixel-btn-outline px-5 py-3 text-xs flex items-center justify-center gap-1.5"
               id="detail-btn-wishlist"
               title="Add design to private collections"
             >
@@ -455,45 +457,44 @@ export default function ProductDetailPage() {
             </button>
           </div>
 
-          {/* Small service guarantee highlights (UX confidence booster) */}
-          <div className="grid grid-cols-3 gap-2 text-center pt-6 mt-6 border-t border-[#FFF7F0] text-[10px] text-gray-400 font-sans">
+          {/* Small service guarantee highlights */}
+          <div className="grid grid-cols-3 gap-2 text-center pt-6 mt-6 border-t-2 border-[var(--border-soft)] text-[10px] text-[var(--text-muted)] font-sans">
             <div className="flex flex-col items-center gap-1">
               <ShieldCheck className="w-4 h-4 text-[#FF7A3D]" />
-              <span className="font-bold text-gray-600">Pure Grade Quality</span>
+              <span className="font-bold text-[var(--text-primary)]">Pure Grade Quality</span>
               <span>100% Tolerance Checked</span>
             </div>
             <div className="flex flex-col items-center gap-1">
               <Truck className="w-4 h-4 text-[#FF7A3D]" />
-              <span className="font-bold text-gray-600">Dhaka & Nation Express</span>
-              <span>24-48 Hours Hub Delivery</span>
+              <span className="font-bold text-[var(--text-primary)]">Dhaka Express</span>
+              <span>24-48 Hours Delivery</span>
             </div>
             <div className="flex flex-col items-center gap-1">
               <Hammer className="w-4 h-4 text-[#FF7A3D]" />
-              <span className="font-bold text-gray-600">Pro Fabricators</span>
-              <span>Engineered in Bangladesh</span>
+              <span className="font-bold text-[var(--text-primary)]">Pro Fabricators</span>
+              <span>Made in Bangladesh</span>
             </div>
           </div>
         </div>
       </div>
 
       {/* LOWER SECTION: Interactive Specifications/Description/Reviews Tabs */}
-      <div className="mt-10 bg-white border border-[#F2E5D5] rounded-3xl p-6 sm:p-8 shadow-xs" id="detail-specifications-tabs">
+      <div className="mt-10 pixel-box p-6 sm:p-8 bg-[var(--bg-surface)]" id="detail-specifications-tabs">
         {/* Tabs Control Row */}
-        <div className="flex border-b border-gray-100 gap-6 mb-6">
+        <div className="flex flex-wrap gap-2 sm:gap-3 mb-6 pb-4 border-b-2 border-[var(--border-soft)]">
           {(['description', 'specifications', 'reviews'] as const).map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setActiveTab(tab)}
-              className={`pb-3 text-xs sm:text-sm font-bold uppercase tracking-wider relative transition-colors ${
-                activeTab === tab ? 'text-[#FF7A3D]' : 'text-gray-400 hover:text-gray-600'
+              className={`text-xs sm:text-sm font-bold uppercase transition-all min-h-[38px] px-4 py-2 ${
+                activeTab === tab
+                  ? 'pixel-btn text-xs py-1.5'
+                  : 'pixel-btn-outline text-xs py-1.5'
               }`}
               id={`tab-btn-${tab}`}
             >
               <span>{tab}</span>
-              {activeTab === tab && (
-                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#FF7A3D] rounded-full animate-[fadeIn_0.15s_ease-out]"></div>
-              )}
             </button>
           ))}
         </div>
@@ -502,8 +503,8 @@ export default function ProductDetailPage() {
         <div className="min-h-[160px]">
           {activeTab === 'description' && (
             <div className="space-y-4 animate-[fadeIn_0.2s_ease-out]" id="tab-content-description">
-              <h3 className="font-poppins font-bold text-base text-[#5C3B28]">Comprehensive Product Overview</h3>
-              <p className="text-xs sm:text-sm text-gray-500 font-sans leading-relaxed max-w-4xl">
+              <h3 className="font-pixel font-bold text-lg text-[var(--text-primary)] uppercase">Comprehensive Product Overview</h3>
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)] font-sans leading-relaxed max-w-4xl">
                 {product.description}
               </p>
             </div>
@@ -511,12 +512,12 @@ export default function ProductDetailPage() {
 
           {activeTab === 'specifications' && (
             <div className="space-y-4 animate-[fadeIn_0.2s_ease-out]" id="tab-content-specifications">
-              <h3 className="font-poppins font-bold text-base text-[#5C3B28]">Digital Fabrication Limits & Parameters</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl">
+              <h3 className="font-pixel font-bold text-lg text-[var(--text-primary)] uppercase">Digital Fabrication Limits & Parameters</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-3xl">
                 {Object.entries(product.specifications).map(([key, value]) => (
-                  <div key={key} className="flex justify-between py-2 border-b border-[#FFF7F0] text-xs">
-                    <span className="font-bold text-[#8B5E3C] uppercase tracking-wider">{key}</span>
-                    <span className="text-gray-600 font-semibold font-mono">{value}</span>
+                  <div key={key} className="flex justify-between p-2.5 bg-[var(--bg-surface-warm)] border border-[var(--border-soft)] text-xs">
+                    <span className="font-bold text-[var(--text-muted)] uppercase tracking-wider">{key}</span>
+                    <span className="text-[var(--text-primary)] font-semibold font-mono">{value}</span>
                   </div>
                 ))}
               </div>
@@ -529,28 +530,28 @@ export default function ProductDetailPage() {
                 
                 {/* Individual list of feedback elements */}
                 <div className="lg:col-span-7 space-y-4">
-                  <h3 className="font-poppins font-bold text-base text-[#5C3B28]">Customer Reviews ({product.reviews.length})</h3>
+                  <h3 className="font-pixel font-bold text-lg text-[var(--text-primary)] uppercase">Customer Reviews ({product.reviews.length})</h3>
                   {product.reviews.length === 0 ? (
-                    <p className="text-xs text-gray-400 font-sans italic">No formal reviews submitted yet. Be the first manufacturing partner to review!</p>
+                    <p className="text-xs text-[var(--text-muted)] font-sans italic">No formal reviews submitted yet. Be the first manufacturing partner to review!</p>
                   ) : (
                     <div className="space-y-4">
                       {product.reviews.map((rev) => (
-                        <div key={rev.id} className="p-4 bg-[#FFFDFB] border border-[#F2E5D5] rounded-2xl space-y-2">
+                        <div key={rev.id} className="p-4 pixel-box-sm bg-[var(--bg-surface-warm)] space-y-2">
                           <div className="flex items-center justify-between gap-4">
-                            <span className="text-xs font-bold text-gray-700">{rev.userName}</span>
-                            <span className="text-[10px] text-gray-400 font-mono font-bold">{rev.date}</span>
+                            <span className="text-xs font-bold text-[var(--text-primary)]">{rev.userName}</span>
+                            <span className="text-[10px] text-[var(--text-muted)] font-mono font-bold">{rev.date}</span>
                           </div>
                           
                           <div className="flex items-center gap-1">
                             {[1, 2, 3, 4, 5].map((star) => (
                               <Star 
                                 key={star} 
-                                className={`w-3.5 h-3.5 ${star <= rev.rating ? 'fill-[#FBBC05] text-[#FBBC05]' : 'text-gray-200'}`} 
+                                className={`w-3.5 h-3.5 ${star <= rev.rating ? 'fill-[var(--accent-gold)] text-[var(--accent-gold)]' : 'text-gray-300'}`} 
                               />
                             ))}
                           </div>
 
-                          <p className="text-xs text-gray-500 font-sans leading-relaxed">
+                          <p className="text-xs text-[var(--text-secondary)] font-sans leading-relaxed">
                             {rev.comment}
                           </p>
                         </div>
@@ -560,12 +561,12 @@ export default function ProductDetailPage() {
                 </div>
 
                 {/* Submit Feedback panel */}
-                <div className="lg:col-span-5 bg-[#FFF7F0]/40 border border-[#F2E5D5] p-5 rounded-3xl space-y-4">
-                  <h4 className="font-poppins font-bold text-sm text-[#5C3B28]">Write a partner review</h4>
+                <div className="lg:col-span-5 pixel-box p-5 bg-[var(--bg-surface-warm)] space-y-4">
+                  <h4 className="font-pixel font-bold text-base text-[var(--text-primary)] uppercase">Write a partner review</h4>
                   
                   <form onSubmit={handleSubmitReview} className="space-y-4">
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-bold text-[#8B5E3C] uppercase tracking-wider block">Your Rating</label>
+                      <label className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider block">Your Rating</label>
                       <div className="flex items-center gap-1">
                         {[1, 2, 3, 4, 5].map((stars) => (
                           <button
@@ -574,28 +575,28 @@ export default function ProductDetailPage() {
                             onClick={() => setNewRating(stars)}
                             className="p-1 hover:scale-110 transition-transform"
                           >
-                            <Star className={`w-5 h-5 ${stars <= newRating ? 'fill-[#FBBC05] text-[#FBBC05]' : 'text-gray-300'}`} />
+                            <Star className={`w-5 h-5 ${stars <= newRating ? 'fill-[var(--accent-gold)] text-[var(--accent-gold)]' : 'text-gray-300'}`} />
                           </button>
                         ))}
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-bold text-[#8B5E3C] uppercase tracking-wider block">Review Comments</label>
+                      <label className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider block">Review Comments</label>
                       <textarea
                         required
                         rows={3}
                         value={newComment}
                         onChange={(e) => setNewComment(e.target.value)}
                         placeholder="Detail layer adhesion, tolerance consistency, or packaging safety..."
-                        className="w-full p-3 bg-white border border-[#F2E5D5] rounded-xl text-xs focus:outline-none focus:border-[#FF7A3D] text-gray-700 font-sans"
+                        className="pixel-input w-full text-xs"
                       />
                     </div>
 
                     <button
                       type="submit"
                       disabled={submitLoading}
-                      className="w-full py-2 bg-[#8B5E3C] hover:bg-[#FF7A3D] text-white text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-1.5"
+                      className="pixel-btn text-xs w-full py-2.5 flex items-center justify-center gap-1.5"
                     >
                       {submitLoading ? (
                         <>

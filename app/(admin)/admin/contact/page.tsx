@@ -4,17 +4,9 @@ import { useState, useEffect } from 'react';
 import { 
   Mail, 
   Search, 
-  Clock, 
-  User, 
-  Phone, 
   CheckCircle2, 
-  AlertCircle, 
-  MessageSquare, 
-  Sparkles,
-  ExternalLink,
-  ChevronRight,
-  Filter,
-  X
+  ChevronRight, 
+  X 
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import apiClient from '@/lib/api-client';
@@ -99,20 +91,20 @@ export default function AdminContactInquiriesPage() {
   const getStatusBadge = (status: string) => {
     switch (status?.toUpperCase()) {
       case 'NEW':
-        return <span className="px-2.5 py-1 text-2xs font-bold rounded-full bg-blue-50 text-blue-600 border border-blue-200">NEW</span>;
+        return <span className="pixel-badge pixel-badge-cyan">NEW</span>;
       case 'IN_PROGRESS':
-        return <span className="px-2.5 py-1 text-2xs font-bold rounded-full bg-amber-50 text-amber-600 border border-amber-200">IN PROGRESS</span>;
+        return <span className="pixel-badge pixel-badge-gold">IN PROGRESS</span>;
       case 'RESOLVED':
-        return <span className="px-2.5 py-1 text-2xs font-bold rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200">RESOLVED</span>;
+        return <span className="pixel-badge pixel-badge-mint">RESOLVED</span>;
       case 'CLOSED':
-        return <span className="px-2.5 py-1 text-2xs font-bold rounded-full bg-gray-50 text-gray-500 border border-gray-200">CLOSED</span>;
+        return <span className="pixel-badge">CLOSED</span>;
       default:
-        return <span className="px-2.5 py-1 text-2xs font-bold rounded-full bg-gray-50 text-gray-600">{status}</span>;
+        return <span className="pixel-badge">{status}</span>;
     }
   };
 
   return (
-    <div className="space-y-8" id="admin-contact-inquiries">
+    <div className="space-y-6 sm:space-y-8 animate-[fadeIn_0.3s_ease-out]" id="admin-contact-inquiries">
       {/* Toast Notification */}
       <AnimatePresence>
         {toastMessage && (
@@ -120,38 +112,43 @@ export default function AdminContactInquiriesPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-6 right-6 z-50 bg-[#8B5E3C] text-white text-xs font-semibold py-3 px-5 rounded-xl shadow-lg border border-[#F5E6D3]/20 flex items-center gap-2"
+            className="fixed bottom-6 right-6 z-50 pixel-box p-4 bg-[#1C1410] text-emerald-400 text-xs font-pixel uppercase flex items-center gap-2"
           >
-            <CheckCircle2 className="w-4 h-4 text-[#FFF7F0]" />
+            <CheckCircle2 className="w-4 h-4" />
             <span>{toastMessage}</span>
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="pixel-box p-6 bg-[#1C1410] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-poppins font-extrabold text-[#5C3B28] tracking-tight">Contact Inquiries</h1>
-          <p className="text-gray-500 text-xs">Review customer service inquiries, custom design requests, and business leads.</p>
+          <span className="pixel-badge pixel-badge-orange mb-2 inline-block">MESSAGES DESK</span>
+          <h1 className="text-2xl sm:text-3xl font-pixel font-bold text-white uppercase tracking-wide">
+            Contact Inquiries
+          </h1>
+          <p className="text-gray-400 text-xs font-sans mt-0.5">
+            Customer service communications, custom requests, and business leads.
+          </p>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-mono font-bold text-[#8B5E3C] bg-[#FFF7F0] px-3 py-1.5 rounded-lg border border-[#F5E6D3]">
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <span className="text-xs font-mono font-bold text-[#FF7A3D] bg-[#120D0A] px-3 py-1.5 border border-[var(--border-soft)]">
             {filteredInquiries.length} Total Messages
           </span>
         </div>
       </div>
 
       {/* Filter Tabs & Search */}
-      <div className="bg-white border border-[#F5E6D3] rounded-2xl p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-2 md:pb-0">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 select-none">
           {INQUIRY_STATUSES.map((status) => (
             <button
               key={status}
               onClick={() => setActiveStatus(status)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`px-4 py-2 text-xs font-pixel uppercase tracking-wide transition-all border-2 cursor-pointer min-h-[40px] whitespace-nowrap ${
                 activeStatus === status
-                  ? 'bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] text-white shadow-xs'
-                  : 'bg-gray-50 text-gray-500 hover:bg-gray-100'
+                  ? 'bg-[#FF7A3D] text-white border-[#FF7A3D] shadow-[2px_2px_0px_#000]'
+                  : 'bg-[#1C1410] border-[var(--border-soft)] text-gray-400 hover:text-white'
               }`}
             >
               {status}
@@ -159,79 +156,77 @@ export default function AdminContactInquiriesPage() {
           ))}
         </div>
 
-        <div className="relative min-w-[260px]">
-          <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <div className="flex bg-[#120D0A] border-2 border-[var(--border-soft)] p-3 items-center gap-2 max-w-sm select-none">
+          <Search className="w-4.5 h-4.5 text-gray-400 shrink-0" />
           <input
             type="text"
-            placeholder="Search sender, subject or text..."
+            placeholder="Search sender, subject..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-[#FCF8F5] border border-[#F5E6D3] rounded-xl pl-9 pr-4 py-2 text-xs text-[#5C3B28] placeholder-gray-400 focus:outline-hidden focus:border-[#FF7A3D]"
+            className="bg-transparent border-none text-xs text-white focus:outline-none w-full placeholder-gray-500 font-sans"
           />
         </div>
       </div>
 
       {/* Inquiries Table / Cards */}
       {loading ? (
-        <div className="bg-white border border-[#F5E6D3] rounded-2xl p-16 text-center">
-          <div className="w-8 h-8 border-3 border-[#FF7A3D] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-xs font-bold text-gray-400 font-mono">Loading inquiries stream...</p>
+        <div className="pixel-box p-16 text-center bg-[#1C1410]">
+          <div className="w-8 h-8 border-3 border-[#FF7A3D] border-t-transparent animate-spin mx-auto mb-3" />
+          <p className="text-xs font-pixel text-white uppercase">Loading inquiries stream...</p>
         </div>
       ) : filteredInquiries.length === 0 ? (
-        <div className="bg-white border border-[#F5E6D3] rounded-2xl p-16 text-center max-w-md mx-auto space-y-3">
-          <div className="w-12 h-12 rounded-full bg-[#FFF7F0] text-[#FF7A3D] flex items-center justify-center mx-auto border border-[#F5E6D3]">
-            <Mail className="w-6 h-6" />
-          </div>
-          <h3 className="font-poppins font-bold text-sm text-[#5C3B28]">No inquiries found</h3>
-          <p className="text-gray-400 text-xs">No contact inquiries match the current filter criteria.</p>
+        <div className="pixel-box p-14 text-center bg-[#1C1410] max-w-md mx-auto space-y-3">
+          <Mail className="w-10 h-10 text-gray-500 mx-auto" />
+          <h3 className="font-pixel font-bold text-sm text-white uppercase">No inquiries found</h3>
+          <p className="text-xs text-gray-400 font-sans">No contact inquiries match the current filter criteria.</p>
         </div>
       ) : (
-        <div className="bg-white border border-[#F5E6D3] rounded-2xl overflow-hidden shadow-xs">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-[#5C3B28]">
-              <thead className="bg-[#FFF7F0] border-b border-[#F5E6D3] text-[11px] font-bold text-[#8B5E3C] uppercase tracking-wider">
-                <tr>
-                  <th className="px-6 py-4">Sender & Contact</th>
-                  <th className="px-6 py-4">Subject & Service</th>
-                  <th className="px-6 py-4">Message Snippet</th>
-                  <th className="px-6 py-4">Date</th>
-                  <th className="px-6 py-4">Status</th>
-                  <th className="px-6 py-4 text-right">Action</th>
+        <div className="pixel-box overflow-hidden bg-[#1C1410]">
+          <div className="overflow-x-auto select-none">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-[var(--border-soft)] text-[10px] font-pixel uppercase text-gray-400">
+                  <th className="px-5 py-4">Sender & Contact</th>
+                  <th className="px-5 py-4">Subject & Service</th>
+                  <th className="px-5 py-4">Message Snippet</th>
+                  <th className="px-5 py-4">Date</th>
+                  <th className="px-5 py-4">Status</th>
+                  <th className="px-5 py-4 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#FCF8F5]">
+              <tbody className="divide-y divide-white/5 font-mono">
                 {filteredInquiries.map((item) => (
-                  <tr key={item.id} className="hover:bg-[#FFFDFB] transition-colors">
-                    <td className="px-6 py-4">
-                      <div className="font-bold text-sm text-[#5C3B28]">{item.name}</div>
-                      <div className="text-gray-400 text-[11px] font-mono">{item.email}</div>
-                      {item.phone && <div className="text-gray-400 text-3xs font-mono">{item.phone}</div>}
+                  <tr key={item.id} className="hover:bg-white/5 transition-colors">
+                    <td className="px-5 py-4 font-sans">
+                      <div className="font-bold text-white text-xs">{item.name}</div>
+                      <div className="text-gray-400 text-[10px] font-mono">{item.email}</div>
+                      {item.phone && <div className="text-gray-400 text-[10px] font-mono">{item.phone}</div>}
                     </td>
-                    <td className="px-6 py-4">
-                      <div className="font-bold text-xs text-[#5C3B28]">{item.subject}</div>
-                      <span className="inline-block mt-1 text-[10px] font-bold uppercase text-[#8B5E3C] bg-[#F5E6D3]/50 px-2 py-0.5 rounded">
+                    <td className="px-5 py-4">
+                      <div className="font-bold text-white text-xs font-sans">{item.subject}</div>
+                      <span className="inline-block mt-1 text-[10px] font-bold uppercase text-[#FF7A3D] bg-[#120D0A] px-2 py-0.5 border border-[var(--border-soft)]">
                         {item.serviceType || 'General'}
                       </span>
                     </td>
-                    <td className="px-6 py-4 max-w-[280px]">
-                      <p className="text-gray-500 text-xs truncate" title={item.message}>
+                    <td className="px-5 py-4 max-w-[280px]">
+                      <p className="text-gray-400 text-xs truncate font-sans" title={item.message}>
                         {item.message}
                       </p>
                     </td>
-                    <td className="px-6 py-4 font-mono text-[11px] text-gray-400 whitespace-nowrap">
+                    <td className="px-5 py-4 font-mono text-[10px] text-gray-400 whitespace-nowrap">
                       {new Date(item.createdAt).toLocaleDateString('en-US', {
                         month: 'short',
                         day: 'numeric',
                         year: 'numeric'
                       })}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td className="px-5 py-4 whitespace-nowrap">
                       {getStatusBadge(item.status)}
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-5 py-4 text-right">
                       <button
                         onClick={() => handleOpenDetail(item)}
-                        className="px-3.5 py-1.5 bg-[#FFF7F0] hover:bg-[#8B5E3C] text-[#8B5E3C] hover:text-white border border-[#F5E6D3] rounded-xl font-bold text-xs transition-all cursor-pointer inline-flex items-center gap-1"
+                        className="pixel-btn text-[10px] py-1 px-3 inline-flex items-center gap-1 cursor-pointer min-h-[36px]"
                       >
                         <span>View</span>
                         <ChevronRight className="w-3.5 h-3.5" />
@@ -248,115 +243,113 @@ export default function AdminContactInquiriesPage() {
       {/* Inquiry Detail & Status Update Modal */}
       <AnimatePresence>
         {selectedInquiry && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white border border-[#F5E6D3] rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto"
-            >
-              <div className="flex justify-between items-start">
-                <div className="flex items-center gap-3">
-                  <div className="p-3 bg-[#FFF7F0] rounded-2xl text-[#8B5E3C] border border-[#F5E6D3]">
-                    <Mail className="w-6 h-6 text-[#FF7A3D]" />
-                  </div>
+          <>
+            <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-3xs" onClick={() => setSelectedInquiry(null)} />
+            <div className="fixed inset-0 z-55 flex items-center justify-center p-4">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="pixel-box p-6 sm:p-8 max-w-lg w-full bg-[#1C1410] shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
+              >
+                <div className="flex justify-between items-start pb-3 border-b border-[var(--border-soft)]">
                   <div>
-                    <h3 className="font-poppins font-black text-lg text-[#5C3B28]">{selectedInquiry.subject}</h3>
-                    <p className="text-3xs text-gray-400 font-mono">ID: {selectedInquiry.id}</p>
+                    <h3 className="font-pixel font-bold text-sm text-white uppercase">{selectedInquiry.subject}</h3>
+                    <p className="text-[10px] text-[#FF7A3D] font-mono">ID: {selectedInquiry.id}</p>
                   </div>
-                </div>
-                <button
-                  onClick={() => setSelectedInquiry(null)}
-                  className="p-1.5 text-gray-400 hover:text-[#5C3B28] hover:bg-gray-100 rounded-xl transition-colors cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              {/* Sender Details */}
-              <div className="bg-[#FFF7F0]/60 border border-[#F5E6D3] rounded-2xl p-4 space-y-2 text-xs">
-                <div className="flex justify-between">
-                  <span className="text-gray-400 font-bold uppercase text-3xs">Sender Name</span>
-                  <span className="font-bold text-[#5C3B28]">{selectedInquiry.name}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-400 font-bold uppercase text-3xs">Email Address</span>
-                  <a href={`mailto:${selectedInquiry.email}`} className="font-mono text-[#FF7A3D] font-bold hover:underline">
-                    {selectedInquiry.email}
-                  </a>
-                </div>
-                {selectedInquiry.phone && (
-                  <div className="flex justify-between">
-                    <span className="text-gray-400 font-bold uppercase text-3xs">Phone</span>
-                    <span className="font-mono text-[#5C3B28]">{selectedInquiry.phone}</span>
-                  </div>
-                )}
-                <div className="flex justify-between">
-                  <span className="text-gray-400 font-bold uppercase text-3xs">Service Category</span>
-                  <span className="font-bold text-[#8B5E3C] uppercase text-[10px] bg-orange-100/50 px-2 py-0.5 rounded">
-                    {selectedInquiry.serviceType || 'General'}
-                  </span>
-                </div>
-              </div>
-
-              {/* Message Content */}
-              <div className="space-y-2">
-                <label className="text-[11px] font-bold text-[#8B5E3C] uppercase tracking-wider block">Message Content</label>
-                <div className="p-4 bg-gray-50 border border-gray-200 rounded-2xl text-xs text-gray-700 leading-relaxed whitespace-pre-wrap">
-                  {selectedInquiry.message}
-                </div>
-              </div>
-
-              {/* Status & Admin Notes Form */}
-              <form onSubmit={handleUpdateStatus} className="space-y-4 pt-2 border-t border-gray-100">
-                <div>
-                  <label className="text-[11px] font-bold text-[#8B5E3C] uppercase tracking-wider block mb-1.5">
-                    Update Processing Status
-                  </label>
-                  <select
-                    value={statusUpdate}
-                    onChange={(e) => setStatusUpdate(e.target.value)}
-                    className="w-full bg-[#FCF8F5] border border-[#F5E6D3] rounded-xl px-3.5 py-2.5 text-xs text-[#5C3B28] font-bold focus:outline-hidden focus:border-[#FF7A3D]"
-                  >
-                    <option value="NEW">NEW - Unprocessed</option>
-                    <option value="IN_PROGRESS">IN_PROGRESS - Reviewing / Contacting</option>
-                    <option value="RESOLVED">RESOLVED - Handled & Replied</option>
-                    <option value="CLOSED">CLOSED - Archived</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-[11px] font-bold text-[#8B5E3C] uppercase tracking-wider block mb-1.5">
-                    Internal Admin Notes
-                  </label>
-                  <textarea
-                    rows={3}
-                    placeholder="Enter internal operator notes or call logs..."
-                    value={adminNotes}
-                    onChange={(e) => setAdminNotes(e.target.value)}
-                    className="w-full bg-[#FCF8F5] border border-[#F5E6D3] rounded-xl p-3 text-xs text-[#5C3B28] placeholder-gray-400 focus:outline-hidden focus:border-[#FF7A3D]"
-                  />
-                </div>
-
-                <div className="flex justify-end gap-3 pt-2">
                   <button
-                    type="button"
                     onClick={() => setSelectedInquiry(null)}
-                    className="px-4 py-2.5 border border-gray-200 text-gray-600 font-bold text-xs rounded-xl hover:bg-gray-50 cursor-pointer"
+                    className="p-1 text-gray-400 hover:text-white cursor-pointer"
                   >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={updating}
-                    className="px-6 py-2.5 bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] text-white font-bold text-xs rounded-xl hover:shadow-md transition-all cursor-pointer disabled:opacity-50"
-                  >
-                    {updating ? 'Saving...' : 'Save Updates'}
+                    <X className="w-5 h-5 text-[#FF7A3D]" />
                   </button>
                 </div>
-              </form>
-            </motion.div>
-          </div>
+
+                {/* Sender Details */}
+                <div className="bg-[#120D0A] border border-[var(--border-soft)] p-3 space-y-2 text-xs">
+                  <div className="flex justify-between">
+                    <span className="text-gray-400 font-pixel text-[10px] uppercase">Sender</span>
+                    <span className="font-bold text-white font-sans">{selectedInquiry.name}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-400 font-pixel text-[10px] uppercase">Email</span>
+                    <a href={`mailto:${selectedInquiry.email}`} className="font-mono text-[#FF7A3D] hover:underline">
+                      {selectedInquiry.email}
+                    </a>
+                  </div>
+                  {selectedInquiry.phone && (
+                    <div className="flex justify-between">
+                      <span className="text-gray-400 font-pixel text-[10px] uppercase">Phone</span>
+                      <span className="font-mono text-white">{selectedInquiry.phone}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between">
+                    <span className="text-gray-400 font-pixel text-[10px] uppercase">Service</span>
+                    <span className="font-bold text-[#FF7A3D] uppercase text-[10px]">
+                      {selectedInquiry.serviceType || 'General'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Message Content */}
+                <div className="space-y-1">
+                  <label className="text-[10px] font-pixel text-gray-400 uppercase tracking-wider block">Message</label>
+                  <div className="p-3 bg-[#120D0A] border border-[var(--border-soft)] text-xs text-gray-200 leading-relaxed font-sans whitespace-pre-wrap max-h-48 overflow-y-auto">
+                    {selectedInquiry.message}
+                  </div>
+                </div>
+
+                {/* Status & Admin Notes Form */}
+                <form onSubmit={handleUpdateStatus} className="space-y-4 pt-2 border-t border-[var(--border-soft)]">
+                  <div>
+                    <label className="text-[10px] font-pixel text-gray-400 uppercase tracking-wider block mb-1">
+                      Status State
+                    </label>
+                    <select
+                      value={statusUpdate}
+                      onChange={(e) => setStatusUpdate(e.target.value)}
+                      className="pixel-input text-xs"
+                    >
+                      <option value="NEW">NEW - Unprocessed</option>
+                      <option value="IN_PROGRESS">IN_PROGRESS - Reviewing / Contacting</option>
+                      <option value="RESOLVED">RESOLVED - Handled & Replied</option>
+                      <option value="CLOSED">CLOSED - Archived</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-pixel text-gray-400 uppercase tracking-wider block mb-1">
+                      Internal Admin Notes
+                    </label>
+                    <textarea
+                      rows={3}
+                      placeholder="Enter internal operator notes or call logs..."
+                      value={adminNotes}
+                      onChange={(e) => setAdminNotes(e.target.value)}
+                      className="pixel-input text-xs resize-none"
+                    />
+                  </div>
+
+                  <div className="flex justify-end gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedInquiry(null)}
+                      className="p-2.5 bg-[#120D0A] border border-[var(--border-soft)] text-gray-400 text-xs font-pixel uppercase px-3 min-h-[44px] cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={updating}
+                      className="pixel-btn text-xs px-4 min-h-[44px] cursor-pointer disabled:opacity-50"
+                    >
+                      {updating ? 'Saving...' : 'Save Updates'}
+                    </button>
+                  </div>
+                </form>
+              </motion.div>
+            </div>
+          </>
         )}
       </AnimatePresence>
     </div>

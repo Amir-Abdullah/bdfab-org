@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { CreditCard, Search, ArrowUpRight, TrendingUp, HelpCircle, CheckCircle } from 'lucide-react';
+import { Search, TrendingUp, HelpCircle } from 'lucide-react';
 import apiClient from '@/lib/api-client';
 
 const MOCK_TRANSACTIONS = [
@@ -50,25 +50,25 @@ export default function AdminTransactionsLedgerPage() {
   }, []);
 
   const getStatusBadge = (status: string) => {
-    let style = '';
+    let badgeClass = 'pixel-badge';
     switch (status.toUpperCase()) {
       case 'COMPLETED':
-        style = 'bg-emerald-500/15 border-emerald-500/30 text-emerald-450';
+        badgeClass = 'pixel-badge pixel-badge-mint';
         break;
       case 'PENDING':
-        style = 'bg-yellow-500/15 border-yellow-500/30 text-yellow-500';
+        badgeClass = 'pixel-badge pixel-badge-gold';
         break;
       case 'FAILED':
-        style = 'bg-red-500/15 border-red-500/30 text-red-500';
+        badgeClass = 'pixel-badge bg-rose-600 text-white';
         break;
       case 'REFUNDED':
-        style = 'bg-blue-500/15 border-blue-500/30 text-blue-400';
+        badgeClass = 'pixel-badge pixel-badge-cyan';
         break;
       default:
-        style = 'bg-gray-500/15 border-gray-500/30 text-gray-400';
+        badgeClass = 'pixel-badge';
     }
     return (
-      <span className={`text-[8px] font-black uppercase tracking-widest px-2 py-0.5 rounded border ${style}`}>
+      <span className={badgeClass}>
         {status}
       </span>
     );
@@ -76,44 +76,44 @@ export default function AdminTransactionsLedgerPage() {
 
   // Searching & Filter chips combination
   const filteredTxns = transactions.filter((t) => {
-    // search filter keyword
-    const customerMatch = t.customer.toLowerCase().includes(searchQuery.toLowerCase());
-    const idMatch = t.id.toLowerCase().includes(searchQuery.toLowerCase());
-    const orderMatch = t.orderId.toLowerCase().includes(searchQuery.toLowerCase());
+    const customerMatch = (t.customer || '').toLowerCase().includes(searchQuery.toLowerCase());
+    const idMatch = (t.id || '').toLowerCase().includes(searchQuery.toLowerCase());
+    const orderMatch = (t.orderId || '').toLowerCase().includes(searchQuery.toLowerCase());
     const searchPassed = customerMatch || idMatch || orderMatch;
 
-    // chip status match
-    const statusPassed = activeChip === 'ALL' || t.status.toUpperCase() === activeChip;
-
+    const statusPassed = activeChip === 'ALL' || (t.status || '').toUpperCase() === activeChip;
     return searchPassed && statusPassed;
   });
 
-  // Calculate some basic values
   const totalSuccessAmm = transactions
     .filter(t => t.status === 'COMPLETED')
     .reduce((sum, current) => sum + current.amount, 0);
 
   return (
-    <div className="space-y-6 animate-[fadeIn_0.3s_ease-out]">
+    <div className="space-y-6 sm:space-y-8 animate-[fadeIn_0.3s_ease-out]">
       
       {/* Upper header details */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="pixel-box p-6 bg-[#1C1410] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-poppins font-black text-2xl text-[#FFF7F0] tracking-tight">Financial Ledger Logs</h2>
-          <p className="text-3xs text-gray-500 font-mono tracking-widest mt-0.5 uppercase">SSLCOMMERZ DISBURSEMENT logs • AUDIT CHECKOUT TRACES</p>
+          <span className="pixel-badge pixel-badge-orange mb-2 inline-block">FINANCIAL AUDIT</span>
+          <h1 className="font-pixel font-bold text-2xl sm:text-3xl text-white uppercase tracking-wide">
+            Financial Ledger
+          </h1>
+          <p className="text-xs text-gray-400 font-sans mt-0.5">
+            SSLCommerz, bKash, and manual settlement transaction records.
+          </p>
         </div>
 
         {/* Aggregated Revenue stats */}
-        <div className="bg-[#2A1F1A] border border-[rgba(255,122,61,0.15)] rounded-2xl px-5 py-3 flex items-center gap-3 select-none">
-          <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-xl shrink-0">
+        <div className="bg-[#120D0A] border-2 border-[var(--border-soft)] p-4 flex items-center gap-3 select-none self-start sm:self-auto">
+          <div className="p-2.5 bg-[#2EE6A6] text-[#1C1410] border-2 border-[#2EE6A6] shrink-0">
             <TrendingUp className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-[9px] uppercase font-bold text-gray-500 block leading-tight">Total Settled Receipts</span>
-            <span className="text-sm font-mono font-black text-emerald-450">{totalSuccessAmm.toLocaleString()} BDT</span>
+            <span className="text-[10px] uppercase font-bold text-gray-400 block font-sans">Settled Receipts</span>
+            <span className="text-lg font-pixel font-bold text-[#2EE6A6]">৳{totalSuccessAmm.toLocaleString()} <span className="text-xs font-mono">BDT</span></span>
           </div>
         </div>
-
       </div>
 
       {/* Filter chips toolbar */}
@@ -122,10 +122,10 @@ export default function AdminTransactionsLedgerPage() {
           <button
             key={chip}
             onClick={() => setActiveChip(chip)}
-            className={`px-4 py-2 text-xs font-bold transition-all rounded-lg border cursor-pointer ${
+            className={`px-4 py-2 text-xs font-pixel uppercase tracking-wide transition-all border-2 cursor-pointer min-h-[40px] ${
               activeChip === chip
-                ? 'bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] text-white border-transparent'
-                : 'bg-[#2A1F1A] border-[rgba(255,122,61,0.15)] text-[#FFF7F0]/70 hover:bg-[#1C1410]'
+                ? 'bg-[#FF7A3D] text-white border-[#FF7A3D] shadow-[2px_2px_0px_#000]'
+                : 'bg-[#1C1410] border-[var(--border-soft)] text-gray-400 hover:text-white'
             }`}
           >
             {chip}
@@ -134,70 +134,72 @@ export default function AdminTransactionsLedgerPage() {
       </div>
 
       {/* Search utility */}
-      <div className="flex bg-[#2A1F1A] border border-[rgba(255,122,61,0.15)] rounded-2xl p-3 items-center gap-2 max-w-sm select-none">
+      <div className="flex bg-[#120D0A] border-2 border-[var(--border-soft)] p-3 items-center gap-2 max-w-sm select-none">
         <Search className="w-4.5 h-4.5 text-gray-400 shrink-0" />
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Lookup TXN, Order number, or billing names..."
-          className="bg-transparent border-none text-xs text-[#FFF7F0] focus:outline-none w-full placeholder-gray-500 font-sans"
+          placeholder="Lookup TXN, Order #, or customer..."
+          className="bg-transparent border-none text-xs text-white focus:outline-none w-full placeholder-gray-500 font-sans"
         />
       </div>
 
       {/* Transactions Data Card component */}
       {loading ? (
-        <div className="bg-[#2A1F1A] border border-[rgba(255,122,61,0.15)] rounded-3xl p-16 text-center select-none">
-          <div className="w-8 h-8 border-3 border-[#FF7A3D] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-xs font-bold text-[#FF7A3D]">Reconciling bank transaction charts...</p>
+        <div className="pixel-box p-16 text-center bg-[#1C1410]">
+          <div className="w-8 h-8 border-3 border-[#FF7A3D] border-t-transparent animate-spin mx-auto mb-4" />
+          <p className="text-xs font-pixel text-white uppercase">Reconciling bank transaction charts...</p>
         </div>
       ) : filteredTxns.length === 0 ? (
-        <div className="bg-[#2A1F1A] border border-[rgba(255,122,61,0.15)] p-12 text-center rounded-3xl select-none">
-          <HelpCircle className="w-10 h-10 text-gray-500 mx-auto mb-3" />
-          <h3 className="font-poppins font-bold text-sm text-[#FFF7F0]">No receipt indices matching</h3>
-          <span className="text-[10px] text-gray-500 font-mono block mt-1 uppercase">Null financial query trace</span>
+        <div className="pixel-box p-12 text-center bg-[#1C1410] max-w-lg mx-auto space-y-3">
+          <HelpCircle className="w-10 h-10 text-gray-500 mx-auto" />
+          <h3 className="font-pixel font-bold text-sm text-white uppercase">No receipt indices matching</h3>
+          <p className="text-xs text-gray-400 font-sans">No financial records correspond to this query.</p>
         </div>
       ) : (
-        <div className="bg-[#2A1F1A] border border-[rgba(255,122,61,0.15)] rounded-3xl overflow-hidden shadow-sm select-none">
-          <div className="overflow-x-auto">
+        <div className="pixel-box overflow-hidden bg-[#1C1410]">
+          <div className="overflow-x-auto select-none">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[rgba(255,122,61,0.1)] text-3xs font-extrabold uppercase text-gray-500 tracking-wider">
-                  <th className="p-5 text-left">Internal Transaction ID</th>
-                  <th className="p-5 text-left">Associated Order ID</th>
-                  <th className="p-5 text-left">Clearing Customer</th>
-                  <th className="p-5 text-center">Settlement Timestamp</th>
-                  <th className="p-5 text-right">Settled Amount BDT</th>
-                  <th className="p-5 text-center">Receipt channel / Gateway</th>
-                  <th className="p-5 text-center">Ledger Clearance status</th>
+                <tr className="border-b border-[var(--border-soft)] text-[10px] font-pixel uppercase text-gray-400">
+                  <th className="p-4 text-left">Transaction ID</th>
+                  <th className="p-4 text-left">Order #</th>
+                  <th className="p-4 text-left">Customer</th>
+                  <th className="p-4 text-center">Timestamp</th>
+                  <th className="p-4 text-right">Settled Amount</th>
+                  <th className="p-4 text-center">Receipt Gateway</th>
+                  <th className="p-4 text-center">Clearance Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[rgba(255,122,61,0.06)] font-sans text-xs">
+              <tbody className="divide-y divide-white/5 font-mono text-xs">
                 {filteredTxns.map((t) => (
-                  <tr key={t.id} className="hover:bg-white/2 transition-all">
+                  <tr key={t.id} className="hover:bg-white/5 transition-all">
                     
                     {/* Txn ID */}
-                    <td className="p-5 font-mono font-bold text-gray-300">{t.id}</td>
+                    <td className="p-4 font-mono font-bold text-gray-300">{t.id}</td>
 
                     {/* Associated Order ID */}
-                    <td className="p-5 font-mono font-black text-[#FF7A3D]">{t.orderId}</td>
+                    <td className="p-4 font-mono font-bold text-[#FF7A3D]">{t.orderId}</td>
 
                     {/* Customer Name */}
-                    <td className="p-5 text-[#FFF7F0] font-bold">{t.customer}</td>
+                    <td className="p-4 text-white font-bold font-sans">{t.customer}</td>
 
                     {/* DateTime stamp */}
-                    <td className="p-5 text-center text-gray-400 text-3xs font-mono">
+                    <td className="p-4 text-center text-gray-400 text-[10px]">
                       {new Date(t.date).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })} • {new Date(t.date).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                     </td>
 
                     {/* Settled amount */}
-                    <td className="p-5 text-right font-mono font-black text-[#FFF7F0]">{t.amount.toFixed(2)}</td>
+                    <td className="p-4 text-right font-bold text-white">
+                      ৳{t.amount.toLocaleString()}
+                    </td>
 
                     {/* Gateway label */}
-                    <td className="p-5 text-center font-mono font-bold text-3xs text-[#FF7A3D]">{t.gateway}</td>
+                    <td className="p-4 text-center font-bold text-[10px] text-[#FF7A3D]">{t.gateway}</td>
 
                     {/* Status badge */}
-                    <td className="p-5 text-center">{getStatusBadge(t.status)}</td>
+                    <td className="p-4 text-center">{getStatusBadge(t.status)}</td>
 
                   </tr>
                 ))}

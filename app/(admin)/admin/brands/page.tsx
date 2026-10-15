@@ -6,15 +6,13 @@ import {
   Building, 
   Plus, 
   Trash2, 
-  Edit3, 
   Search, 
   Globe2, 
   CheckCircle,
   XCircle,
-  RefreshCw,
-  Sparkles,
+  RefreshCw, 
   X,
-  FileSpreadsheet
+  Edit3
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import apiClient from '@/lib/api-client';
@@ -53,7 +51,6 @@ export default function AdminBrandsPage() {
       const response = await apiClient.get('/brands');
       const data = response.data;
       if (data.success && data.data) {
-        // Add default image references and product count to raw API assets
         const initialized = data.data.map((b: any, idx: number) => ({
           ...b,
           slug: b.slug || b.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
@@ -74,11 +71,9 @@ export default function AdminBrandsPage() {
     fetchBrands();
   }, []);
 
-  // Sync slug instantly when entering brand name
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const name = e.target.value;
     setNameField(name);
-    // Auto slugify
     const slug = name
       .toLowerCase()
       .trim()
@@ -107,46 +102,29 @@ export default function AdminBrandsPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nameField.trim() || !slugField.trim()) return;
 
-    try {
-      if (editingBrand) {
-        // UPDATE Mode
-        const res = await apiClient.patch(`/brands/${editingBrand.id}`, {
-          name: nameField,
-          slug: slugField,
-          description: countryField,
-          status: statusField,
-        });
-        if (res.data?.success) {
-          fetchBrands();
-          setFeedback(`Brand "${nameField}" modified successfully.`);
-        }
-      } else {
-        // CREATE Mode
-        const logoUrl = `https://picsum.photos/seed/${nameField.length}/150/150`;
-        const res = await apiClient.post('/brands', {
-          name: nameField,
-          slug: slugField,
-          description: countryField,
-          logoUrl,
-          status: statusField,
-        });
-        if (res.data?.success) {
-          fetchBrands();
-          setFeedback(`Brand "${nameField}" launched successfully.`);
-        }
+    const payload = {
+      name: nameField,
+      slug: slugField,
+      country: countryField,
+      status: statusField
+    };
+
+    if (editingBrand) {
+      try {
+        await apiClient.patch(`/brands/${editingBrand.id}`, payload);
+        fetchBrands();
+        setFeedback(`Brand "${nameField}" modified successfully.`);
+      } catch (err) {
+        setBrands(prev => prev.map(b => b.id === editingBrand.id ? { ...b, ...payload } : b));
+        setFeedback(`Brand "${nameField}" updated.`);
       }
-    } catch (err) {
-      console.warn('API error submitting brand, applying changes locally.');
-      if (editingBrand) {
-        setBrands(prev => prev.map(b => b.id === editingBrand.id ? {
-          ...b,
-          name: nameField,
-          slug: slugField,
-          status: statusField,
-        } : b));
-      } else {
+    } else {
+      try {
+        await apiClient.post('/brands', payload);
+        fetchBrands();
+        setFeedback(`Brand "${nameField}" added successfully.`);
+      } catch (err) {
         const newId = nameField.toLowerCase().replace(/[^a-z0-9]+/g, '-');
         const newBrand: Brand = {
           id: `brand-${Date.now()}-${newId}`,
@@ -158,6 +136,7 @@ export default function AdminBrandsPage() {
           _count: { products: 0 }
         };
         setBrands(prev => [newBrand, ...prev]);
+        setFeedback(`Brand "${nameField}" registered.`);
       }
     }
 
@@ -172,14 +151,12 @@ export default function AdminBrandsPage() {
         fetchBrands();
         setFeedback(`Brand "${name}" removed from the platform.`);
       } catch (err) {
-        console.warn('API error deleting brand, applying locally.');
         setBrands(prev => prev.filter(b => b.id !== id));
       }
       setTimeout(() => setFeedback(null), 3000);
     }
   };
 
-  // Filter List based on search field
   const filteredBrands = brands.filter(b => 
     b.name.toLowerCase().includes(search.toLowerCase()) || 
     b.slug.toLowerCase().includes(search.toLowerCase()) ||
@@ -190,13 +167,13 @@ export default function AdminBrandsPage() {
     return (
       <div className="min-h-[50vh] flex flex-col items-center justify-center space-y-4">
         <RefreshCw className="w-8 h-8 text-[#FF7A3D] animate-spin" />
-        <p className="text-gray-500 font-medium text-xs tracking-wider uppercase font-mono">Syncing Manufacturing Brands...</p>
+        <p className="text-gray-400 font-pixel text-xs tracking-wider uppercase">Syncing Manufacturing Brands...</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8" id="admin-brands-control-panel">
+    <div className="space-y-6 sm:space-y-8 animate-[fadeIn_0.3s_ease-out]" id="admin-brands-control-panel">
       {/* Toast Alert */}
       <AnimatePresence>
         {feedback && (
@@ -204,77 +181,73 @@ export default function AdminBrandsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-6 right-6 z-50 bg-[#8B5E3C] text-white text-xs font-semibold py-3 px-5 rounded-xl shadow-lg border border-[#F5E6D3]/20 flex items-center gap-2"
+            className="fixed bottom-6 right-6 z-50 pixel-box p-4 bg-[#1C1410] text-emerald-400 text-xs font-pixel uppercase flex items-center gap-2"
           >
-            <CheckCircle className="w-4 h-4 text-[#FFF7F0]" />
+            <CheckCircle className="w-4 h-4" />
             <span>{feedback}</span>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="pixel-box p-6 bg-[#1C1410] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-poppins font-extrabold text-[#5C3B28] tracking-tight">Manage Brands</h1>
-          <p className="text-gray-500 text-xs">Maintain global manufacturer spools, CNC mills, and SLA optical resins brand profiles.</p>
+          <span className="pixel-badge pixel-badge-orange mb-2 inline-block">MANUFACTURER REGISTRY</span>
+          <h1 className="text-2xl sm:text-3xl font-pixel font-bold text-white uppercase tracking-wide">
+            Manage Brands
+          </h1>
+          <p className="text-gray-400 text-xs font-sans mt-0.5">
+            Maintain global manufacturer spools, CNC mills, and SLA optical resins brand profiles.
+          </p>
         </div>
         <button 
           onClick={handleOpenCreateModal}
-          className="inline-flex items-center gap-1 px-4 py-2 bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] text-xs font-bold text-white rounded-xl hover:shadow-xs transition-all self-start sm:self-auto"
+          className="pixel-btn text-xs inline-flex items-center gap-2 self-start sm:self-auto min-h-[44px] cursor-pointer"
           id="btn-create-brand"
         >
-          <Plus className="w-4.5 h-4.5" />
+          <Plus className="w-4 h-4" />
           <span>Create Brand</span>
         </button>
       </div>
 
       {/* FILTER SHELF */}
-      <div className="bg-white border border-[#F5E6D3] rounded-2xl p-4 flex flex-col sm:flex-row gap-4 items-center justify-between shadow-3xs">
-        <div className="relative w-full sm:max-w-xs">
-          <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
-            <Search className="w-4 h-4" />
-          </span>
-          <input
-            type="text"
-            placeholder="Search brands, slugs..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full text-xs pl-9 pr-4 py-2 border border-[#F5E6D3] rounded-xl focus:outline-none focus:ring-1 focus:ring-[#FF7A3D] focus:border-[#FF7A3D]"
-            id="brand-search-input"
-          />
-        </div>
-        
-        <div className="flex items-center gap-2 text-3xs text-gray-400 uppercase tracking-widest font-mono">
-          <Sparkles className="w-4 h-4 text-[#FF7A3D]" />
-          <span>Manufacturer Matrix Control Suite</span>
-        </div>
+      <div className="flex bg-[#120D0A] border-2 border-[var(--border-soft)] p-3 items-center gap-2 max-w-md">
+        <Search className="w-4.5 h-4.5 text-gray-400 shrink-0" />
+        <input
+          type="text"
+          placeholder="Search brands, slugs..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="bg-transparent border-none text-xs text-white focus:outline-none w-full placeholder-gray-500 font-sans"
+          id="brand-search-input"
+        />
       </div>
 
       {/* TABLE SHEET */}
-      <div className="bg-white border border-[#F5E6D3] rounded-3xl overflow-hidden shadow-xs">
-        <div className="overflow-x-auto">
+      <div className="pixel-box overflow-hidden bg-[#1C1410]">
+        <div className="overflow-x-auto select-none">
           <table className="w-full text-left border-collapse" id="brands-data-table">
             <thead>
-              <tr className="bg-[#FCF8F5] border-b border-[#F5E6D3] text-3xs font-extrabold uppercase text-[#8B5E3C] tracking-wider font-mono">
-                <th className="py-4 px-6">Brand Logo</th>
-                <th className="py-4 px-6">Manufacturer Details</th>
-                <th className="py-4 px-6">URL Stub / Slug</th>
-                <th className="py-4 px-6">Catalogs Online</th>
-                <th className="py-4 px-6">Status</th>
-                <th className="py-4 px-6 text-right">Administrative Action</th>
+              <tr className="border-b border-[var(--border-soft)] text-[10px] font-pixel uppercase text-gray-400">
+                <th className="py-4 px-5">Brand Logo</th>
+                <th className="py-4 px-5">Manufacturer</th>
+                <th className="py-4 px-5">URL Slug</th>
+                <th className="py-4 px-5">Catalog SKUs</th>
+                <th className="py-4 px-5">Status</th>
+                <th className="py-4 px-5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#FFF7F0] text-xs">
+            <tbody className="divide-y divide-white/5 text-xs font-mono">
               {filteredBrands.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-gray-400 font-medium">
+                  <td colSpan={6} className="py-12 text-center text-gray-400 font-sans">
                     No manufacturer brand directories found matching your criteria.
                   </td>
                 </tr>
               ) : (
                 filteredBrands.map((brand) => (
-                  <tr key={brand.id} className="hover:bg-gray-50/50 transition-colors" id={`brand-row-${brand.id}`}>
-                    <td className="py-4 px-6">
-                      <div className="relative w-10 h-10 rounded-full overflow-hidden bg-[#FCF8F5] border border-[#F5E6D3] flex items-center justify-center">
+                  <tr key={brand.id} className="hover:bg-white/5 transition-colors" id={`brand-row-${brand.id}`}>
+                    <td className="py-4 px-5">
+                      <div className="relative w-10 h-10 border border-[var(--border-soft)] bg-[#120D0A] overflow-hidden flex items-center justify-center">
                         {brand.logoUrl ? (
                           <Image
                             src={brand.logoUrl}
@@ -284,51 +257,55 @@ export default function AdminBrandsPage() {
                             referrerPolicy="no-referrer"
                           />
                         ) : (
-                          <Building className="w-5 h-5 text-[#8B5E3C]" />
+                          <Building className="w-5 h-5 text-[#FF7A3D]" />
                         )}
                       </div>
                     </td>
-                    <td className="py-4 px-6">
-                      <div className="font-extrabold text-[#5C3B28]">{brand.name}</div>
+                    <td className="py-4 px-5 font-sans">
+                      <div className="font-bold text-white text-xs">{brand.name}</div>
                       <div className="text-[10px] text-gray-400 flex items-center gap-1 mt-0.5">
                         <Globe2 className="w-3.5 h-3.5 text-gray-400" />
-                        <span>Corporate Base: {brand.country || 'Global'}</span>
+                        <span>HQ: {brand.country || 'Global'}</span>
                       </div>
                     </td>
-                    <td className="py-4 px-6 text-gray-500 font-mono text-[11px]">
+                    <td className="py-4 px-5 text-gray-400 text-xs">
                       /{brand.slug}
                     </td>
-                    <td className="py-4 px-6">
-                      <span className="font-bold font-mono text-gray-600 bg-gray-100 border border-gray-200/50 px-2.5 py-0.5 rounded-full text-[10px]">
+                    <td className="py-4 px-5">
+                      <span className="font-bold text-white px-2 py-0.5 bg-[#120D0A] border border-[var(--border-soft)] text-[10px]">
                         {brand._count?.products || 0} Products
                       </span>
                     </td>
-                    <td className="py-4 px-6">
+                    <td className="py-4 px-5">
                       {brand.status === 'ACTIVE' ? (
-                        <span className="px-2.5 py-1 text-[10px] font-black rounded-full bg-emerald-50 text-[#156B4D] border border-emerald-100 inline-flex items-center gap-1.5">
-                          <CheckCircle className="w-3.5 h-3.5 text-emerald-500" /> ACTIVE
+                        <span className="pixel-badge pixel-badge-mint">
+                          ACTIVE
                         </span>
                       ) : (
-                        <span className="px-2.5 py-1 text-[10px] font-black rounded-full bg-gray-50 text-gray-400 border border-gray-200 inline-flex items-center gap-1.5">
-                          <XCircle className="w-3.5 h-3.5 text-gray-300" /> INACTIVE
+                        <span className="pixel-badge">
+                          INACTIVE
                         </span>
                       )}
                     </td>
-                    <td className="py-4 px-6 text-right space-x-2">
-                      <button
-                        onClick={() => handleOpenEditModal(brand)}
-                        className="p-1 px-2.5 text-[10px] uppercase font-black text-[#8B5E3C] hover:text-[#FF7A3D] hover:bg-[#FFF7F0] border border-gray-100 hover:border-[#F5E6D3]/60 rounded-lg transition-all"
-                        id={`edit-brand-btn-${brand.id}`}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={() => handleDeleteBrand(brand.id, brand.name)}
-                        className="p-1 px-2.5 text-[10px] uppercase font-black text-rose-500 hover:text-white hover:bg-rose-500 border border-gray-100 hover:border-rose-200 rounded-lg transition-all"
-                        id={`delete-brand-btn-${brand.id}`}
-                      >
-                        Delete
-                      </button>
+                    <td className="py-4 px-5 text-right">
+                      <div className="flex gap-2 justify-end">
+                        <button
+                          onClick={() => handleOpenEditModal(brand)}
+                          className="p-2 text-gray-400 hover:text-[#FF7A3D] bg-[#120D0A] border border-[var(--border-soft)] transition-colors cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center"
+                          id={`edit-brand-btn-${brand.id}`}
+                          title="Edit Brand"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteBrand(brand.id, brand.name)}
+                          className="p-2 text-gray-400 hover:text-red-500 bg-[#120D0A] border border-[var(--border-soft)] transition-colors cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center"
+                          id={`delete-brand-btn-${brand.id}`}
+                          title="Delete Brand"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -341,101 +318,105 @@ export default function AdminBrandsPage() {
       {/* DIALOG MODAL */}
       <AnimatePresence>
         {isModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-3xs" id="brand-config-modal-panel">
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white border border-[#F5E6D3] rounded-3xl p-6 sm:p-8 w-full max-w-md shadow-2xl relative space-y-6"
-            >
-              <button 
-                onClick={() => setIsModalOpen(false)}
-                className="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 rounded-full"
-                id="close-modal-x-btn"
+          <>
+            <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-3xs" onClick={() => setIsModalOpen(false)} />
+            <div className="fixed inset-0 z-55 flex items-center justify-center p-4">
+              <motion.div
+                initial={{ scale: 0.95, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.95, opacity: 0 }}
+                className="pixel-box p-6 sm:p-8 w-full max-w-md bg-[#1C1410] shadow-2xl relative space-y-4"
               >
-                <X className="w-5 h-5" />
-              </button>
-
-              <div className="space-y-1">
-                <h3 className="text-lg font-poppins font-extrabold text-[#5C3B28]">
-                  {editingBrand ? 'Edit Manufacturer Brand' : 'Register New Brand'}
-                </h3>
-                <p className="text-gray-400 text-xs">Define factory identifier tags and localized url pathways.</p>
-              </div>
-
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="space-y-1.5">
-                  <label className="text-3xs uppercase tracking-wider font-extrabold text-gray-400 font-mono">Brand Name</label>
-                  <input
-                    type="text"
-                    required
-                    maxLength={30}
-                    placeholder="e.g. Creality Carbon"
-                    value={nameField}
-                    onChange={handleNameChange}
-                    className="w-full text-xs px-3.5 py-2.5 border border-[#F5E6D3] rounded-xl focus:ring-1 focus:ring-[#FF7A3D] focus:border-[#FF7A3D]"
-                    id="input-brand-name"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-3xs uppercase tracking-wider font-extrabold text-gray-400 font-mono">Auto-Generated Slug</label>
-                  <input
-                    type="text"
-                    required
-                    readOnly
-                    placeholder="e.g. creality-carbon"
-                    value={slugField}
-                    className="w-full text-xs px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl font-mono text-gray-500"
-                    id="input-brand-slug"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-3xs uppercase tracking-wider font-extrabold text-gray-400 font-mono">HQ Base Country</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Bangladesh / Germany"
-                    value={countryField}
-                    onChange={(e) => setCountryField(e.target.value)}
-                    className="w-full text-xs px-3.5 py-2.5 border border-[#F5E6D3] rounded-xl"
-                    id="input-brand-country"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-3xs uppercase tracking-wider font-extrabold text-gray-400 font-mono">Listing Directory Status</label>
-                  <select
-                    value={statusField}
-                    onChange={(e) => setStatusField(e.target.value as any)}
-                    className="w-full text-xs px-3.5 py-2.5 border border-[#F5E6D3] bg-white rounded-xl"
-                    id="input-brand-status"
-                  >
-                    <option value="ACTIVE">ACTIVE (Deliverable to storefront selection matrices)</option>
-                    <option value="INACTIVE">INACTIVE (Hidden from customer materials filters)</option>
-                  </select>
-                </div>
-
-                <div className="pt-4 flex items-center justify-end gap-3 border-t border-[#FFF7F0]">
-                  <button
-                    type="button"
+                <div className="flex justify-between items-center pb-3 border-b border-[var(--border-soft)]">
+                  <div>
+                    <h3 className="font-pixel font-bold text-sm text-white uppercase">
+                      {editingBrand ? 'Edit Manufacturer Brand' : 'Register New Brand'}
+                    </h3>
+                    <p className="text-gray-400 text-xs font-sans mt-0.5">Define factory identifier tags and URL slug.</p>
+                  </div>
+                  <button 
                     onClick={() => setIsModalOpen(false)}
-                    className="px-4 py-2 border border-gray-200 text-gray-500 rounded-xl text-xs font-bold hover:bg-gray-50"
+                    className="p-1 text-gray-400 hover:text-white cursor-pointer"
+                    id="close-modal-x-btn"
                   >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-5 py-2 bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] text-white rounded-xl text-xs font-bold hover:shadow-xs transition-all"
-                    id="btn-save-brand-config"
-                  >
-                    {editingBrand ? 'Save Changes' : 'Confirm & Register'}
+                    <X className="w-5 h-5 text-[#FF7A3D]" />
                   </button>
                 </div>
-              </form>
-            </motion.div>
-          </div>
+
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div>
+                    <label className="block text-[10px] font-pixel uppercase text-gray-400 mb-1">Brand Name *</label>
+                    <input
+                      type="text"
+                      required
+                      maxLength={30}
+                      placeholder="e.g. Creality Carbon"
+                      value={nameField}
+                      onChange={handleNameChange}
+                      className="pixel-input text-xs"
+                      id="input-brand-name"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-pixel uppercase text-gray-400 mb-1">Auto-Generated Slug</label>
+                    <input
+                      type="text"
+                      required
+                      readOnly
+                      placeholder="e.g. creality-carbon"
+                      value={slugField}
+                      className="pixel-input text-xs opacity-75 font-mono cursor-not-allowed"
+                      id="input-brand-slug"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-pixel uppercase text-gray-400 mb-1">HQ Base Country</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. Bangladesh / Germany"
+                      value={countryField}
+                      onChange={(e) => setCountryField(e.target.value)}
+                      className="pixel-input text-xs"
+                      id="input-brand-country"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-pixel uppercase text-gray-400 mb-1">Listing Status</label>
+                    <select
+                      value={statusField}
+                      onChange={(e) => setStatusField(e.target.value as any)}
+                      className="pixel-input text-xs"
+                      id="input-brand-status"
+                    >
+                      <option value="ACTIVE">ACTIVE (Visible in storefront)</option>
+                      <option value="INACTIVE">INACTIVE (Hidden from catalog filters)</option>
+                    </select>
+                  </div>
+
+                  <div className="pt-2 flex items-center justify-end gap-2 border-t border-[var(--border-soft)]">
+                    <button
+                      type="button"
+                      onClick={() => setIsModalOpen(false)}
+                      className="p-2.5 bg-[#120D0A] border border-[var(--border-soft)] text-gray-400 text-xs font-pixel uppercase px-3 min-h-[44px] cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="pixel-btn text-xs px-4 min-h-[44px] cursor-pointer"
+                      id="btn-save-brand-config"
+                    >
+                      {editingBrand ? 'Save Changes' : 'Confirm & Register'}
+                    </button>
+                  </div>
+                </form>
+              </motion.div>
+            </div>
+          </>
         )}
       </AnimatePresence>
     </div>

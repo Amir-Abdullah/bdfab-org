@@ -15,13 +15,13 @@ export default function AdminError({
   }, [error]);
 
   return (
-    <div className="p-8 bg-[#1C1410] border border-red-500/20 rounded-3xl text-center max-w-md mx-auto my-12 space-y-4">
-      <div className="w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-500 mx-auto">
+    <div className="p-8 bg-[#1C1410] border-3 border-red-500 shadow-[4px_4px_0px_#000] text-center max-w-md mx-auto my-12 space-y-4">
+      <div className="w-14 h-14 bg-red-950/60 border-2 border-red-500 flex items-center justify-center text-red-400 mx-auto">
         <AlertOctagon className="w-7 h-7" />
       </div>
       
       <div className="space-y-1">
-        <h3 className="font-poppins font-bold text-base text-[#FFF7F0]">
+        <h3 className="font-pixel font-bold text-xl text-white uppercase">
           Admin Control Interrupt
         </h3>
         <p className="text-xs text-gray-400 font-sans">
@@ -31,10 +31,10 @@ export default function AdminError({
 
       <button
         onClick={() => reset()}
-        className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] text-white text-xs font-bold rounded-xl cursor-pointer hover:shadow-lg transition-all"
+        className="pixel-btn text-xs inline-flex items-center gap-2"
       >
         <RotateCcw className="w-4 h-4" />
-        Reset Console View
+        <span>Reset Console View</span>
       </button>
     </div>
   );

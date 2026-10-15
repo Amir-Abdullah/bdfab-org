@@ -55,6 +55,14 @@ export const useAuthStore = create<AuthState>()(
             const profile = await get().fetchAndSetProfile(session.access_token);
             const finalProfile = profile || buildFallbackProfile(session.user);
             get().setSession(session.access_token, finalProfile);
+          } else {
+            // Check if existing Zustand localStorage session is present
+            const currentUser = get().user;
+            const currentToken = get().sessionToken;
+            if (currentUser && currentToken && typeof document !== 'undefined') {
+              document.cookie = 'bdfab-session=active; path=/; max-age=604800; SameSite=Lax';
+              document.cookie = `bdfab-role=${currentUser.role || 'CUSTOMER'}; path=/; max-age=604800; SameSite=Lax`;
+            }
           }
         } catch (err) {
           console.error('Error initializing auth store:', err);
@@ -77,6 +85,15 @@ export const useAuthStore = create<AuthState>()(
         });
       },
       setSession: (sessionToken, user) => {
+        if (typeof document !== 'undefined') {
+          if (sessionToken && user) {
+            document.cookie = 'bdfab-session=active; path=/; max-age=604800; SameSite=Lax';
+            document.cookie = `bdfab-role=${user.role || 'CUSTOMER'}; path=/; max-age=604800; SameSite=Lax`;
+          } else {
+            document.cookie = 'bdfab-session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+            document.cookie = 'bdfab-role=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+          }
+        }
         set({ sessionToken, user, loading: false });
       },
       fetchAndSetProfile: async (token) => {
@@ -102,6 +119,10 @@ export const useAuthStore = create<AuthState>()(
         }
       },
       logout: async () => {
+        if (typeof document !== 'undefined') {
+          document.cookie = 'bdfab-session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+          document.cookie = 'bdfab-role=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+        }
         try {
           await supabase.auth.signOut();
         } catch (e) {

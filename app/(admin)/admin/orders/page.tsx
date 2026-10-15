@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Package, Search, Calendar, ChevronRight, Edit3, X, CheckCircle, Info, Filter } from 'lucide-react';
+import { Package, Edit3, X, CheckCircle, Info } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import apiClient from '@/lib/api-client';
 
@@ -48,7 +48,7 @@ export default function AdminOrdersPage() {
         setOrders(MOCK_ADMIN_ORDERS);
       }
     } catch (e) {
-      console.log('Dublin orders GET failed. Using mock shell arrays.');
+      console.log('Admin orders GET fallback.');
       setOrders(MOCK_ADMIN_ORDERS);
     } finally {
       setLoading(false);
@@ -64,7 +64,7 @@ export default function AdminOrdersPage() {
 
   const handleOpenStatusModal = (ord: any) => {
     setUpdatingOrderId(ord.id);
-    setStatusOverride(ord.orderStatus);
+    setStatusOverride(ord.orderStatus || ord.status || 'PENDING');
     setOverrideNotes('');
   };
 
@@ -82,13 +82,13 @@ export default function AdminOrdersPage() {
         fetchAdminOrders();
       } else {
         setOrders((prev) =>
-          prev.map((o) => (o.id === updatingOrderId ? { ...o, orderStatus: statusOverride } : o))
+          prev.map((o) => (o.id === updatingOrderId ? { ...o, orderStatus: statusOverride, status: statusOverride } : o))
         );
       }
     } catch (err) {
-      console.warn('API status patch failed, updating state index in-memory.');
+      console.warn('API status patch failed, updating in-memory.');
       setOrders((prev) =>
-        prev.map((o) => (o.id === updatingOrderId ? { ...o, orderStatus: statusOverride } : o))
+        prev.map((o) => (o.id === updatingOrderId ? { ...o, orderStatus: statusOverride, status: statusOverride } : o))
       );
     }
 
@@ -117,50 +117,48 @@ export default function AdminOrdersPage() {
 
   const getStatusBadge = (rawStatus?: string) => {
     const status = (rawStatus || 'PENDING').toUpperCase();
-    let style = '';
+    let badgeClass = 'pixel-badge';
     switch (status) {
       case 'PENDING':
-        style = 'bg-yellow-500/15 border-yellow-500/30 text-yellow-500';
+        badgeClass = 'pixel-badge pixel-badge-gold';
         break;
       case 'CONFIRMED':
-        style = 'bg-blue-500/15 border-blue-500/30 text-blue-500';
+        badgeClass = 'pixel-badge pixel-badge-cyan';
         break;
       case 'PROCESSING':
-        style = 'bg-purple-500/15 border-purple-500/30 text-purple-500';
-        break;
       case 'PRINTING':
-        style = 'bg-orange-500/15 border-orange-500/30 text-orange-500';
+        badgeClass = 'pixel-badge pixel-badge-orange';
         break;
       case 'SHIPPED':
-        style = 'bg-teal-500/15 border-teal-500/30 text-teal-400';
+        badgeClass = 'pixel-badge pixel-badge-cyan';
         break;
       case 'DELIVERED':
-        style = 'bg-emerald-500/15 border-emerald-500/30 text-emerald-450';
+        badgeClass = 'pixel-badge pixel-badge-mint';
         break;
       case 'CANCELLED':
-        style = 'bg-red-500/15 border-red-500/30 text-red-500';
+        badgeClass = 'pixel-badge bg-rose-600 text-white';
         break;
       default:
-        style = 'bg-gray-500/15 border-gray-500/30 text-gray-400';
+        badgeClass = 'pixel-badge';
     }
     return (
-      <span className={`text-[9px] font-extrabold uppercase px-2.5 py-0.5 border rounded-md tracking-wider ${style}`}>
+      <span className={badgeClass}>
         {status}
       </span>
     );
   };
 
   const getPaymentBadge = (status: string) => {
-    if (status.toUpperCase() === 'COMPLETED') {
+    if ((status || '').toUpperCase() === 'COMPLETED' || (status || '').toUpperCase() === 'PAID') {
       return (
-        <span className="text-[9px] font-bold text-emerald-400 bg-emerald-900/10 border border-emerald-800/30 px-1.5 py-0.5 rounded">
-          Paid
+        <span className="pixel-badge pixel-badge-mint">
+          PAID
         </span>
       );
     }
     return (
-      <span className="text-[9px] font-bold text-yellow-500 bg-yellow-950/20 border border-yellow-905/30 px-1.5 py-0.5 rounded">
-        Unpaid
+      <span className="pixel-badge pixel-badge-gold">
+        UNPAID
       </span>
     );
   };
@@ -168,20 +166,27 @@ export default function AdminOrdersPage() {
   // Filter list by chips
   const filteredOrders = activeTab === 'ALL'
     ? orders
-    : orders.filter((o) => o.orderStatus.toUpperCase() === activeTab);
+    : orders.filter((o) => (o.orderStatus || o.status || '').toUpperCase() === activeTab);
 
   return (
-    <div className="space-y-6 animate-[fadeIn_0.3s_ease-out]">
+    <div className="space-y-6 sm:space-y-8 animate-[fadeIn_0.3s_ease-out]">
       
       {/* Upper head segment */}
-      <div>
-        <h2 className="font-poppins font-black text-2xl text-[#FFF7F0] tracking-tight">Order Routing Hub</h2>
-        <p className="text-3xs text-gray-500 font-mono tracking-widest mt-0.5 uppercase">Dispatch, routing, & payment validations</p>
+      <div className="pixel-box p-6 bg-[#1C1410] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span className="pixel-badge pixel-badge-orange mb-2 inline-block">FULFILLMENT DISPATCH</span>
+          <h1 className="font-pixel font-bold text-2xl sm:text-3xl text-white uppercase tracking-wide">
+            Order Routing Hub
+          </h1>
+          <p className="text-xs text-gray-400 font-sans mt-0.5">
+            Dispatch, routing, & payment validations for e-commerce purchases.
+          </p>
+        </div>
       </div>
 
       {/* Success alerts toast */}
       {toastMessage && (
-        <div className="p-3.5 bg-emerald-950/40 border border-emerald-900/40 text-emerald-400 text-xs font-bold rounded-2xl flex items-center gap-2 animate-[fadeIn_0.2s_ease]">
+        <div className="pixel-box p-4 bg-[#1C1410] text-emerald-400 text-xs font-pixel uppercase flex items-center gap-2">
           <CheckCircle className="w-4.5 h-4.5" />
           <span>{toastMessage}</span>
         </div>
@@ -193,10 +198,10 @@ export default function AdminOrdersPage() {
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`px-4 py-2 text-xs font-bold transition-all rounded-lg border cursor-pointer ${
+            className={`px-4 py-2 text-xs font-pixel uppercase tracking-wide transition-all border-2 cursor-pointer min-h-[40px] ${
               activeTab === tab
-                ? 'bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] text-white border-transparent shadow shadow-orange-500/10'
-                : 'bg-[#2A1F1A] hover:bg-neutral-800 border-[rgba(255,122,61,0.15)] text-[#FFF7F0]/70'
+                ? 'bg-[#FF7A3D] text-white border-[#FF7A3D] shadow-[2px_2px_0px_#000]'
+                : 'bg-[#1C1410] border-[var(--border-soft)] text-gray-400 hover:text-white'
             }`}
           >
             {tab}
@@ -206,43 +211,43 @@ export default function AdminOrdersPage() {
 
       {/* Main orders visual tables */}
       {loading ? (
-        <div className="bg-[#2A1F1A] border border-[rgba(255,122,61,0.15)] rounded-3xl p-14 text-center select-none">
-          <div className="w-8 h-8 border-3 border-[#FF7A3D] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-xs font-bold text-[#FF7A3D]">Structuring operations flow index...</p>
+        <div className="pixel-box p-14 text-center bg-[#1C1410]">
+          <div className="w-8 h-8 border-3 border-[#FF7A3D] border-t-transparent animate-spin mx-auto mb-4" />
+          <p className="text-xs font-pixel text-white uppercase">Structuring operations flow index...</p>
         </div>
       ) : filteredOrders.length === 0 ? (
-        <div className="bg-[#2A1F1A] border border-[rgba(255,122,61,0.15)] rounded-3xl p-12 text-center max-w-xl mx-auto select-none">
-          <Info className="w-10 h-10 text-[#FF7A3D] mx-auto mb-4" />
-          <span className="block font-poppins font-bold text-sm text-[#FFF7F0]">No orders found</span>
-          <p className="text-3xs text-gray-500 mt-1 uppercase font-mono">No matching records corresponding to chip selection</p>
+        <div className="pixel-box p-12 text-center bg-[#1C1410] max-w-xl mx-auto space-y-3">
+          <Info className="w-10 h-10 text-[#FF7A3D] mx-auto" />
+          <span className="block font-pixel font-bold text-sm text-white uppercase">No orders found</span>
+          <p className="text-xs text-gray-400 font-sans">No matching records corresponding to chip selection.</p>
         </div>
       ) : (
-        <div className="bg-[#2A1F1A] border border-[rgba(255,122,61,0.15)] rounded-3xl overflow-hidden shadow-sm select-none">
+        <div className="pixel-box overflow-hidden bg-[#1C1410]">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[rgba(255,122,61,0.1)] text-3xs font-extrabold uppercase text-gray-500 tracking-wider">
-                  <th className="p-5 text-left">Order Number</th>
-                  <th className="p-5 text-left">Customer Name</th>
-                  <th className="p-5 text-center">Filing Date</th>
-                  <th className="p-5 text-left">Payment & TrxID</th>
-                  <th className="p-5 text-right">Total BDT</th>
-                  <th className="p-5 text-center">Payment Status</th>
-                  <th className="p-5 text-center">Fulfillment State</th>
-                  <th className="p-5 text-right">Actions</th>
+                <tr className="border-b border-[var(--border-soft)] text-[10px] font-pixel uppercase text-gray-400">
+                  <th className="p-4 text-left">Order #</th>
+                  <th className="p-4 text-left">Customer</th>
+                  <th className="p-4 text-center">Filing Date</th>
+                  <th className="p-4 text-left">Payment & Trx</th>
+                  <th className="p-4 text-right">Total (BDT)</th>
+                  <th className="p-4 text-center">Payment</th>
+                  <th className="p-4 text-center">State</th>
+                  <th className="p-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[rgba(255,122,61,0.06)] font-sans text-xs">
+              <tbody className="divide-y divide-white/5 font-mono text-xs">
                 {filteredOrders.map((ord) => (
-                  <tr key={ord.id} className="hover:bg-white/2 transition-all">
-                    <td className="p-5 font-bold font-mono text-[#FF7A3D]">{ord.id || ord.orderNumber}</td>
-                    <td className="p-5 text-[#FFF7F0] font-bold">
-                      {ord.customerName || (ord.user ? `${ord.user.firstName} ${ord.user.lastName}` : 'Guest')}
+                  <tr key={ord.id} className="hover:bg-white/5 transition-all">
+                    <td className="p-4 font-bold text-[#FF7A3D]">{ord.id || ord.orderNumber}</td>
+                    <td className="p-4 text-white font-bold font-sans">
+                      {ord.customerName || (ord.user ? `${ord.user.firstName || ''} ${ord.user.lastName || ''}` : 'Guest')}
                     </td>
-                    <td className="p-5 text-center text-gray-400 text-3xs">
+                    <td className="p-4 text-center text-gray-400 text-[10px]">
                       {new Date(ord.date || ord.createdAt).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })}
                     </td>
-                    <td className="p-5 text-gray-300 font-sans">
+                    <td className="p-4 text-gray-300 font-sans">
                       <span className="block font-bold text-xs">{ord.paymentMethod}</span>
                       {(ord.paymentReference || ord.transactions?.[0]?.paymentReference) && (
                         <span className="block font-mono text-[10px] text-[#FF7A3D] mt-0.5">
@@ -250,19 +255,19 @@ export default function AdminOrdersPage() {
                         </span>
                       )}
                     </td>
-                    <td className="p-5 font-black text-right font-mono text-[#FFF7F0]">
-                      {Number(ord.total || ord.totalAmount || 0).toFixed(2)}
+                    <td className="p-4 font-bold text-right font-mono text-white">
+                      ৳{Number(ord.total || ord.totalAmount || 0).toLocaleString()}
                     </td>
-                    <td className="p-5 text-center">
+                    <td className="p-4 text-center">
                       {getPaymentBadge(ord.paymentStatus)}
                     </td>
-                    <td className="p-5 text-center">{getStatusBadge(ord.orderStatus || ord.status)}</td>
-                    <td className="p-5 text-right">
-                      <div className="flex gap-2 justify-end items-center">
+                    <td className="p-4 text-center">{getStatusBadge(ord.orderStatus || ord.status)}</td>
+                    <td className="p-4 text-right">
+                      <div className="flex gap-2 justify-end items-center flex-wrap">
                         {ord.paymentStatus !== 'PAID' && (
                           <button
                             onClick={() => handleVerifyPayment(ord.id)}
-                            className="px-2.5 py-1.5 bg-emerald-500/15 border border-emerald-500/30 hover:bg-emerald-500/30 text-emerald-400 text-3xs font-extrabold rounded-lg tracking-wider uppercase transition-all cursor-pointer"
+                            className="p-2 bg-emerald-500/20 border border-emerald-500/40 hover:bg-emerald-500/30 text-emerald-400 text-[10px] font-pixel uppercase transition-all cursor-pointer min-h-[36px]"
                             title="Verify and mark as PAID"
                           >
                             Mark Paid
@@ -270,9 +275,10 @@ export default function AdminOrdersPage() {
                         )}
                         <button
                           onClick={() => handleOpenStatusModal(ord)}
-                          className="px-3 py-1.5 bg-white/5 border border-white/10 hover:border-[#FF7A3D]/40 text-[#FFF7F0] text-3xs font-extrabold rounded-lg tracking-wider uppercase transition-all inline-flex items-center gap-1.5 cursor-pointer"
+                          className="pixel-btn text-[10px] py-1 px-3 inline-flex items-center gap-1.5 cursor-pointer min-h-[36px]"
                         >
-                          <Edit3 className="w-3.5 h-3.5" /> Override
+                          <Edit3 className="w-3.5 h-3.5" />
+                          <span>Override</span>
                         </button>
                       </div>
                     </td>
@@ -288,23 +294,23 @@ export default function AdminOrdersPage() {
       <AnimatePresence>
         {updatingOrderId && (
           <>
-            <div className="fixed inset-0 bg-black/75 z-45" onClick={() => setUpdatingOrderId(null)} />
+            <div className="fixed inset-0 bg-black/80 z-45" onClick={() => setUpdatingOrderId(null)} />
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#2a1f1a] border border-[rgba(255,122,61,0.25)] p-6 rounded-3xl w-full max-w-sm z-50 shadow-2xl space-y-5"
+              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pixel-box p-6 bg-[#1C1410] w-full max-w-sm z-50 shadow-2xl space-y-4"
             >
               
               {/* Header block */}
-              <div className="flex justify-between items-center pb-2.5 border-b border-[rgba(255,122,61,0.15)]">
+              <div className="flex justify-between items-center pb-2.5 border-b border-[var(--border-soft)]">
                 <div>
-                  <h4 className="font-poppins font-black text-sm text-[#FFF7F0]">Fulfillment Override</h4>
-                  <span className="font-mono text-3xs text-[#FF7A3D]">{updatingOrderId}</span>
+                  <h4 className="font-pixel font-bold text-sm text-white uppercase">Fulfillment Override</h4>
+                  <span className="font-mono text-xs text-[#FF7A3D]">{updatingOrderId}</span>
                 </div>
                 <button
                   onClick={() => setUpdatingOrderId(null)}
-                  className="p-1 hover:bg-white/5 rounded text-gray-400"
+                  className="p-1 text-gray-400 hover:text-white cursor-pointer"
                 >
                   <X className="w-5 h-5 text-[#FF7A3D]" />
                 </button>
@@ -314,11 +320,11 @@ export default function AdminOrdersPage() {
               <form onSubmit={handleCommitStatusOverride} className="space-y-4">
                 
                 <div>
-                  <label className="block text-[9px] font-bold uppercase text-gray-500 mb-1.5">Fulfillment Destination State</label>
+                  <label className="block text-[10px] font-pixel uppercase text-gray-400 mb-1">Destination State</label>
                   <select
                     value={statusOverride}
                     onChange={(e) => setStatusOverride(e.target.value)}
-                    className="w-full bg-[#1C1410] border border-[rgba(255,122,61,0.15)] text-xs px-3 py-2.5 rounded-xl text-[#FFF7F0] focus:outline-none"
+                    className="pixel-input text-xs"
                   >
                     {ORDER_STATUS_VALUES.filter(s => s !== 'ALL').map((s) => (
                       <option key={s} value={s}>{s}</option>
@@ -327,12 +333,12 @@ export default function AdminOrdersPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[9px] font-bold uppercase text-gray-500 mb-1.5">Tracking Note logs</label>
+                  <label className="block text-[10px] font-pixel uppercase text-gray-400 mb-1">Tracking Note logs</label>
                   <textarea
                     rows={3}
                     value={overrideNotes}
                     onChange={(e) => setOverrideNotes(e.target.value)}
-                    className="w-full bg-[#1C1410] border border-[rgba(255,122,61,0.15)] text-xs p-3 rounded-xl text-[#FFF7F0] focus:outline-none"
+                    className="pixel-input text-xs resize-none"
                     placeholder="e.g. Bed calibrated at 220C, nozzle extrusion validated."
                   />
                 </div>
@@ -341,13 +347,13 @@ export default function AdminOrdersPage() {
                   <button
                     type="button"
                     onClick={() => setUpdatingOrderId(null)}
-                    className="px-4 py-2 bg-transparent border border-white/10 text-gray-300 rounded-lg text-3xs font-bold uppercase"
+                    className="p-2.5 bg-[#120D0A] border border-[var(--border-soft)] text-gray-400 text-xs font-pixel uppercase px-3 min-h-[44px] cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] text-white rounded-lg text-3xs font-bold uppercase cursor-pointer"
+                    className="pixel-btn text-xs px-4 min-h-[44px] cursor-pointer"
                   >
                     Commit Status
                   </button>

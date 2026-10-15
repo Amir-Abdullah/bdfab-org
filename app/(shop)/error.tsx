@@ -16,33 +16,33 @@ export default function ShopError({
   }, [error]);
 
   return (
-    <div className="min-h-[50vh] flex flex-col justify-center items-center py-16 px-4 text-center space-y-4">
-      <div className="w-14 h-14 rounded-2xl bg-red-50 border border-red-200 flex items-center justify-center text-red-600 mx-auto">
+    <div className="min-h-[50vh] flex flex-col justify-center items-center py-16 px-4 text-center space-y-4 font-sans bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors duration-200">
+      <div className="w-14 h-14 bg-red-100 border-3 border-[var(--border-main)] shadow-[3px_3px_0px_var(--shadow-color)] flex items-center justify-center text-red-600 mx-auto">
         <AlertTriangle className="w-7 h-7" />
       </div>
       
       <div className="space-y-1 max-w-sm">
-        <h3 className="font-poppins font-bold text-base text-[#5C3B28]">
+        <h3 className="font-pixel font-bold text-xl text-[var(--text-primary)] uppercase">
           Catalog Connection Issue
         </h3>
-        <p className="text-xs text-gray-500 font-sans">
+        <p className="text-xs text-[var(--text-muted)] font-sans">
           Could not process product or quotation information.
         </p>
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex gap-3 pt-2">
         <button
           onClick={() => reset()}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#8B5E3C] hover:bg-[#FF7A3D] text-white text-xs font-bold rounded-xl cursor-pointer transition-all shadow-xs"
+          className="pixel-btn text-xs flex items-center gap-2"
         >
           <RefreshCw className="w-4 h-4" />
-          Retry Request
+          <span>Retry Request</span>
         </button>
         <Link
           href="/products"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-[#F5E6D3] text-[#8B5E3C] hover:text-[#FF7A3D] text-xs font-bold rounded-xl transition-all"
+          className="pixel-btn-outline text-xs flex items-center gap-2"
         >
-          Browse Products
+          <span>Browse Products</span>
         </Link>
       </div>
     </div>

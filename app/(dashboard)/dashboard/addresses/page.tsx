@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Home, Building, MapPin, Plus, Trash2, Edit2, AlertCircle, Check, Sparkles } from 'lucide-react';
+import { Home, Building, Plus, Trash2, Edit2, Check, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import apiClient from '@/lib/api-client';
 
@@ -47,7 +47,6 @@ export default function SavedAddressesPage() {
   const [loading, setLoading] = useState(true);
   const [editingAddressId, setEditingAddressId] = useState<string | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
-  const [apiError, setApiError] = useState<string | null>(null);
 
   // Hook-form for additions
   const {
@@ -64,7 +63,6 @@ export default function SavedAddressesPage() {
   const {
     register: registerEdit,
     handleSubmit: handleSubmitEdit,
-    reset: resetEdit,
     setValue: setEditValue,
     formState: { errors: errorsEdit },
   } = useForm<AddressFormValues>({
@@ -102,7 +100,6 @@ export default function SavedAddressesPage() {
     try {
       const res = await apiClient.post('/users/addresses', values);
       if (res.data?.success) {
-        // re-fetch or push
         fetchAddresses(true);
       } else {
         mockAddToState(values, timestampId);
@@ -182,19 +179,24 @@ export default function SavedAddressesPage() {
   const renderIcon = (lab: string) => {
     const l = lab.toLowerCase();
     if (l.includes('office') || l.includes('work') || l.includes('hq') || l.includes('corp')) {
-      return <Building className="w-5 h-5 text-[#FF7A3D]" />;
+      return <Building className="w-5 h-5 text-[var(--border-main)]" />;
     }
-    return <Home className="w-5 h-5 text-[#FF7A3D]" />;
+    return <Home className="w-5 h-5 text-[var(--border-main)]" />;
   };
 
   return (
-    <div className="space-y-6 animate-[fadeIn_0.3s_ease-out]">
+    <div className="space-y-6 sm:space-y-8 animate-[fadeIn_0.3s_ease-out]">
       
       {/* Upper Title Section */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="pixel-box p-6 bg-[var(--bg-surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-poppins font-black text-2xl text-[#5C3B28] tracking-tight">Saved Addresses</h2>
-          <p className="text-xs text-gray-400 font-sans mt-0.5">Manage your shipping destinations and set default delivery structures.</p>
+          <span className="pixel-badge pixel-badge-orange mb-2 inline-block">LOGISTICS NODES</span>
+          <h1 className="font-pixel font-bold text-2xl sm:text-3xl text-[var(--text-primary)] uppercase tracking-wide">
+            Saved Addresses
+          </h1>
+          <p className="text-xs text-[var(--text-muted)] font-sans mt-0.5">
+            Manage your shipping destinations and set default delivery structures.
+          </p>
         </div>
 
         <button
@@ -202,7 +204,7 @@ export default function SavedAddressesPage() {
             setShowAddForm(!showAddForm);
             setEditingAddressId(null);
           }}
-          className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#8B5E3C] hover:bg-[#FF7A3D] text-white text-xs font-bold rounded-xl transition-all hover:shadow-sm"
+          className="pixel-btn text-xs inline-flex items-center gap-2 self-start sm:self-auto min-h-[44px] cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Add New Address</span>
@@ -214,92 +216,92 @@ export default function SavedAddressesPage() {
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white border border-[#F5E6D3] rounded-3xl p-6 shadow-sm max-w-2xl"
+          className="pixel-box p-6 bg-[var(--bg-surface)] max-w-2xl"
         >
-          <h3 className="font-poppins font-bold text-sm text-[#5C3B28] mb-4 flex items-center gap-1.5 border-b border-[#FFF7F0] pb-2">
-            <Sparkles className="w-4 h-4 text-orange-500" /> New Shipping Destination Record
+          <h3 className="font-pixel font-bold text-sm text-[var(--text-primary)] mb-4 flex items-center gap-2 border-b border-[var(--border-soft)] pb-3 uppercase">
+            <Sparkles className="w-4 h-4 text-orange-400" /> New Shipping Destination Record
           </h3>
 
           <form onSubmit={handleSubmitAdd(handleCreate)} className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-[10px] font-extrabold uppercase text-gray-400 tracking-wider mb-1">Address Label *</label>
+              <label className="block text-[10px] font-pixel uppercase text-[var(--text-muted)] mb-1">Address Label *</label>
               <input
                 {...registerAdd('label')}
-                className="w-full bg-[#FFF7F0]/40 border border-[#F5E6D3] text-xs px-3.5 py-2 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#FF7A3D]"
+                className="pixel-input text-xs"
                 placeholder="e.g. Home, Work Office"
               />
-              {errorsAdd.label && <p className="text-3xs text-red-500 mt-1 font-bold">{errorsAdd.label.message}</p>}
+              {errorsAdd.label && <p className="text-[10px] text-red-500 mt-1 font-bold">{errorsAdd.label.message}</p>}
             </div>
 
             <div>
-              <label className="block text-[10px] font-extrabold uppercase text-gray-400 tracking-wider mb-1">Full Addressee Name *</label>
+              <label className="block text-[10px] font-pixel uppercase text-[var(--text-muted)] mb-1">Full Addressee Name *</label>
               <input
                 {...registerAdd('fullName')}
-                className="w-full bg-[#FFF7F0]/40 border border-[#F5E6D3] text-xs px-3.5 py-2 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#FF7A3D]"
+                className="pixel-input text-xs"
                 placeholder="Name"
               />
-              {errorsAdd.fullName && <p className="text-3xs text-red-500 mt-1 font-bold">{errorsAdd.fullName.message}</p>}
+              {errorsAdd.fullName && <p className="text-[10px] text-red-500 mt-1 font-bold">{errorsAdd.fullName.message}</p>}
             </div>
 
             <div>
-              <label className="block text-[10px] font-extrabold uppercase text-gray-400 tracking-wider mb-1">Contact Phone *</label>
+              <label className="block text-[10px] font-pixel uppercase text-[var(--text-muted)] mb-1">Contact Phone *</label>
               <input
                 {...registerAdd('phone')}
-                className="w-full bg-[#FFF7F0]/40 border border-[#F5E6D3] text-xs px-3.5 py-2 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#FF7A3D]"
+                className="pixel-input text-xs"
                 placeholder="Phone number"
               />
-              {errorsAdd.phone && <p className="text-3xs text-red-500 mt-1 font-bold">{errorsAdd.phone.message}</p>}
+              {errorsAdd.phone && <p className="text-[10px] text-red-500 mt-1 font-bold">{errorsAdd.phone.message}</p>}
             </div>
 
             <div>
-              <label className="block text-[10px] font-extrabold uppercase text-gray-400 tracking-wider mb-1">Address Line 1 *</label>
+              <label className="block text-[10px] font-pixel uppercase text-[var(--text-muted)] mb-1">Address Line 1 *</label>
               <input
                 {...registerAdd('addressLine1')}
-                className="w-full bg-[#FFF7F0]/40 border border-[#F5E6D3] text-xs px-3.5 py-2 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#FF7A3D]"
+                className="pixel-input text-xs"
                 placeholder="Street address, house, holding"
               />
-              {errorsAdd.addressLine1 && <p className="text-3xs text-red-500 mt-1 font-bold">{errorsAdd.addressLine1.message}</p>}
+              {errorsAdd.addressLine1 && <p className="text-[10px] text-red-500 mt-1 font-bold">{errorsAdd.addressLine1.message}</p>}
             </div>
 
             <div>
-              <label className="block text-[10px] font-extrabold uppercase text-gray-400 tracking-wider mb-1">Address Line 2 (Optional)</label>
+              <label className="block text-[10px] font-pixel uppercase text-[var(--text-muted)] mb-1">Address Line 2 (Optional)</label>
               <input
                 {...registerAdd('addressLine2')}
-                className="w-full bg-[#FFF7F0]/40 border border-[#F5E6D3] text-xs px-3.5 py-2 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#FF7A3D]"
+                className="pixel-input text-xs"
                 placeholder="Level, suite, neighborhood"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[10px] font-extrabold uppercase text-gray-400 tracking-wider mb-1">City *</label>
+                <label className="block text-[10px] font-pixel uppercase text-[var(--text-muted)] mb-1">City *</label>
                 <input
                   {...registerAdd('city')}
-                  className="w-full bg-[#FFF7F0]/40 border border-[#F5E6D3] text-xs px-3.5 py-2 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#FF7A3D]"
+                  className="pixel-input text-xs"
                 />
-                {errorsAdd.city && <p className="text-3xs text-red-500 mt-1 font-bold">{errorsAdd.city.message}</p>}
+                {errorsAdd.city && <p className="text-[10px] text-red-500 mt-1 font-bold">{errorsAdd.city.message}</p>}
               </div>
 
               <div>
-                <label className="block text-[10px] font-extrabold uppercase text-gray-400 tracking-wider mb-1">Postal Code *</label>
+                <label className="block text-[10px] font-pixel uppercase text-[var(--text-muted)] mb-1">Postal Code *</label>
                 <input
                   {...registerAdd('postalCode')}
-                  className="w-full bg-[#FFF7F0]/40 border border-[#F5E6D3] text-xs px-3.5 py-2 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#FF7A3D]"
+                  className="pixel-input text-xs"
                   placeholder="e.g. 1215"
                 />
-                {errorsAdd.postalCode && <p className="text-3xs text-red-500 mt-1 font-bold">{errorsAdd.postalCode.message}</p>}
+                {errorsAdd.postalCode && <p className="text-[10px] text-red-500 mt-1 font-bold">{errorsAdd.postalCode.message}</p>}
               </div>
             </div>
 
-            <div className="md:col-span-2 flex items-center justify-between bg-[#FFF7F0]/50 p-3 rounded-2xl border border-[#F5E6D3]">
+            <div className="md:col-span-2 flex items-center justify-between bg-[var(--bg-primary)] p-3 border border-[var(--border-soft)]">
               <div>
-                <span className="text-xs font-bold text-[#5C3B28] block">Set as Default Address</span>
-                <span className="text-4xs text-gray-400 block font-sans">Use automatically for all upcoming mechanical quote fulfillments.</span>
+                <span className="text-xs font-bold text-[var(--text-primary)] block font-pixel uppercase">Set as Default Address</span>
+                <span className="text-[10px] text-[var(--text-muted)] block font-sans">Use automatically for all upcoming mechanical quote fulfillments.</span>
               </div>
               <input
                 type="checkbox"
                 {...registerAdd('isDefault')}
-                className="w-5 h-5 rounded accent-[#FF7A3D] cursor-pointer"
+                className="w-5 h-5 accent-[var(--border-main)] cursor-pointer"
               />
             </div>
 
@@ -307,13 +309,13 @@ export default function SavedAddressesPage() {
               <button
                 type="button"
                 onClick={() => setShowAddForm(false)}
-                className="px-5 py-2 border border-[#F5E6D3] hover:bg-[#FFF7F0] text-[#8B5E3C] text-xs font-bold rounded-xl transition-all"
+                className="p-2.5 bg-[var(--bg-primary)] border border-[var(--border-soft)] text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs font-pixel uppercase transition-all min-h-[44px] px-4 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-6 py-2 bg-[#8B5E3C] hover:bg-[#FF7A3D] text-white text-xs font-bold rounded-xl transition-all"
+                className="pixel-btn text-xs min-h-[44px] cursor-pointer"
               >
                 Save Address
               </button>
@@ -324,9 +326,9 @@ export default function SavedAddressesPage() {
 
       {/* Addresses rendering lists */}
       {loading ? (
-        <div className="bg-white border border-[#F5E6D3] rounded-3xl p-12 text-center">
-          <div className="w-8 h-8 border-3 border-[#FF7A3D] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-xs font-bold text-[#FF7A3D]">Indexing shipping directories...</p>
+        <div className="pixel-box p-12 text-center bg-[var(--bg-surface)]">
+          <div className="w-8 h-8 border-3 border-[var(--border-main)] border-t-transparent animate-spin mx-auto mb-4" />
+          <p className="text-xs font-pixel text-[var(--text-primary)] uppercase">Indexing shipping directories...</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -338,21 +340,21 @@ export default function SavedAddressesPage() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, x: -30 }}
-                className="bg-white border border-[#F5E6D3] hover:border-[#FF7A3D]/40 rounded-3xl p-6 shadow-xs flex flex-col justify-between gap-4"
+                className="pixel-box p-6 bg-[var(--bg-surface)] flex flex-col justify-between gap-4"
               >
                 
                 {/* Upper line card details header */}
                 <div>
                   <div className="flex justify-between items-start">
                     <div className="flex items-center gap-2">
-                      <div className="p-2 border border-[#F5E6D3] bg-[#FFF7F0] rounded-xl">
+                      <div className="p-2 border border-[var(--border-soft)] bg-[var(--bg-primary)]">
                         {renderIcon(addr.label)}
                       </div>
                       <div>
-                        <h4 className="font-poppins font-bold text-xs text-[#5C3B28]">{addr.label}</h4>
+                        <h4 className="font-pixel font-bold text-xs text-[var(--text-primary)] uppercase">{addr.label}</h4>
                         {addr.isDefault && (
-                          <span className="inline-flex items-center gap-0.5 text-[8px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full mt-1">
-                            <Check className="w-2.5 h-2.5 stroke-[3]" /> Default Dest
+                          <span className="pixel-badge pixel-badge-mint mt-1 inline-flex items-center gap-1">
+                            <Check className="w-2.5 h-2.5" /> DEFAULT
                           </span>
                         )}
                       </div>
@@ -362,14 +364,14 @@ export default function SavedAddressesPage() {
                     <div className="flex gap-1">
                       <button
                         onClick={() => startEditing(addr)}
-                        className="p-2 text-gray-400 hover:text-[#FF7A3D] hover:bg-orange-50 rounded-xl transition-all cursor-pointer"
+                        className="p-2 text-[var(--text-muted)] hover:text-[var(--border-main)] bg-[var(--bg-primary)] border border-[var(--border-soft)] transition-colors cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center"
                         title="Edit entry"
                       >
                         <Edit2 className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(addr.id)}
-                        className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all cursor-pointer"
+                        className="p-2 text-[var(--text-muted)] hover:text-red-500 bg-[var(--bg-primary)] border border-[var(--border-soft)] transition-colors cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center"
                         title="Delete entry"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -378,14 +380,14 @@ export default function SavedAddressesPage() {
                   </div>
 
                   {/* Render parameters */}
-                  <div className="mt-5 space-y-1.5 text-xs text-gray-500 font-sans pl-1.5">
-                    <span className="font-bold text-[#5C3B28] block">{addr.fullName}</span>
-                    <span className="block text-3xs font-semibold text-[#8B5E3C] uppercase tracking-wide">Phone: {addr.phone}</span>
-                    <p className="mt-2 text-gray-400 leading-relaxed font-normal">
+                  <div className="mt-4 space-y-1.5 text-xs text-[var(--text-primary)] font-sans">
+                    <span className="font-pixel font-bold text-[var(--text-primary)] block uppercase">{addr.fullName}</span>
+                    <span className="block text-[10px] font-mono text-[var(--border-main)] uppercase tracking-wide">Phone: {addr.phone}</span>
+                    <p className="mt-1 text-[var(--text-muted)] leading-relaxed">
                       {addr.addressLine1}
                       {addr.addressLine2 ? `, ${addr.addressLine2}` : ''}
                     </p>
-                    <span className="block font-semibold text-gray-600">{addr.city} • Postal Code {addr.postalCode}</span>
+                    <span className="block font-bold text-[var(--text-primary)]">{addr.city} • Postal Code {addr.postalCode}</span>
                   </div>
                 </div>
 
@@ -394,63 +396,63 @@ export default function SavedAddressesPage() {
                   <motion.div
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: 'auto' }}
-                    className="border-t border-[#FFF7F0] pt-4 mt-2"
+                    className="border-t border-[var(--border-soft)] pt-4 mt-2"
                   >
                     <form onSubmit={handleSubmitEdit(handleUpdate)} className="space-y-4">
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="text-4xs font-bold uppercase text-gray-400 block mb-1">Label</label>
+                          <label className="text-[10px] font-pixel uppercase text-[var(--text-muted)] block mb-1">Label</label>
                           <input
                             {...registerEdit('label')}
-                            className="bg-[#FFF7F0]/40 border border-[#F5E6D3] text-3xs px-2.5 py-1.5 rounded-lg w-full focus:outline-none"
+                            className="pixel-input text-xs"
                           />
                         </div>
                         <div>
-                          <label className="text-4xs font-bold uppercase text-gray-400 block mb-1">Name</label>
+                          <label className="text-[10px] font-pixel uppercase text-[var(--text-muted)] block mb-1">Name</label>
                           <input
                             {...registerEdit('fullName')}
-                            className="bg-[#FFF7F0]/40 border border-[#F5E6D3] text-3xs px-2.5 py-1.5 rounded-lg w-full focus:outline-none"
+                            className="pixel-input text-xs"
                           />
                         </div>
                       </div>
 
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="text-4xs font-bold uppercase text-gray-400 block mb-1">Phone</label>
+                          <label className="text-[10px] font-pixel uppercase text-[var(--text-muted)] block mb-1">Phone</label>
                           <input
                             {...registerEdit('phone')}
-                            className="bg-[#FFF7F0]/40 border border-[#F5E6D3] text-3xs px-2.5 py-1.5 rounded-lg w-full focus:outline-none"
+                            className="pixel-input text-xs"
                           />
                         </div>
                         <div>
-                          <label className="text-4xs font-bold uppercase text-gray-400 block mb-1">Address 1</label>
+                          <label className="text-[10px] font-pixel uppercase text-[var(--text-muted)] block mb-1">Address 1</label>
                           <input
                             {...registerEdit('addressLine1')}
-                            className="bg-[#FFF7F0]/40 border border-[#F5E6D3] text-3xs px-2.5 py-1.5 rounded-lg w-full focus:outline-none"
+                            className="pixel-input text-xs"
                           />
                         </div>
                       </div>
 
                       <div className="grid grid-cols-3 gap-2">
                         <div>
-                          <label className="text-4xs font-bold uppercase text-gray-400 block mb-1">Address 2</label>
+                          <label className="text-[10px] font-pixel uppercase text-[var(--text-muted)] block mb-1">Address 2</label>
                           <input
                             {...registerEdit('addressLine2')}
-                            className="bg-[#FFF7F0]/40 border border-[#F5E6D3] text-3xs px-2.5 py-1.5 rounded-lg w-full focus:outline-none"
+                            className="pixel-input text-xs"
                           />
                         </div>
                         <div>
-                          <label className="text-4xs font-bold uppercase text-gray-400 block mb-1">City</label>
+                          <label className="text-[10px] font-pixel uppercase text-[var(--text-muted)] block mb-1">City</label>
                           <input
                             {...registerEdit('city')}
-                            className="bg-[#FFF7F0]/40 border border-[#F5E6D3] text-3xs px-2.5 py-1.5 rounded-lg w-full focus:outline-none"
+                            className="pixel-input text-xs"
                           />
                         </div>
                         <div>
-                          <label className="text-4xs font-bold uppercase text-gray-400 block mb-1">Postal</label>
+                          <label className="text-[10px] font-pixel uppercase text-[var(--text-muted)] block mb-1">Postal</label>
                           <input
                             {...registerEdit('postalCode')}
-                            className="bg-[#FFF7F0]/40 border border-[#F5E6D3] text-3xs px-2.5 py-1.5 rounded-lg w-full focus:outline-none"
+                            className="pixel-input text-xs"
                           />
                         </div>
                       </div>
@@ -459,22 +461,22 @@ export default function SavedAddressesPage() {
                         <input
                           type="checkbox"
                           {...registerEdit('isDefault')}
-                          className="accent-[#FF7A3D]"
+                          className="accent-[var(--border-main)]"
                         />
-                        <span className="text-4xs font-bold text-gray-400">Default and recurring destination</span>
+                        <span className="text-[10px] font-pixel uppercase text-[var(--text-muted)]">Default destination</span>
                       </div>
 
-                      <div className="flex justify-end gap-2 pt-2.5 border-t border-[#FFF7F0]/50">
+                      <div className="flex justify-end gap-2 pt-2.5 border-t border-[var(--border-soft)]">
                         <button
                           type="button"
                           onClick={() => setEditingAddressId(null)}
-                          className="px-3 py-1 border border-[#F5E6D3] text-[#8B5E3C] text-[10px] font-bold rounded-lg"
+                          className="p-2 bg-[var(--bg-primary)] border border-[var(--border-soft)] text-[var(--text-muted)] text-[10px] font-pixel uppercase px-3 min-h-[36px] cursor-pointer"
                         >
                           Cancel
                         </button>
                         <button
                           type="submit"
-                          className="px-4 py-1 bg-[#8B5E3C] text-white text-[10px] font-bold rounded-lg"
+                          className="pixel-btn text-[10px] px-3 min-h-[36px] cursor-pointer"
                         >
                           Save Changes
                         </button>

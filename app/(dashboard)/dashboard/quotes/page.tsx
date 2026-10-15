@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { FileText, Calendar, Compass, ShieldAlert, Cpu, CircleDollarSign, Check, X, Sparkles, Navigation } from 'lucide-react';
+import { FileText, Calendar, ShieldAlert, Cpu, CircleDollarSign, Check, X, Sparkles, Navigation } from 'lucide-react';
 import apiClient from '@/lib/api-client';
 
 const MOCK_QUOTES = [
@@ -73,7 +73,6 @@ export default function MyQuotesPage() {
     setActionLoading(id + '-approve');
     try {
       await apiClient.patch(`/quotations/${id}/approve`);
-      // Update local state is crucial
       setQuotes((prev) =>
         prev.map((q) => (q.id === id ? { ...q, status: 'APPROVED', printTrackingId: `PRT-${Math.floor(Math.random() * 900) + 100}` } : q))
       );
@@ -105,76 +104,84 @@ export default function MyQuotesPage() {
   };
 
   const getStatusBadge = (status: string) => {
-    let style = '';
+    let badgeClass = 'pixel-badge';
     switch (status.toUpperCase()) {
       case 'PENDING':
-        style = 'bg-yellow-100 text-yellow-800 border-yellow-200';
+        badgeClass = 'pixel-badge pixel-badge-gold';
         break;
       case 'PRICED':
-        style = 'bg-blue-100 text-blue-800 border-blue-200';
+        badgeClass = 'pixel-badge pixel-badge-cyan';
         break;
       case 'APPROVED':
-        style = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+        badgeClass = 'pixel-badge pixel-badge-mint';
         break;
       case 'REJECTED':
-        style = 'bg-red-100 text-red-800 border-red-200';
+        badgeClass = 'pixel-badge bg-rose-600 text-white';
         break;
       default:
-        style = 'bg-gray-100 text-gray-800 border-gray-200';
+        badgeClass = 'pixel-badge';
     }
     return (
-      <span className={`text-[9px] font-extrabold uppercase px-2 py-0.5 border rounded-full tracking-wider ${style}`}>
+      <span className={badgeClass}>
         {status}
       </span>
     );
   };
 
   return (
-    <div className="space-y-6 animate-[fadeIn_0.3s_ease-out]">
+    <div className="space-y-6 sm:space-y-8 animate-[fadeIn_0.3s_ease-out]">
       
       {/* Upper header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="pixel-box p-6 bg-[var(--bg-surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-poppins font-black text-2xl text-[#5C3B28] tracking-tight">My Quotes</h2>
-          <p className="text-xs text-gray-400 font-sans mt-0.5">Approve, reject, or preview slicing cost projections for uploaded 3D meshes.</p>
+          <span className="pixel-badge pixel-badge-orange mb-2 inline-block">FABRICATION QUOTES</span>
+          <h1 className="font-pixel font-bold text-2xl sm:text-3xl text-[var(--text-primary)] uppercase tracking-wide">
+            My Quotes
+          </h1>
+          <p className="text-xs text-[var(--text-muted)] font-sans mt-0.5">
+            Approve, reject, or preview slicing cost projections for uploaded 3D meshes.
+          </p>
         </div>
 
         <Link
           href="/custom-print"
-          className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#FFF7F0] border border-[#F5E6D3] text-[#8B5E3C] hover:text-[#FF7A3D] text-xs font-bold rounded-xl transition-all"
+          className="pixel-btn text-xs inline-flex items-center gap-2 self-start sm:self-auto min-h-[44px]"
         >
-          <Sparkles className="w-4 h-4 text-[#FF7A3D]" />
-          <span>Upload New CAD Model</span>
+          <Sparkles className="w-4 h-4" />
+          <span>Upload CAD Model</span>
         </Link>
       </div>
 
       {loading ? (
-        <div className="bg-white border border-[#F5E6D3] rounded-3xl p-16 text-center">
-          <div className="w-8 h-8 border-3 border-[#FF7A3D] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-xs font-bold text-[#FF7A3D]">Indexing quote tables...</p>
+        <div className="pixel-box p-16 text-center bg-[var(--bg-surface)]">
+          <div className="w-8 h-8 border-3 border-[var(--border-main)] border-t-transparent animate-spin mx-auto mb-4" />
+          <p className="text-xs font-pixel text-[var(--text-primary)] uppercase">Indexing quote tables...</p>
         </div>
       ) : quotes.length === 0 ? (
-        <div className="bg-white border border-[#F5E6D3] rounded-3xl p-16 text-center max-w-lg mx-auto">
-          <FileText className="w-12 h-12 text-[#FF7A3D] mx-auto mb-4" />
-          <h3 className="font-poppins font-bold text-base text-[#5C3B28]">No quotations requested</h3>
-          <p className="text-xs text-gray-400 font-sans mt-1.5">
+        <div className="pixel-box p-16 text-center max-w-lg mx-auto bg-[var(--bg-surface)] space-y-4">
+          <FileText className="w-12 h-12 text-[var(--border-main)] mx-auto" />
+          <h3 className="font-pixel font-bold text-lg text-[var(--text-primary)] uppercase">No quotations requested</h3>
+          <p className="text-xs text-[var(--text-muted)] font-sans">
             You do not have any active custom-print pricing quotients. Convert a STEP/STL mesh using our slicing analyzer.
           </p>
+          <Link href="/custom-print" className="pixel-btn text-xs inline-block min-h-[44px]">
+            Request Slicing Quote
+          </Link>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {quotes.map((quote) => (
             <div
               key={quote.id}
-              className="bg-white border border-[#F5E6D3] hover:border-[#FF7A3D]/40 rounded-3xl p-6 transition-all shadow-xs flex flex-col justify-between space-y-6"
+              className="pixel-box p-6 bg-[var(--bg-surface)] flex flex-col justify-between space-y-6"
             >
               
               {/* Header section with fileName */}
               <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="font-mono text-xs font-extrabold text-[#8B5E3C]">{quote.id}</span>
-                  <div className="flex gap-1.5 items-center">
-                    <span className={`text-[8px] font-extrabold uppercase px-1.5 py-0.5 rounded ${quote.priority === 'HIGH' ? 'bg-orange-100 text-[#FF7A3D]' : 'bg-gray-100 text-gray-500'}`}>
+                <div className="flex justify-between items-center flex-wrap gap-2">
+                  <span className="font-mono text-xs font-bold text-[var(--border-main)]">{quote.id}</span>
+                  <div className="flex gap-2 items-center flex-wrap">
+                    <span className={`text-[10px] font-bold uppercase px-2 py-0.5 border ${quote.priority === 'HIGH' ? 'bg-orange-500/15 border-orange-500/30 text-[#FF7A3D]' : 'bg-[var(--bg-primary)] border-[var(--border-soft)] text-[var(--text-muted)]'}`}>
                       {quote.priority} Priority
                     </span>
                     {getStatusBadge(quote.status)}
@@ -182,67 +189,67 @@ export default function MyQuotesPage() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="p-3 bg-[#FFF7F0] rounded-2xl border border-[#F5E6D3] text-[#FF7A3D] shrink-0">
+                  <div className="p-3 bg-[var(--bg-primary)] border border-[var(--border-soft)] text-[var(--border-main)] shrink-0">
                     <FileText className="w-6 h-6" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-poppins font-black text-sm text-[#5C3B28] truncate leading-tight" title={quote.fileName}>
+                    <h3 className="font-pixel font-bold text-sm text-[var(--text-primary)] truncate uppercase leading-snug" title={quote.fileName}>
                       {quote.fileName}
                     </h3>
                     {quote.fileSizeMb && (
-                      <span className="text-[10px] font-mono text-gray-400 mt-1 block">Volume size: {quote.fileSizeMb} MB</span>
+                      <span className="text-[10px] font-mono text-[var(--text-muted)] mt-1 block">Volume size: {quote.fileSizeMb} MB</span>
                     )}
                   </div>
                 </div>
               </div>
 
               {/* Tag sections for materials/colors */}
-              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-[#FFF7F0] text-3xs font-extrabold uppercase tracking-wide">
+              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-[var(--border-soft)] text-[10px] font-bold uppercase tracking-wide">
                 <div className="space-y-1">
-                  <span className="text-gray-400 font-bold font-sans">Material Block</span>
-                  <span className="text-[#8B5E3C] font-semibold bg-orange-50/60 border border-[#F5E6D3]/40 px-2 py-1 rounded-md block truncate">
+                  <span className="text-[var(--text-muted)] font-sans">Material Block</span>
+                  <span className="text-[var(--text-primary)] bg-[var(--bg-primary)] border border-[var(--border-soft)] px-2 py-1 block truncate">
                     {quote.material}
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-gray-400 font-bold font-sans">Color Pigment</span>
-                  <span className="text-gray-700 font-semibold bg-[#FFF7F0]/60 border border-[#F5E6D3]/40 px-2 py-1 rounded-md block truncate">
+                  <span className="text-[var(--text-muted)] font-sans">Color Pigment</span>
+                  <span className="text-[var(--text-primary)] bg-[var(--bg-primary)] border border-[var(--border-soft)] px-2 py-1 block truncate">
                     {quote.color}
                   </span>
                 </div>
 
                 <div className="space-y-1">
-                  <span className="text-gray-400 font-bold font-sans">Layer Resolution</span>
-                  <span className="text-gray-600 font-mono bg-gray-50 border border-[#F2F2F2] px-2 py-1 rounded-md block truncate">
+                  <span className="text-[var(--text-muted)] font-sans">Layer Resolution</span>
+                  <span className="text-[var(--text-primary)] font-mono bg-[var(--bg-primary)] border border-[var(--border-soft)] px-2 py-1 block truncate">
                     {quote.resolution}
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-gray-400 font-bold font-sans">Infill Density</span>
-                  <span className="text-gray-600 font-mono bg-gray-50 border border-[#F2F2F2] px-2 py-1 rounded-md block truncate">
+                  <span className="text-[var(--text-muted)] font-sans">Infill Density</span>
+                  <span className="text-[var(--text-primary)] font-mono bg-[var(--bg-primary)] border border-[var(--border-soft)] px-2 py-1 block truncate">
                     {quote.infill}
                   </span>
                 </div>
               </div>
 
               {/* Pricing breakdown & buttons */}
-              <div className="pt-4 border-t border-[#FFF7F0] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="pt-4 border-t border-[var(--border-soft)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 
                 {/* Total price or Awaiting status */}
                 <div>
-                  <span className="text-[9px] uppercase font-bold text-gray-400 block tracking-wider">Manufacturing Budget</span>
-                  <span className="font-mono text-xl font-black text-[#FF7A3D]">
+                  <span className="text-[9px] uppercase font-bold text-[var(--text-muted)] block tracking-wider font-sans">Manufacturing Budget</span>
+                  <span className="font-pixel text-xl font-bold text-[var(--border-main)]">
                     {quote.totalPrice ? `${quote.totalPrice.toFixed(0)} BDT` : 'Awaiting Pricing'}
                   </span>
                   {quote.validUntil && (
-                    <span className="text-4xs text-gray-400 font-bold font-sans block mt-0.5 flex items-center gap-1">
+                    <span className="text-[10px] text-[var(--text-muted)] font-sans mt-0.5 flex items-center gap-1">
                       <Calendar className="w-3 h-3 text-orange-400" /> Max Until: {new Date(quote.validUntil).toLocaleDateString('en-US', { day: '2-digit', month: 'short' })}
                     </span>
                   )}
                 </div>
 
                 {/* Conditional Actions */}
-                <div className="flex gap-2">
+                <div className="flex gap-2 items-center flex-wrap">
                   
                   {/* PRICED state actions */}
                   {quote.status.toUpperCase() === 'PRICED' && (
@@ -250,17 +257,18 @@ export default function MyQuotesPage() {
                       <button
                         onClick={() => handleReject(quote.id)}
                         disabled={actionLoading !== null}
-                        className="p-2.5 bg-red-50 hover:bg-red-100/80 text-red-600 rounded-xl transition-all border border-red-200 cursor-pointer disabled:opacity-50"
+                        className="p-3 bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/30 transition-all cursor-pointer disabled:opacity-50 min-h-[44px] min-w-[44px] flex items-center justify-center"
                         title="Decline Quote"
                       >
-                        <X className="w-4.5 h-4.5" />
+                        <X className="w-5 h-5" />
                       </button>
                       <button
                         onClick={() => handleApprove(quote.id)}
                         disabled={actionLoading !== null}
-                        className="px-4 py-2.5 bg-[#8B5E3C] hover:bg-[#FF7A3D] hover:shadow-sm text-white font-bold text-xs rounded-xl flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+                        className="pixel-btn text-xs inline-flex items-center gap-2 cursor-pointer disabled:opacity-50 min-h-[44px]"
                       >
-                        <Check className="w-4 h-4" /> Approve Quote
+                        <Check className="w-4 h-4" />
+                        <span>Approve Quote</span>
                       </button>
                     </>
                   )}
@@ -269,9 +277,10 @@ export default function MyQuotesPage() {
                   {quote.status.toUpperCase() === 'APPROVED' && (
                     <Link
                       href={`/custom-print/tracking/${quote.printTrackingId || quote.id}`}
-                      className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 transition-all shadow-xs"
+                      className="pixel-btn text-xs inline-flex items-center gap-2 bg-[#2EE6A6] text-[#1C1410] border-[var(--border-main)] min-h-[44px]"
                     >
-                      <Navigation className="w-4 h-4 rotate-45" /> Track Print Job
+                      <Navigation className="w-4 h-4 rotate-45" />
+                      <span>Track Print Job</span>
                     </Link>
                   )}
 

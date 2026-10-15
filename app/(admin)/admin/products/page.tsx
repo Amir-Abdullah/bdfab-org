@@ -395,15 +395,20 @@ export default function AdminProductsPage() {
     <div className="space-y-6 animate-[fadeIn_0.3s_ease-out]">
       
       {/* Upper header action blocks */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="pixel-box p-6 bg-[#1C1410] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-poppins font-black text-2xl text-[#FFF7F0] tracking-tight">Active Product Catalog</h2>
-          <p className="text-3xs text-gray-400 font-mono tracking-widest mt-0.5 uppercase">ADMIN SHELL • PRODUCTS & VARIANT MATRICES</p>
+          <span className="pixel-badge pixel-badge-orange mb-2 inline-block">CATALOG INVENTORY</span>
+          <h1 className="font-pixel font-bold text-2xl sm:text-3xl text-white uppercase tracking-wide">
+            Product Catalog
+          </h1>
+          <p className="text-xs text-gray-400 font-sans mt-0.5">
+            Admin console • Manage active SKUs and physical product catalog.
+          </p>
         </div>
 
         <button
           onClick={handleOpenCreatePanel}
-          className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] text-white text-xs font-bold rounded-xl transition-all hover:shadow-lg cursor-pointer"
+          className="pixel-btn text-xs inline-flex items-center gap-2 self-start sm:self-auto min-h-[44px] cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Create Product</span>
@@ -412,38 +417,38 @@ export default function AdminProductsPage() {
 
       {/* Save Success Alerts Toast */}
       {saveToast && (
-        <div className="p-3.5 bg-emerald-950/40 border border-emerald-900/40 text-emerald-400 text-xs font-bold rounded-2xl flex items-center gap-2.5 animate-[fadeIn_0.2s_ease]">
+        <div className="pixel-box p-4 bg-[#1C1410] text-emerald-400 text-xs font-pixel uppercase flex items-center gap-2">
           <CheckCircle className="w-4.5 h-4.5" />
           <span>{saveToast}</span>
         </div>
       )}
 
       {/* Search Header utilities bar */}
-      <div className="flex bg-[#2A1F1A] border border-[rgba(255,122,61,0.15)] rounded-2xl p-3 items-center gap-2 max-w-md">
+      <div className="flex bg-[#120D0A] border-2 border-[var(--border-soft)] p-3 items-center gap-2 max-w-md">
         <Search className="w-4.5 h-4.5 text-gray-400 shrink-0" />
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search products by title, SKU, or materials..."
-          className="bg-transparent border-none text-xs text-[#FFF7F0] focus:outline-none w-full placeholder-gray-500 font-sans"
+          placeholder="Search by title, SKU, or materials..."
+          className="bg-transparent border-none text-xs text-white focus:outline-none w-full placeholder-gray-500 font-sans"
         />
       </div>
 
       {/* Main Table view */}
       {loading ? (
-        <div className="bg-[#2A1F1A] border border-[rgba(255,122,61,0.15)] rounded-3xl p-16 text-center select-none">
-          <div className="w-8 h-8 border-3 border-[#FF7A3D] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-xs font-bold text-[#FF7A3D]">Indexing Dublin product registries...</p>
+        <div className="pixel-box p-16 text-center bg-[#1C1410]">
+          <div className="w-8 h-8 border-3 border-[#FF7A3D] border-t-transparent animate-spin mx-auto mb-4" />
+          <p className="text-xs font-pixel text-white uppercase">Indexing product registries...</p>
         </div>
       ) : filteredProducts.length === 0 ? (
-        <div className="bg-[#2A1F1A] border border-[rgba(255,122,61,0.15)] rounded-3xl p-16 text-center select-none max-w-xl mx-auto">
-          <Info className="w-12 h-12 text-[#FF7A3D] mx-auto mb-4" />
-          <h3 className="font-poppins font-bold text-base text-[#FFF7F0]">No products indexed</h3>
-          <p className="text-xs text-gray-400 mt-1">Change your searching keys or upload a new engineering assembly component.</p>
+        <div className="pixel-box p-14 text-center bg-[#1C1410] max-w-xl mx-auto space-y-3">
+          <Info className="w-12 h-12 text-[#FF7A3D] mx-auto mb-2" />
+          <h3 className="font-pixel font-bold text-base text-white uppercase">No products indexed</h3>
+          <p className="text-xs text-gray-400 font-sans">Change your searching keys or upload a new engineering component.</p>
         </div>
       ) : (
-        <div className="bg-[#2A1F1A] border border-[rgba(255,122,61,0.15)] rounded-3xl overflow-hidden shadow-sm">
+        <div className="pixel-box overflow-hidden bg-[#1C1410]">
           <div className="overflow-x-auto select-none">
             <table className="w-full text-left border-collapse">
               <thead>

@@ -42,7 +42,7 @@ export default function CustomerDashboardLayout({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FFF7F0] flex items-center justify-center">
+      <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center">
         <div className="w-10 h-10 border-4 border-[#FF7A3D] border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -53,10 +53,10 @@ export default function CustomerDashboardLayout({
   }
 
   return (
-    <div className="min-h-screen bg-[#FFF7F0] text-[#5C3B28] flex flex-col md:flex-row">
+    <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] flex flex-col md:flex-row transition-colors duration-200">
       
       {/* Mobile Top Scrollable Menu */}
-      <div className="block md:hidden bg-white border-b border-[#F5E6D3] sticky top-0 z-40 max-w-full overflow-x-auto whitespace-nowrap scrollbar-none px-4 py-3">
+      <div className="block md:hidden bg-[var(--bg-surface)] border-b-3 border-[var(--border-main)] sticky top-0 z-40 max-w-full overflow-x-auto whitespace-nowrap scrollbar-none px-4 py-3">
         <div className="flex space-x-2">
           {SIDEBAR_LINKS.map((link) => {
             const Icon = link.icon;
@@ -65,12 +65,11 @@ export default function CustomerDashboardLayout({
               <Link
                 key={link.name}
                 href={link.href}
-                className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold transition-all shrink-0 rounded-lg ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold transition-all shrink-0 border-2 ${
                   isActive
-                    ? 'text-white'
-                    : 'text-gray-500 hover:text-[#FF7A3D] bg-orange-50/40'
+                    ? 'bg-[#FF7A3D] text-white border-[var(--border-main)] shadow-[2px_2px_0px_var(--shadow-color)]'
+                    : 'border-[var(--border-soft)] text-[var(--text-muted)] bg-[var(--bg-surface-warm)]'
                 }`}
-                style={isActive ? { background: 'linear-gradient(135deg, #8B5E3C, #FF7A3D)' } : undefined}
               >
                 <Icon className="w-4 h-4" />
                 <span>{link.name}</span>
@@ -79,7 +78,7 @@ export default function CustomerDashboardLayout({
           })}
           <button
             onClick={() => logout().then(() => router.push('/login'))}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-[#FF4D6D] bg-red-50 hover:bg-red-100 transition-all shrink-0 rounded-lg"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-red-600 border-2 border-[var(--border-main)] shrink-0"
           >
             <LogOut className="w-4 h-4" />
             <span>Logout</span>
@@ -88,20 +87,25 @@ export default function CustomerDashboardLayout({
       </div>
 
       {/* Desktop Persistent Left Sidebar */}
-      <aside className="hidden md:flex flex-col w-[260px] bg-white border-r border-[#F5E6D3] fixed top-0 bottom-0 left-0 z-40 p-6 justify-between select-none shrink-0">
+      <aside className="hidden md:flex flex-col w-[260px] bg-[var(--bg-surface)] border-r-3 border-[var(--border-main)] fixed top-0 bottom-0 left-0 z-40 p-6 justify-between select-none shrink-0">
         <div className="space-y-8">
           {/* Logo / Title Brand header */}
           <div>
-            <span className="font-poppins font-black text-xl tracking-tight bg-gradient-to-r from-[#8B5E3C] to-[#FF7A3D] bg-clip-text text-transparent block">
+            <Link href="/" className="inline-block group mb-1">
+              <div className="bg-[#FFB84D] text-[#1C1410] px-3 py-1 border-3 border-[var(--border-main)] shadow-[3px_3px_0px_var(--shadow-color)] font-pixel text-lg font-black tracking-wider">
+                👾 BDFAB
+              </div>
+            </Link>
+            <span className="font-pixel font-bold text-sm tracking-wide text-[#FF7A3D] block mt-2 uppercase">
               MEMBER PORTAL
             </span>
-            <span className="text-3xs font-mono font-bold text-gray-400 uppercase tracking-widest mt-1 block">
-              BDFAB Interactive Laboratory
+            <span className="text-[10px] font-mono font-bold text-[var(--text-muted)] uppercase tracking-wider block">
+              Digital Fabrication Lab
             </span>
           </div>
 
           {/* Navigation Links */}
-          <nav className="flex flex-col space-y-1.5">
+          <nav className="flex flex-col space-y-2">
             {SIDEBAR_LINKS.map((link) => {
               const Icon = link.icon;
               const isActive = pathname === link.href;
@@ -109,14 +113,13 @@ export default function CustomerDashboardLayout({
                 <Link
                   key={link.name}
                   href={link.href}
-                  className={`flex items-center gap-3 px-4 py-3 text-xs font-bold transition-all rounded-lg ${
+                  className={`flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold transition-all border-2 ${
                     isActive
-                      ? 'text-white shadow-sm'
-                      : 'text-gray-500 hover:text-[#FF7A3D] hover:bg-orange-50/30'
+                      ? 'bg-[#FF7A3D] text-white border-[var(--border-main)] shadow-[3px_3px_0px_var(--shadow-color)]'
+                      : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface-warm)] hover:text-[#FF7A3D]'
                   }`}
-                  style={isActive ? { background: 'linear-gradient(135deg, #8B5E3C, #FF7A3D)', borderRadius: '8px' } : undefined}
                 >
-                  <Icon className="w-4.5 h-4.5" />
+                  <Icon className="w-4 h-4" />
                   <span>{link.name}</span>
                 </Link>
               );
@@ -125,16 +128,16 @@ export default function CustomerDashboardLayout({
         </div>
 
         {/* User Card at Bottom */}
-        <div className="pt-6 border-t border-[#FFF7F0] space-y-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#8B5E3C] to-[#FF7A3D] text-white flex items-center justify-center font-bold text-sm">
+        <div className="pt-6 border-t-2 border-[var(--border-soft)] space-y-4">
+          <div className="flex items-center gap-3 p-2 bg-[var(--bg-surface-warm)] border-2 border-[var(--border-main)]">
+            <div className="w-9 h-9 border-2 border-[var(--border-main)] bg-[#FFB84D] text-[#1C1410] flex items-center justify-center font-bold text-xs shrink-0">
               {user.firstName ? user.firstName[0].toUpperCase() : user.email[0].toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
-              <h4 className="font-poppins font-bold text-xs truncate">
+              <h4 className="font-bold text-xs truncate text-[var(--text-primary)]">
                 {user.firstName} {user.lastName}
               </h4>
-              <span className="inline-block text-[9px] font-extrabold uppercase tracking-widest bg-orange-100 text-[#FF7A3D] px-2 py-0.5 rounded mt-0.5">
+              <span className="inline-block text-[9px] font-extrabold uppercase tracking-widest bg-orange-100 text-[#FF7A3D] px-1.5 py-0.5 border border-[#FF7A3D]/40">
                 {user.role}
               </span>
             </div>
@@ -142,7 +145,7 @@ export default function CustomerDashboardLayout({
 
           <button
             onClick={() => logout().then(() => router.push('/login'))}
-            className="w-full flex items-center justify-between px-4 py-2.5 rounded-lg border border-red-100 hover:bg-red-50 text-red-500 font-bold text-3xs uppercase tracking-wider transition-all"
+            className="pixel-btn-outline w-full flex items-center justify-between px-3.5 py-2 text-xs font-bold text-red-500 hover:text-red-600 uppercase tracking-wider"
           >
             <span>End Session</span>
             <LogOut className="w-3.5 h-3.5" />
@@ -151,7 +154,7 @@ export default function CustomerDashboardLayout({
       </aside>
 
       {/* Main Content Pane */}
-      <main className="flex-1 md:pl-[260px] p-6 max-w-full overflow-hidden">
+      <main className="flex-1 md:pl-[260px] p-4 sm:p-6 max-w-full overflow-hidden">
         <div id="dashboard-wrapper" className="max-w-6xl mx-auto py-2">
           {children}
         </div>
