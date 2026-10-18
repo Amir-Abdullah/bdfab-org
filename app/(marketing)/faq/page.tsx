@@ -8,8 +8,8 @@ const faqs = [
   // General
   {
     category: 'GENERAL',
-    question: 'What is BDFAB and where are you based?',
-    answer: 'Bangladesh Fabrication (BDFAB) is the leading modern physical-digital manufacturing lab based in Banani, Dhaka. We specialize in custom FDM 3D printing, high-precision stereolithography resin tooling, rapid manufacturing, and product assembly design solutions across Bangladesh.',
+    question: 'What is bdfab and where are you based?',
+    answer: 'bdfab is a digital manufacturing platform based in Banani, Dhaka. We specialize in custom FDM 3D printing, high-precision stereolithography resin tooling, rapid manufacturing, and product assembly design solutions.',
   },
   {
     category: 'GENERAL',

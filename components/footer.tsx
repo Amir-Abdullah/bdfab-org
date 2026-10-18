@@ -14,14 +14,11 @@ export default function Footer() {
         <div className="space-y-4">
           <Link href="/" className="inline-block group">
             <div className="bg-[#FFB84D] text-[#1C1410] px-3.5 py-1.5 border-3 border-white shadow-[3px_3px_0px_#FF7A3D] font-pixel text-xl font-black tracking-wider group-hover:translate-x-0.5 group-hover:translate-y-0.5 transition-transform">
-              🕹️ BDFAB
-            </div>
-            <div className="text-xs text-[#00E5FF] font-bold tracking-wider uppercase mt-2 font-pixel">
-              Digital Fabrication Platform
+              👾 bdfab
             </div>
           </Link>
           <p className="text-xs text-gray-300 leading-relaxed font-sans font-medium">
-            Bangladesh Fabrication (BDFAB) delivers high-precision 3D printing, custom STL quoting, prototype manufacturing, and B2B industrial engineering solutions.
+            bdfab delivers high-precision 3D printing, custom STL quoting, prototype manufacturing, and industrial engineering solutions.
           </p>
           <div className="flex space-x-3 pt-2">
             {[
@@ -116,7 +113,7 @@ export default function Footer() {
       {/* Bottom Arcade Bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 pt-6 border-t-2 border-[#5C3B28] flex flex-col sm:flex-row justify-between items-center text-xs text-gray-400 gap-4 font-sans font-medium">
         <p className="text-center sm:text-left">
-          &copy; {currentYear} Bangladesh Fabrication (BDFAB). All rights reserved.
+          &copy; {currentYear} bdfab. All rights reserved.
         </p>
         <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
           <Link href="/terms" className="hover:text-[#FFB84D] py-1">Terms of Service</Link>

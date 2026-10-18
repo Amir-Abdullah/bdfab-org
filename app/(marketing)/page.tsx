@@ -47,7 +47,7 @@ export default function HomePage() {
               
               <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 bg-[#FFB84D] text-[#1C1410] border-2 border-[var(--border-main)] shadow-[3px_3px_0px_var(--shadow-color)] text-xs font-pixel font-bold uppercase tracking-wider">
                 <Zap className="w-4 h-4 text-[#FF7A3D]" />
-                <span>BANGLADESH DIGITAL FABRICATION PLATFORM</span>
+                <span>bdfab • DIGITAL FABRICATION PLATFORM</span>
               </div>
               
               <h1 className="font-pixel font-bold text-3xl sm:text-5xl lg:text-6xl text-[var(--text-primary)] leading-[1.15] tracking-tight uppercase">

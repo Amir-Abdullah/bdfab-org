@@ -124,6 +124,18 @@ export default function CustomerDashboardLayout({
                 </Link>
               );
             })}
+
+            {(user.role === 'ADMIN' || user.role === 'SUPER_ADMIN') && (
+              <div className="pt-2">
+                <Link
+                  href="/admin"
+                  className="flex items-center justify-between p-2.5 bg-orange-500/15 border-2 border-[#FF7A3D] text-[#FF7A3D] font-bold text-xs uppercase tracking-wider hover:bg-[#FF7A3D] hover:text-white transition-all shadow-[2px_2px_0px_var(--shadow-color)]"
+                >
+                  <span>⚡ Admin Central</span>
+                  <span className="text-[10px]">▶</span>
+                </Link>
+              </div>
+            )}
           </nav>
         </div>
 

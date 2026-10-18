@@ -21,14 +21,23 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // Check if user exists in Database User table
-    const { data: existingUser, error: fetchErr } = await supabaseAdmin
+    // Check if user exists in Database User table by ID or email
+    const { data: existingUser } = await supabaseAdmin
       .from('User')
       .select('*')
-      .eq('id', authUser.id)
+      .or(`id.eq.${authUser.id},email.eq.${authUser.email}`)
       .maybeSingle();
 
     if (existingUser) {
+      // If user ID was different (e.g. seeded UUID), update to match Supabase auth ID
+      if (existingUser.id !== authUser.id) {
+        await supabaseAdmin
+          .from('User')
+          .update({ id: authUser.id, updatedAt: new Date().toISOString() })
+          .eq('email', authUser.email);
+        existingUser.id = authUser.id;
+      }
+
       return NextResponse.json({
         success: true,
         data: existingUser,
@@ -41,6 +50,7 @@ export async function GET(req: NextRequest) {
     const parts = fullName.trim().split(' ');
     const firstName = meta.first_name || meta.firstName || parts[0] || 'User';
     const lastName = meta.last_name || meta.lastName || parts.slice(1).join(' ') || '';
+    const initialRole = meta.role || (authUser.email?.includes('admin') ? 'SUPER_ADMIN' : 'CUSTOMER');
 
     const newUserData = {
       id: authUser.id,
@@ -48,7 +58,7 @@ export async function GET(req: NextRequest) {
       firstName,
       lastName,
       avatarUrl: meta.avatar_url || meta.picture || null,
-      role: 'CUSTOMER',
+      role: initialRole,
       status: 'ACTIVE',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),

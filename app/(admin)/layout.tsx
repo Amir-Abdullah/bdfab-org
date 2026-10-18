@@ -213,8 +213,17 @@ export default function AdminLayout({
                 </Link>
               );
             })}
-          </nav>
 
+            <div className="pt-2">
+              <Link
+                href="/"
+                className="flex items-center justify-between p-2.5 bg-white/5 border-2 border-white/20 text-gray-300 font-bold text-xs uppercase tracking-wider hover:bg-white/10 hover:text-white transition-all"
+              >
+                <span>🛒 View Storefront</span>
+                <span className="text-[10px]">↗</span>
+              </Link>
+            </div>
+          </nav>
         </div>
 
         {/* User Badge At Bottom */}

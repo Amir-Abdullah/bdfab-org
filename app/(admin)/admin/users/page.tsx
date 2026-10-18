@@ -7,7 +7,7 @@ import apiClient from '@/lib/api-client';
 
 const MOCK_ADMIN_USERS = [
   { id: '4b59138e-dc02-467c-89f1-66e2f7605b88', firstName: 'A. S. M. Amir', lastName: 'Abdullah', email: 'asm.amir.abdullah@g.bracu.ac.bd', phone: '01700000001', role: 'SUPER_ADMIN', status: 'ACTIVE' },
-  { id: '6a03832c-e2b7-46ad-b1d4-b44c78f00b7b', firstName: 'Amir', lastName: 'Abdullah', email: 'abdullahamir142@gmail.com', phone: '01700000002', role: 'CUSTOMER', status: 'ACTIVE' },
+  { id: '6a03832c-e2b7-46ad-b1d4-b44c78f00b7b', firstName: 'Amir', lastName: 'Abdullah', email: 'abdullahamir142@gmail.com', phone: '01700000002', role: 'SUPER_ADMIN', status: 'ACTIVE' },
   { id: 'aaaaaaaa-0000-0000-0000-000000000001', firstName: 'Rafiq', lastName: 'Admin', email: 'admin@bdfab.com', phone: '01700000003', role: 'SUPER_ADMIN', status: 'ACTIVE' },
   { id: 'aaaaaaaa-0000-0000-0000-000000000002', firstName: 'Nusrat', lastName: 'Manager', email: 'manager@bdfab.com', phone: '01700000004', role: 'ADMIN', status: 'ACTIVE' },
   { id: 'cccccccc-0000-0000-0000-000000000001', firstName: 'Imtiaz', lastName: 'Rezwan', email: 'imtiaz@example.com', phone: '01712345678', role: 'CUSTOMER', status: 'ACTIVE' },

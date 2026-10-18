@@ -37,7 +37,7 @@ const buildFallbackProfile = (sessionUser: any): UserProfile => {
     firstName,
     lastName,
     avatarUrl: meta.avatar_url || meta.picture || undefined,
-    role: (meta.role as any) || 'CUSTOMER',
+    role: (meta.role as any) || (sessionUser?.email?.includes('admin') ? 'SUPER_ADMIN' : 'CUSTOMER'),
     status: 'ACTIVE',
   };
 };

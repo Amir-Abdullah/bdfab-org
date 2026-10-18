@@ -4,9 +4,9 @@ import AuthInitializer from '@/components/auth-initializer';
 import QueryProvider from '@/components/query-provider';
 
 export const metadata: Metadata = {
-  title: 'BDFAB - 8-Bit Digital Fabrication Platform',
-  description: 'Bangladesh Digital Manufacturing & 3D Printing Platform in Retro Pixel Art Aesthetic. Offering 3D printing products e-commerce, custom 3D printing ordering and quoting, idea-to-prototype workspace, and B2B industrial solutions.',
-  keywords: ['3D Printing', 'Fabrication', 'Prototyping', 'Bangladesh', 'Manufacturing', 'Pixel Art E-Commerce', 'STL Printing', 'B2B Industrial Solutions'],
+  title: 'bdfab - 3D Printing & Digital Manufacturing Platform',
+  description: 'bdfab is a digital manufacturing platform with instant 3D print quoting, high-precision prototyping, 3D printing supplies, and custom production in retro pixel aesthetic.',
+  keywords: ['3D Printing', 'bdfab', 'Fabrication', 'Prototyping', 'Manufacturing', 'Pixel Art E-Commerce', 'STL Printing', 'Custom Parts'],
 };
 
 export default function RootLayout({

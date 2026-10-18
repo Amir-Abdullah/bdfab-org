@@ -66,10 +66,10 @@ export default function AboutPage() {
               </span> Prototyping
             </h1>
             <p className="text-[var(--text-secondary)] font-sans text-sm sm:text-base leading-relaxed">
-              Founded in 2021, Bangladesh Fabrication (BDFAB) was born out of a simple, audacious goal: to democratize advanced physical manufacturing. In a fast-evolving digital economy, innovators, students, and engineers in Dhaka faced weeks of shipping delays just to test custom design iterations. 
+              Founded in 2021, bdfab was born out of a simple, audacious goal: to democratize advanced physical manufacturing. In a fast-evolving digital economy, innovators, students, and engineers in Dhaka faced weeks of shipping delays just to test custom design iterations. 
             </p>
             <p className="text-[var(--text-secondary)] font-sans text-sm sm:text-base leading-relaxed">
-              Today, BDFAB operates Dhaka’s premier interactive manufacturing laboratory, offering instantaneous cloud-based pricing quotients, professional slicing assessments, and lightning-fast local shipping. We bring blueprints to physical life within 24 hours.
+              Today, bdfab operates Dhaka’s premier interactive manufacturing laboratory, offering instantaneous cloud-based pricing quotients, professional slicing assessments, and lightning-fast local shipping. We bring blueprints to physical life within 24 hours.
             </p>
           </motion.div>
           <motion.div 

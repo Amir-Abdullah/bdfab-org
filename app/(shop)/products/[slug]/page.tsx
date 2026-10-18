@@ -472,7 +472,7 @@ export default function ProductDetailPage() {
             <div className="flex flex-col items-center gap-1">
               <Hammer className="w-4 h-4 text-[#FF7A3D]" />
               <span className="font-bold text-[var(--text-primary)]">Pro Fabricators</span>
-              <span>Made in Bangladesh</span>
+              <span>bdfab Certified</span>
             </div>
           </div>
         </div>
