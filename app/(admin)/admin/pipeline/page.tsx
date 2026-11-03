@@ -284,9 +284,9 @@ export default function AdminModelPipelinePage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {models.map((m) => (
+          {models.map((m, idx) => (
             <div
-              key={`${m.sourceProvider}-${m.sourceModelId}`}
+              key={`${m.sourceProvider}-${m.sourceModelId}-${idx}`}
               className="pixel-box pixel-box-hover p-4 bg-[var(--bg-surface)] flex flex-col justify-between space-y-4"
             >
               <div className="space-y-3">
