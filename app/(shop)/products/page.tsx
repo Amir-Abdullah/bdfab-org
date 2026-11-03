@@ -40,6 +40,8 @@ export default function ProductsPage() {
   const [maxPrice, setMaxPrice] = useState<string>('');
   const [selectedRating, setSelectedRating] = useState<number | null>(null);
   const [sortBy, setSortBy] = useState<string>('default');
+  const [brands, setBrands] = useState<any[]>([]);
+  const [selectedBrand, setSelectedBrand] = useState<string>('all');
 
   // Success indicator for adding to cart
   const [addedItemName, setAddedItemName] = useState<string | null>(null);
@@ -71,6 +73,7 @@ export default function ProductsPage() {
     setLoading(true);
     try {
       const params = new URLSearchParams();
+      if (selectedBrand !== 'all') params.append('brandId', selectedBrand);
       if (selectedCategories.length > 0) params.append('category', selectedCategories.join(','));
       if (selectedMaterials.length > 0) params.append('materials', selectedMaterials.join(','));
       if (minPrice) params.append('minPrice', minPrice);
@@ -101,6 +104,11 @@ export default function ProductsPage() {
           variants: item.variants || [],
           reviews: item.reviews || [],
           featured: Boolean(item.isFeatured || item.featured),
+          brandName: item.brand?.name,
+          brandSlug: item.brand?.slug,
+          sourceProvider: item.sourceProvider,
+          sourceAuthor: item.sourceAuthor,
+          sourceLicense: item.sourceLicense,
         }));
         setProducts(formatted);
       }
@@ -109,7 +117,7 @@ export default function ProductsPage() {
     } finally {
       setLoading(false);
     }
-  }, [selectedCategories, selectedMaterials, minPrice, maxPrice, selectedRating, sortBy]);
+  }, [selectedBrand, selectedCategories, selectedMaterials, minPrice, maxPrice, selectedRating, sortBy]);
 
   useEffect(() => {
     fetchProducts();
@@ -202,6 +210,47 @@ export default function ProductsPage() {
                 <X className="w-4 h-4" />
               </button>
             )}
+          </div>
+        </div>
+
+
+        {/* TOP BRAND SWITCHER (In-House Brands) */}
+        <div className="max-w-7xl mx-auto mt-4 pt-4 border-t border-[var(--border-main)]">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[10px] font-pixel font-bold uppercase tracking-wider text-[#FF7A3D]">
+              SELECT BRAND LINE:
+            </span>
+            {selectedBrand !== 'all' && (
+              <span className="text-[11px] font-sans text-[var(--text-muted)]">
+                Filtering by brand ecosystem
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-2">
+            <button
+              onClick={() => setSelectedBrand('all')}
+              className={`px-4 py-2 text-xs font-pixel uppercase whitespace-nowrap border-3 transition-all cursor-pointer ${
+                selectedBrand === 'all'
+                  ? 'bg-[#1C1410] text-[#FFB84D] border-[var(--border-main)] shadow-[3px_3px_0px_#FFB84D] translate-x-0.5 translate-y-0.5 font-black'
+                  : 'bg-[var(--bg-surface-warm)] text-[var(--text-secondary)] border-[var(--border-main)] hover:border-[#FF7A3D]'
+              }`}
+            >
+              🌐 ALL BRANDS
+            </button>
+            {brands.map((b) => (
+              <button
+                key={b.id}
+                onClick={() => setSelectedBrand(b.id)}
+                className={`px-4 py-2 text-xs font-pixel uppercase whitespace-nowrap border-3 transition-all cursor-pointer inline-flex items-center gap-2 ${
+                  selectedBrand === b.id
+                    ? 'bg-[#FF7A3D] text-[#1C1410] border-[var(--border-main)] shadow-[3px_3px_0px_var(--shadow-color)] translate-x-0.5 translate-y-0.5 font-black'
+                    : 'bg-[var(--bg-surface-warm)] text-[var(--text-primary)] border-[var(--border-main)] hover:border-[#FF7A3D]'
+                }`}
+              >
+                <span>{b.slug === 'pet-accessories' ? '🐾' : b.slug === 'hydroponic-towers' ? '🌱' : '⚙️'}</span>
+                <span>{b.name}</span>
+              </button>
+            ))}
           </div>
         </div>
 

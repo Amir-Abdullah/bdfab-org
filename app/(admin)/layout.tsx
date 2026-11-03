@@ -26,6 +26,7 @@ const ADMIN_LINKS = [
   { name: 'Custom Quotations', href: '/admin/quotations', icon: FileCheck2 },
   { name: 'Orders Management', href: '/admin/orders', icon: Package },
   { name: 'Live Print Tracking', href: '/admin/print-tracking', icon: Compass },
+  { name: 'Model Sourcing Pipeline', href: '/admin/pipeline', icon: Compass },
   { name: 'Product Inventory', href: '/admin/products', icon: Layers },
   { name: 'Categories Manager', href: '/admin/categories', icon: FolderTree },
   { name: 'Brands / Producers', href: '/admin/brands', icon: Tag },

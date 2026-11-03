@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { ShoppingBag, Printer, Compass, Layers, ShieldCheck, Flame, ArrowRight } from 'lucide-react';
+import { ShoppingBag, Printer, Compass, Layers, ShieldCheck, Flame, ArrowRight, FolderGit2 } from 'lucide-react';
 import Link from 'next/link';
 
 const pillars = [
@@ -49,6 +49,8 @@ const pillars = [
     ],
     cta: 'Connect with a Designer',
     href: '/contact',
+    portfolioCta: 'View Past Prototypes',
+    portfolioHref: '/services/portfolio?category=prototype',
   },
   {
     id: 'b2b-solutions',
@@ -64,6 +66,8 @@ const pillars = [
     ],
     cta: 'Submit Corporate Request',
     href: '/contact',
+    portfolioCta: 'View B2B Projects',
+    portfolioHref: '/services/portfolio?category=b2b',
   },
 ];
 
@@ -129,14 +133,23 @@ export default function ServicesPage() {
                     </div>
                   </div>
 
-                  <div>
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
                     <Link
                       href={p.href}
-                      className="pixel-btn text-xs font-bold py-2.5 px-5 inline-flex items-center gap-2"
+                      className="pixel-btn text-xs font-bold py-2.5 px-4 inline-flex items-center gap-2"
                     >
                       <span>{p.cta}</span>
                       <ArrowRight className="w-4 h-4" />
                     </Link>
+                    {(p as any).portfolioHref && (
+                      <Link
+                        href={(p as any).portfolioHref}
+                        className="pixel-btn-outline text-xs font-bold py-2.5 px-4 inline-flex items-center gap-2 bg-[var(--bg-surface-warm)] text-[var(--text-primary)] hover:border-[#FF7A3D] transition-colors"
+                      >
+                        <FolderGit2 className="w-4 h-4 text-[#FF7A3D]" />
+                        <span>{(p as any).portfolioCta}</span>
+                      </Link>
+                    )}
                   </div>
                 </div>
 
