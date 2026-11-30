@@ -14,11 +14,13 @@ import {
   User, 
   LogOut,
   Menu,
-  X 
+  X,
+  Sparkles,
 } from 'lucide-react';
 
 const SIDEBAR_LINKS = [
   { name: 'Overview', href: '/dashboard', icon: LayoutDashboard },
+  { name: 'Partner / Maker Roles', href: '/dashboard/apply', icon: Sparkles },
   { name: 'My Orders', href: '/dashboard/orders', icon: Package },
   { name: 'My Uploads & Quotes', href: '/dashboard/uploads', icon: Upload },
   { name: 'Wishlist', href: '/dashboard/wishlist', icon: Heart },

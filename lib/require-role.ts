@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 
-type Role = 'SUPER_ADMIN' | 'ADMIN' | 'CUSTOMER';
+type Role = 'SUPER_ADMIN' | 'ADMIN' | 'CUSTOMER' | 'B2B_CLIENT' | 'COMMUNITY_MEMBER';
 
 export interface AuthorizedUser {
   id: string;

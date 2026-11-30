@@ -10,7 +10,7 @@ export interface UserProfile {
   lastName: string;
   phone?: string;
   avatarUrl?: string;
-  role: 'CUSTOMER' | 'ADMIN' | 'SUPER_ADMIN';
+  role: 'CUSTOMER' | 'ADMIN' | 'SUPER_ADMIN' | 'B2B_CLIENT' | 'COMMUNITY_MEMBER';
   status: 'ACTIVE' | 'INACTIVE' | 'BANNED';
 }
 

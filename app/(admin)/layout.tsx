@@ -19,10 +19,12 @@ import {
   LogOut,
   Menu,
   X,
+  ShieldCheck,
 } from 'lucide-react';
 
 const ADMIN_LINKS = [
   { name: 'Dashboard Overview', href: '/admin', icon: LayoutDashboard },
+  { name: 'Role Applications', href: '/admin/role-applications', icon: ShieldCheck },
   { name: 'Custom Quotations', href: '/admin/quotations', icon: FileCheck2 },
   { name: 'Orders Management', href: '/admin/orders', icon: Package },
   { name: 'Live Print Tracking', href: '/admin/print-tracking', icon: Compass },

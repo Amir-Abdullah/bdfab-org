@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ShoppingCart, Menu, X, Cpu, ShieldCheck, User, LogOut, ChevronDown, Package } from 'lucide-react';
+import { ShoppingCart, Menu, X, Cpu, ShieldCheck, User, LogOut, ChevronDown, Package, Building2, Sparkles } from 'lucide-react';
 import { useState, useRef, useEffect, useSyncExternalStore } from 'react';
 import { useCartStore } from '@/store/cart-store';
 import { useAuthStore } from '@/store/auth-store';
@@ -159,6 +159,42 @@ export default function Navbar() {
                     >
                       <ShieldCheck className="w-4 h-4 text-amber-500" />
                       <span>⚡ Admin Portal</span>
+                    </Link>
+                  )}
+
+                  {/* B2B Wholesale Portal Link */}
+                  {(user.role === 'B2B_CLIENT' || isAdmin) && (
+                    <Link
+                      href="/b2b"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="flex items-center gap-2 p-2 rounded text-xs font-bold bg-orange-500/10 text-orange-600 dark:text-orange-400 hover:bg-orange-500 hover:text-white transition-colors border border-orange-500/30 mb-1"
+                    >
+                      <Building2 className="w-4 h-4 text-[#FF7A3D]" />
+                      <span>💼 B2B Wholesale Portal</span>
+                    </Link>
+                  )}
+
+                  {/* Community Maker Hub Link */}
+                  {(user.role === 'COMMUNITY_MEMBER' || isAdmin) && (
+                    <Link
+                      href="/community"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="flex items-center gap-2 p-2 rounded text-xs font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600 hover:text-white transition-colors border border-indigo-500/30 mb-1"
+                    >
+                      <Sparkles className="w-4 h-4 text-indigo-500" />
+                      <span>🚀 Community Maker Hub</span>
+                    </Link>
+                  )}
+
+                  {/* Role Upgrade Link */}
+                  {user.role === 'CUSTOMER' && (
+                    <Link
+                      href="/dashboard/apply"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="flex items-center gap-2 p-2 rounded text-xs font-semibold text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 transition-colors mb-1"
+                    >
+                      <Sparkles className="w-4 h-4 text-amber-500" />
+                      <span>✨ Upgrade to B2B / Maker</span>
                     </Link>
                   )}
 

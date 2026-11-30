@@ -13,14 +13,18 @@ export async function middleware(request: NextRequest) {
 
   const protectedRoutes = ['/dashboard', '/checkout'];
   const adminRoutes = ['/admin'];
+  const b2bRoutes = ['/b2b'];
+  const communityRoutes = ['/community'];
   const authRoutes = ['/login', '/register', '/forgot-password'];
 
   const isProtected = protectedRoutes.some(route => pathname.startsWith(route));
   const isAdmin = adminRoutes.some(route => pathname.startsWith(route));
+  const isB2b = b2bRoutes.some(route => pathname.startsWith(route));
+  const isCommunity = communityRoutes.some(route => pathname.startsWith(route));
   const isAuthRoute = authRoutes.some(route => pathname.startsWith(route));
 
   // Fast path: Skip all remote session checks for public routes to eliminate in-tab navigation hangs
-  const isPublicRoute = !isProtected && !isAdmin && !isAuthRoute;
+  const isPublicRoute = !isProtected && !isAdmin && !isB2b && !isCommunity && !isAuthRoute;
   if (isPublicRoute) {
     return response;
   }
@@ -88,6 +92,32 @@ export async function middleware(request: NextRequest) {
     if (userRole !== 'ADMIN' && userRole !== 'SUPER_ADMIN') {
       console.log(`[Middleware] Denied non-admin user (${userRole}) access to ${pathname}, redirecting to /dashboard`);
       return NextResponse.redirect(new URL('/dashboard', request.url));
+    }
+  }
+
+  if (isB2b) {
+    if (!session) {
+      const redirectUrl = new URL('/login', request.url);
+      redirectUrl.searchParams.set('redirect', pathname);
+      return NextResponse.redirect(redirectUrl);
+    }
+    const userRole = session.user?.user_metadata?.role || session.user?.role || bdfabRoleCookie;
+    if (!['B2B_CLIENT', 'ADMIN', 'SUPER_ADMIN'].includes(userRole)) {
+      console.log(`[Middleware] Non-B2B user (${userRole}) attempting to access ${pathname}, redirecting to /dashboard/apply?target=b2b`);
+      return NextResponse.redirect(new URL('/dashboard/apply?target=b2b', request.url));
+    }
+  }
+
+  if (isCommunity) {
+    if (!session) {
+      const redirectUrl = new URL('/login', request.url);
+      redirectUrl.searchParams.set('redirect', pathname);
+      return NextResponse.redirect(redirectUrl);
+    }
+    const userRole = session.user?.user_metadata?.role || session.user?.role || bdfabRoleCookie;
+    if (!['COMMUNITY_MEMBER', 'ADMIN', 'SUPER_ADMIN'].includes(userRole)) {
+      console.log(`[Middleware] Non-community user (${userRole}) attempting to access ${pathname}, redirecting to /dashboard/apply?target=community`);
+      return NextResponse.redirect(new URL('/dashboard/apply?target=community', request.url));
     }
   }
 

@@ -114,6 +114,7 @@ export default function AdminProductsPage() {
   const [formWeight, setFormWeight] = useState('');
   const [formIsFeatured, setFormIsFeatured] = useState(false);
   const [formStatus, setFormStatus] = useState('DRAFT');
+  const [formVisibility, setFormVisibility] = useState('PUBLIC');
   const [formSeoTitle, setFormSeoTitle] = useState('');
   const [formSeoDesc, setFormSeoDesc] = useState('');
 
@@ -212,6 +213,7 @@ export default function AdminProductsPage() {
     setFormWeight('');
     setFormIsFeatured(false);
     setFormStatus('DRAFT');
+    setFormVisibility('PUBLIC');
     setFormSeoTitle('');
     setFormSeoDesc('');
     setVariants([]);
@@ -237,6 +239,7 @@ export default function AdminProductsPage() {
     setFormWeight(product.weight || '');
     setFormIsFeatured(product.isFeatured || false);
     setFormStatus(product.status || 'DRAFT');
+    setFormVisibility(product.visibility || 'PUBLIC');
     setFormSeoTitle(product.seoTitle || `${product.title} - BDFAB Dhaka`);
     setFormSeoDesc(product.seoDescription || '');
     setVariants(product.variants || []);
@@ -278,6 +281,7 @@ export default function AdminProductsPage() {
       weight: formWeight ? Number(formWeight) : undefined,
       isFeatured: formIsFeatured,
       status: formStatus,
+      visibility: formVisibility,
       seoTitle: formSeoTitle,
       seoDescription: formSeoDesc,
     };
@@ -459,6 +463,7 @@ export default function AdminProductsPage() {
                   <th className="p-5 text-left">Category</th>
                   <th className="p-5 text-right">Base Price BDT</th>
                   <th className="p-5 text-center">Catalog Status</th>
+                  <th className="p-5 text-center">Visibility</th>
                   <th className="p-5 text-right">Actions</th>
                 </tr>
               </thead>
@@ -483,6 +488,15 @@ export default function AdminProductsPage() {
                     <td className="p-5 text-gray-300 font-medium">{p.category || 'Uncategorized'}</td>
                     <td className="p-5 text-right font-mono font-black text-[#FFF7F0]">{p.basePrice?.toFixed(2) || '0.00'}</td>
                     <td className="p-5 text-center">{getStatusBadge(p.status)}</td>
+                    <td className="p-5 text-center">
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase ${
+                        p.visibility === 'B2B_ONLY' ? 'bg-orange-950/60 text-orange-400 border border-orange-500/30' :
+                        p.visibility === 'MEMBERS' ? 'bg-indigo-950/60 text-indigo-400 border border-indigo-500/30' :
+                        'bg-emerald-950/60 text-emerald-400 border border-emerald-500/30'
+                      }`}>
+                        {p.visibility || 'PUBLIC'}
+                      </span>
+                    </td>
                     <td className="p-5">
                       <div className="flex gap-2 justify-end">
                         <button
@@ -716,6 +730,19 @@ export default function AdminProductsPage() {
                       <option value="DRAFT">DRAFT</option>
                       <option value="ACTIVE">ACTIVE</option>
                       <option value="ARCHIVED">ARCHIVED</option>
+                    </select>
+                  </div>
+
+                  <div className="flex flex-col">
+                    <label className="text-[9px] font-bold uppercase text-gray-500 mb-1">Catalog Visibility</label>
+                    <select
+                      value={formVisibility}
+                      onChange={(e) => setFormVisibility(e.target.value)}
+                      className="bg-[#1C1410] border border-[rgba(255,122,61,0.1)] text-xs p-1.5 rounded-lg text-white"
+                    >
+                      <option value="PUBLIC">PUBLIC (Guests & Customers)</option>
+                      <option value="MEMBERS">MEMBERS (Community & B2B)</option>
+                      <option value="B2B_ONLY">B2B ONLY (Wholesale Only)</option>
                     </select>
                   </div>
 
