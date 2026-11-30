@@ -80,9 +80,9 @@ const MOCK_PRODUCTS = [
 ];
 
 export default function AdminProductsPage() {
-  const [products, setProducts] = useState<any[]>(MOCK_PRODUCTS);
-  const [categories, setCategories] = useState(MOCK_CATEGORIES);
-  const [brands, setBrands] = useState(MOCK_BRANDS);
+  const [products, setProducts] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [brands, setBrands] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Search filter
@@ -123,28 +123,29 @@ export default function AdminProductsPage() {
   // Local drag images state
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
 
-  // Fetch initial arrays
+  // Fetch initial arrays in parallel
   const fetchAllData = async () => {
     setLoading(true);
     try {
-      // Products fetch
-      const resP = await apiClient.get('/products');
-      if (resP.data?.success && resP.data.data) {
-        setProducts(resP.data.data);
+      const [resP, resC, resB] = await Promise.allSettled([
+        apiClient.get('/products'),
+        apiClient.get('/categories'),
+        apiClient.get('/brands'),
+      ]);
+      if (resP.status === 'fulfilled' && resP.value.data?.success && resP.value.data.data) {
+        setProducts(resP.value.data.data);
+      } else if (resP.status === 'fulfilled' && Array.isArray(resP.value.data?.data)) {
+        setProducts(resP.value.data.data);
       }
-      // Categories fetch
-      const resC = await apiClient.get('/categories');
-      if (resC.data?.success && resC.data.data) {
-        setCategories(resC.data.data);
+      if (resC.status === 'fulfilled' && resC.value.data?.data) {
+        setCategories(resC.value.data.data);
       }
-      // Brands fetch
-      const resB = await apiClient.get('/brands');
-      if (resB.data?.success && resB.data.data) {
-        setBrands(resB.data.data);
+      if (resB.status === 'fulfilled' && resB.value.data?.data) {
+        setBrands(resB.value.data.data);
       }
     } catch (e) {
       console.log('API endpoints unavailable. Standing by in memory client mode.');
-      setProducts(MOCK_PRODUCTS);
+      setProducts([]);
     } finally {
       setLoading(false);
     }

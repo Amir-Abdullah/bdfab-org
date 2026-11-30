@@ -102,6 +102,11 @@ export interface CartItem {
     infill?: number;
     resolution?: string;
     estimatedWeightG?: number;
+    estimatedTotalBdt?: number;
+    tokenDepositBdt?: number;
+    remainingBalanceBdt?: number;
+    isTokenDeposit?: boolean;
+    priorityOrder?: boolean;
     uploadId?: string;
     quotationId?: string;
     dimensions?: { x: number; y: number; z: number };

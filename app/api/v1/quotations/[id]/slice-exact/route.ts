@@ -32,7 +32,7 @@ export async function POST(
       .eq('id', id);
 
     const slicerUrl = process.env.SLICER_SERVICE_URL;
-    const slicerSecret = process.env.SLICER_SECRET || 'bdfab-slicer-secret-key-2026';
+    const slicerSecret = process.env.SLICER_SECRET || '';
     const stlUrl = quotation.upload?.storagePath;
 
     if (slicerUrl && stlUrl) {

@@ -13,10 +13,14 @@ const getBaseURL = () => {
 
 const apiClient = axios.create({
   baseURL: getBaseURL(),
+  timeout: 12000,
   headers: {
     'Content-Type': 'application/json',
   },
 });
+
+let cachedSessionToken: string | null = null;
+let cachedSessionCheckedAt = 0;
 
 // Auto-attach JWT token to every request safely with debug logging
 apiClient.interceptors.request.use(async (config) => {
@@ -41,8 +45,23 @@ apiClient.interceptors.request.use(async (config) => {
     }
 
     if (!sessionToken) {
-      const { data } = await supabase.auth.getSession();
-      sessionToken = data?.session?.access_token || null;
+      const now = Date.now();
+      if (cachedSessionCheckedAt && now - cachedSessionCheckedAt < 10000) {
+        sessionToken = cachedSessionToken;
+      } else {
+        try {
+          const sessionPromise = supabase.auth.getSession();
+          const timeoutPromise = new Promise<{ data: { session: null } }>((resolve) =>
+            setTimeout(() => resolve({ data: { session: null } }), 400)
+          );
+          const { data } = await Promise.race([sessionPromise, timeoutPromise]);
+          sessionToken = data?.session?.access_token || null;
+          cachedSessionToken = sessionToken;
+          cachedSessionCheckedAt = Date.now();
+        } catch {
+          sessionToken = null;
+        }
+      }
     }
 
     if (sessionToken) {

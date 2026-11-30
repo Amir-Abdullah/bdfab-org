@@ -268,8 +268,8 @@ export default function CustomerDashboardPage() {
                 </Link>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
+              <div className="overflow-x-auto w-full">
+                <table className="w-full min-w-[550px] text-left border-collapse">
                   <thead>
                     <tr className="border-b-2 border-[var(--border-soft)] text-[10px] font-extrabold uppercase text-[var(--text-muted)] tracking-wider">
                       <th className="pb-3 text-left">Order #</th>

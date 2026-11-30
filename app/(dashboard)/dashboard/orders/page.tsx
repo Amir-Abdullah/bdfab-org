@@ -139,8 +139,8 @@ export default function MyOrdersPage() {
         </div>
       ) : (
         <div className="pixel-box overflow-hidden bg-[var(--bg-surface)]">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+          <div className="overflow-x-auto w-full">
+            <table className="w-full min-w-[650px] text-left border-collapse">
               <thead>
                 <tr className="border-b-2 border-[var(--border-soft)] text-[10px] font-extrabold uppercase text-[var(--text-muted)] tracking-wider">
                   <th className="p-4 sm:p-5 text-left">Order Number</th>

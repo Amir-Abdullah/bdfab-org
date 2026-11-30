@@ -37,7 +37,8 @@ const buildFallbackProfile = (sessionUser: any): UserProfile => {
     firstName,
     lastName,
     avatarUrl: meta.avatar_url || meta.picture || undefined,
-    role: (meta.role as any) || (sessionUser?.email?.includes('admin') ? 'SUPER_ADMIN' : 'CUSTOMER'),
+    // Never trust user-editable metadata or the email for privileges; the server profile is authoritative.
+    role: 'CUSTOMER',
     status: 'ACTIVE',
   };
 };

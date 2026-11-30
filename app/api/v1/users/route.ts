@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
+import { requireRole, isErrorResponse } from '@/lib/require-role';
 
 export async function GET(req: NextRequest) {
+  const auth = await requireRole(req, ['ADMIN', 'SUPER_ADMIN']);
+  if (isErrorResponse(auth)) return auth;
+
   try {
     const { searchParams } = new URL(req.url);
-    const search = searchParams.get('search');
+    // Strip characters that have meaning in PostgREST `or()` filter syntax.
+    const search = searchParams.get('search')?.replace(/[,()%*\\]/g, ' ').trim() || null;
     const role = searchParams.get('role');
 
     let query = supabaseAdmin

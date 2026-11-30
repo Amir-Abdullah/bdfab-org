@@ -64,6 +64,9 @@ export interface PriceEstimate {
   subtotalBdt: number;
   unitPriceBdt: number;
   totalPriceBdt: number;
+  depositRequiredAmount: number; // 25% token confirmation deposit
+  remainingBalanceAmount: number; // 75% final balance
+  tokenDepositBdt?: number; // alias for UI compatibility
   estimatedWeightG: number;
   estimatedDays: number;
   isEstimated: boolean; // Flag explicitly marking client estimate
@@ -74,6 +77,111 @@ export interface PriceEstimate {
     resolutionAdjustment: number;
     priorityAdjustment: number;
     quantityTotal: number;
+    depositRequiredAmount?: number;
+    remainingBalanceAmount?: number;
+  };
+}
+
+export interface PrintPricingConfigDto {
+  id: string;
+  materialRates: {
+    PLA: number; // BDT per gram (e.g. 4.0)
+    ABS: number; // BDT per gram (e.g. 5.5)
+    TPU: number; // BDT per gram (e.g. 8.0)
+    [key: string]: number;
+  };
+  materialRatePLA?: number;
+  materialRateABS?: number;
+  materialRateTPU?: number;
+  machineRateHourly: number; // BDT per hour (e.g. 80.0)
+  electricityRateHourly: number; // BDT per hour (e.g. 15.0)
+  laborRateHourly: number; // BDT per hour (e.g. 120.0)
+  postProcessingFlatFee: number; // BDT flat (e.g. 100.0)
+  minOrderAmount: number; // BDT (e.g. 150.0)
+  depositPercentage: number; // 25
+  isActive?: boolean;
+  updatedAt?: string;
+}
+
+export interface CustomPrintQuotationPrice {
+  materialCost: number;
+  machineCost: number;
+  electricityCost: number;
+  laborCost: number;
+  postProcessingCost: number;
+  totalEstimatedPrice: number;
+  depositRequiredAmount: number; // exactly 25% of total
+  remainingBalanceAmount: number; // exactly 75% of total
+}
+
+export const DEFAULT_PRICING_CONFIG: PrintPricingConfigDto = {
+  id: 'cfg_default_2026',
+  materialRates: {
+    PLA: 4.0,
+    ABS: 5.5,
+    TPU: 8.0,
+  },
+  machineRateHourly: 80.0,
+  electricityRateHourly: 15.0,
+  laborRateHourly: 120.0,
+  postProcessingFlatFee: 100.0,
+  minOrderAmount: 150.0,
+  depositPercentage: 25.0,
+  updatedAt: '2026-11-07T00:00:00.000Z',
+};
+
+/**
+ * Authoritative dynamic quotation pricing calculation formula compliant with PROJECT.md & M6 spec.
+ * Total = (Weight_g * Rate_material) + (Hours * Rate_machine) + (Hours * Rate_electricity) + (LaborHours * Rate_labor) + PostProcessingFee, clamped to Math.max(calculated, minOrderAmount).
+ */
+export function calculateDynamicQuotationPrice(
+  slicerMetrics: { filamentWeightG: number; printTimeSeconds: number },
+  pricingConfig: PrintPricingConfigDto | any,
+  options: { material?: string; laborMinutes?: number } = {}
+): CustomPrintQuotationPrice {
+  const { filamentWeightG, printTimeSeconds } = slicerMetrics;
+  const material = options.material || 'PLA';
+  // Ensure falsy 0 laborMinutes is respected without imposing unwanted labor fee
+  const laborMinutes = options.laborMinutes !== undefined ? options.laborMinutes : 15;
+
+  const matRates = pricingConfig?.materialRates || {
+    PLA: pricingConfig?.materialRatePLA ?? 4.0,
+    ABS: pricingConfig?.materialRateABS ?? 5.5,
+    TPU: pricingConfig?.materialRateTPU ?? 8.0,
+  };
+  const materialRate = matRates[material] || matRates.PLA || 4.0;
+  const materialCost = Number((filamentWeightG * materialRate).toFixed(2));
+
+  const printHours = printTimeSeconds / 3600.0;
+  const machineRate = Number(pricingConfig?.machineRateHourly ?? 80.0);
+  const machineCost = Number((printHours * machineRate).toFixed(2));
+
+  const electricityRate = Number(pricingConfig?.electricityRateHourly ?? 15.0);
+  const electricityCost = Number((printHours * electricityRate).toFixed(2));
+
+  const laborHours = laborMinutes / 60.0;
+  const laborRate = Number(pricingConfig?.laborRateHourly ?? 120.0);
+  const laborCost = Number((laborHours * laborRate).toFixed(2));
+
+  const postProcessingCost = Number((pricingConfig?.postProcessingFlatFee ?? 100.0).toFixed(2));
+
+  const subtotal = materialCost + machineCost + electricityCost + laborCost + postProcessingCost;
+  const minOrder = Number(pricingConfig?.minOrderAmount ?? 150.0);
+  const totalEstimatedPrice = Number(Math.max(subtotal, minOrder).toFixed(2));
+
+  const depositPercentage = Number(pricingConfig?.depositPercentage || 25.0);
+  const depositRequiredAmount = Number(((totalEstimatedPrice * depositPercentage) / 100.0).toFixed(2));
+  const remainingBalanceAmount = Number((totalEstimatedPrice - depositRequiredAmount).toFixed(2));
+
+  return {
+    materialCost,
+    machineCost,
+    electricityCost,
+    laborCost,
+    postProcessingCost,
+    totalEstimatedPrice,
+    depositRequiredAmount,
+    remainingBalanceAmount,
   };
 }
 
@@ -242,6 +350,10 @@ export function calculatePrice(
     estimatedDays = 2;
   }
 
+  const depositPercentage = 25.0;
+  const depositRequiredAmount = Number(((totalPriceBdt * depositPercentage) / 100.0).toFixed(2));
+  const remainingBalanceAmount = Number((totalPriceBdt - depositRequiredAmount).toFixed(2));
+
   return {
     materialCostBdt,
     setupFeeBdt: setupFee,
@@ -252,6 +364,9 @@ export function calculatePrice(
     subtotalBdt,
     unitPriceBdt,
     totalPriceBdt,
+    depositRequiredAmount,
+    remainingBalanceAmount,
+    tokenDepositBdt: depositRequiredAmount,
     estimatedWeightG: weightEstimate.estimatedWeightG,
     estimatedDays,
     isEstimated: true,
@@ -262,6 +377,45 @@ export function calculatePrice(
       resolutionAdjustment: Number(((resFactor - 1) * baseCost).toFixed(2)),
       priorityAdjustment: Number(((priorityFactor - 1) * baseCost * resFactor).toFixed(2)),
       quantityTotal: rawTotalPrice,
+      depositRequiredAmount,
+      remainingBalanceAmount,
     },
   };
 }
+
+export const PRICING_CONFIG_STORAGE_KEY = 'bdfab_custom_pricing_config';
+
+export function getCustomPricingConfig(): Partial<PricingConfig> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const saved = localStorage.getItem(PRICING_CONFIG_STORAGE_KEY);
+    return saved ? JSON.parse(saved) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveCustomPricingConfig(config: Partial<PricingConfig>): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(PRICING_CONFIG_STORAGE_KEY, JSON.stringify(config));
+  } catch {}
+}
+
+export async function fetchActivePricingConfig(): Promise<PrintPricingConfigDto> {
+  if (typeof window !== 'undefined') {
+    try {
+      const response = await fetch('/api/v1/pricing-config');
+      if (response.ok) {
+        const json = await response.json();
+        if (json?.data) {
+          return json.data;
+        }
+      }
+    } catch {
+      // Fallback to local or default configuration
+    }
+  }
+  return DEFAULT_PRICING_CONFIG;
+}
+

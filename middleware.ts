@@ -19,12 +19,9 @@ export async function middleware(request: NextRequest) {
   const isAdmin = adminRoutes.some(route => pathname.startsWith(route));
   const isAuthRoute = authRoutes.some(route => pathname.startsWith(route));
 
-  // Fast path 1: Skip session checks entirely for prefetch requests on public routes.
-  // This avoids running blocking middleware logic on background prefetch requests.
-  const isPrefetch = request.headers.get('x-middleware-prefetch') === '1' || request.headers.get('purpose') === 'prefetch';
+  // Fast path: Skip all remote session checks for public routes to eliminate in-tab navigation hangs
   const isPublicRoute = !isProtected && !isAdmin && !isAuthRoute;
-
-  if (isPublicRoute && isPrefetch) {
+  if (isPublicRoute) {
     return response;
   }
 
@@ -32,35 +29,31 @@ export async function middleware(request: NextRequest) {
   const hasSupabaseCookie = request.cookies.getAll().some(cookie => cookie.name.startsWith('sb-'));
   const bdfabSessionCookie = request.cookies.get('bdfab-session')?.value;
   const bdfabRoleCookie = request.cookies.get('bdfab-role')?.value;
-  const hasAuthCookie = hasSupabaseCookie || bdfabSessionCookie === 'active';
 
   let session: any = null;
 
   if (isSupabaseConfigured && hasSupabaseCookie) {
-    // Only call getSession if we have a Supabase auth cookie AND:
-    // - The route is protected/admin/auth (where we must redirect based on auth status), OR
-    // - The route is public but we want to refresh the active session (only for real/non-prefetch navigations).
-    const shouldCheckSession = !isPublicRoute || !isPrefetch;
-
-    if (shouldCheckSession) {
-      try {
-        const supabase = createServerClient(
-          url,
-          anonKey,
-          { 
-            cookies: { 
-              getAll: () => request.cookies.getAll(), 
-              setAll: (cookies) => cookies.forEach(({ name, value, options }) => response.cookies.set(name, value, options)) 
-            } 
-          }
-        );
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          session = { user };
+    try {
+      const supabase = createServerClient(
+        url,
+        anonKey,
+        { 
+          cookies: { 
+            getAll: () => request.cookies.getAll(), 
+            setAll: (cookies) => cookies.forEach(({ name, value, options }) => response.cookies.set(name, value, options)) 
+          } 
         }
-      } catch (err) {
-        console.warn('Error reading session in middleware, defaulting to null:', err);
+      );
+      const userPromise = supabase.auth.getUser();
+      const timeoutPromise = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('Supabase auth timeout in middleware')), 2000)
+      );
+      const { data: { user } } = await Promise.race([userPromise, timeoutPromise]);
+      if (user) {
+        session = { user };
       }
+    } catch (err) {
+      console.warn('Error or timeout reading session in middleware, defaulting to null:', err);
     }
   }
 

@@ -21,7 +21,7 @@ const MOCK_CATEGORIES_NESTED = [
 ];
 
 export default function AdminCategoriesPage() {
-  const [categories, setCategories] = useState<any[]>(MOCK_CATEGORIES_NESTED);
+  const [categories, setCategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Modal active triggers
@@ -39,14 +39,16 @@ export default function AdminCategoriesPage() {
     setLoading(true);
     try {
       const res = await apiClient.get('/categories');
-      if (res.data?.success && res.data.data) {
+      if (res.data?.success && Array.isArray(res.data.data)) {
+        setCategories(res.data.data);
+      } else if (Array.isArray(res.data?.data)) {
         setCategories(res.data.data);
       } else {
-        setCategories(MOCK_CATEGORIES_NESTED);
+        setCategories([]);
       }
     } catch (e) {
-      console.log('API category get unavailable, standing by in local mode.');
-      setCategories(MOCK_CATEGORIES_NESTED);
+      console.error('Failed to load categories from API:', e);
+      setCategories([]);
     } finally {
       setLoading(false);
     }

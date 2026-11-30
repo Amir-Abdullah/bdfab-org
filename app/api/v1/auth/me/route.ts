@@ -50,7 +50,9 @@ export async function GET(req: NextRequest) {
     const parts = fullName.trim().split(' ');
     const firstName = meta.first_name || meta.firstName || parts[0] || 'User';
     const lastName = meta.last_name || meta.lastName || parts.slice(1).join(' ') || '';
-    const initialRole = meta.role || (authUser.email?.includes('admin') ? 'SUPER_ADMIN' : 'CUSTOMER');
+    // SECURITY: never derive privileges from user-editable metadata or the email address.
+    // New accounts are always CUSTOMER; promote via the admin UI / seed script.
+    const initialRole = 'CUSTOMER';
 
     const newUserData = {
       id: authUser.id,

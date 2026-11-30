@@ -98,20 +98,20 @@ export default function CartPage() {
   }
 
   return (
-    <div className="min-h-[80vh] bg-[var(--bg-surface-warm)] py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-[80vh] bg-[var(--bg-surface-warm)] py-8 sm:py-12 px-3 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
-        <h1 className="font-pixel text-3xl text-[var(--text-secondary)] mb-8 tracking-tight">Shopping Cart</h1>
+        <h1 className="font-pixel text-2xl sm:text-3xl text-[var(--text-secondary)] mb-6 sm:mb-8 tracking-tight">Shopping Cart</h1>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
           {/* Cart Items List */}
-          <div className="lg:col-span-8 bg-[var(--bg-surface)] border-3 border-[var(--border-main)] rounded-none pixel-box p-6 shadow-sm space-y-6">
+          <div className="lg:col-span-8 bg-[var(--bg-surface)] border-3 border-[var(--border-main)] rounded-none pixel-box p-4 sm:p-6 shadow-sm space-y-6">
             {items.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-6 border-b border-[var(--bg-surface-warm)] last:border-0 last:pb-0 gap-4"
+                className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-6 border-b border-[var(--bg-surface-warm)] last:border-0 last:pb-0 gap-4 w-full"
               >
-                <div className="flex items-center space-x-4">
-                  <div className="relative w-24 h-24 rounded-xl overflow-hidden bg-[var(--bg-surface-warm)] border border-[var(--border-soft)] shrink-0">
+                <div className="flex items-start sm:items-center gap-3 sm:gap-4 w-full sm:w-auto min-w-0">
+                  <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-[var(--bg-surface-warm)] border border-[var(--border-soft)] shrink-0">
                     <Image
                       src={item.imageUrl || 'https://picsum.photos/seed/placeholder/200/200'}
                       alt={item.name}
@@ -120,9 +120,9 @@ export default function CartPage() {
                       referrerPolicy="no-referrer"
                     />
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-pixel text-[var(--text-secondary)] text-base hover:text-[var(--accent-orange)] transition-colors">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-pixel text-[var(--text-secondary)] text-sm sm:text-base hover:text-[var(--accent-orange)] transition-colors break-words">
                         {item.name}
                       </h3>
                       {item.isEstimated && (
@@ -133,8 +133,13 @@ export default function CartPage() {
                     </div>
 
                     {item.customPrintDetails ? (
-                      <div className="mt-1.5 space-y-1">
+                      <div className="mt-1.5 space-y-1.5">
                         <div className="flex flex-wrap gap-1.5 text-[11px] text-[var(--text-muted)]">
+                          {item.customPrintDetails.isTokenDeposit && (
+                            <span className="pixel-badge bg-emerald-500/20 text-emerald-600 font-bold border border-emerald-500/40">
+                              ⚡ 25% Token Deposit (Priority)
+                            </span>
+                          )}
                           {item.customPrintDetails.material && (
                             <span className="pixel-badge">
                               {item.customPrintDetails.material}
@@ -150,14 +155,14 @@ export default function CartPage() {
                               {item.customPrintDetails.infill}% Infill
                             </span>
                           )}
-                          {item.customPrintDetails.estimatedWeightG && (
-                            <span className="pixel-badge font-mono">
-                              ~{item.customPrintDetails.estimatedWeightG}g
+                          {item.customPrintDetails.estimatedTotalBdt && (
+                            <span className="pixel-badge font-mono text-[#FF7A3D]">
+                              Full Est: ৳{item.customPrintDetails.estimatedTotalBdt}
                             </span>
                           )}
                         </div>
                         {item.customPrintDetails.disclaimer && (
-                          <p className="text-[10px] text-amber-700 italic">
+                          <p className="text-[10px] text-emerald-600 font-sans">
                             * {item.customPrintDetails.disclaimer}
                           </p>
                         )}
@@ -177,34 +182,37 @@ export default function CartPage() {
                 </div>
 
                 {/* Operations */}
-                <div className="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto">
+                <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-6 w-full sm:w-auto pt-2 sm:pt-0 border-t border-[var(--border-soft)] sm:border-t-0">
                   {/* Quantity Stepper */}
                   <div className="flex items-center border-3 border-[var(--border-main)] rounded-none pixel-box-sm bg-[var(--bg-surface-warm)] px-2 py-1">
                     <button
                       onClick={() => handleUpdateQty(item.id, item.quantity, -1)}
-                      className="p-3 sm:p-2 text-[var(--text-muted)] hover:text-[var(--accent-orange)] transition-colors"
+                      className="p-2 text-[var(--text-muted)] hover:text-[var(--accent-orange)] transition-colors min-h-[38px] min-w-[38px] flex items-center justify-center cursor-pointer"
                       disabled={item.quantity <= 1}
+                      aria-label="Decrease quantity"
                     >
-                      <Minus className="w-5 h-5" />
+                      <Minus className="w-4 h-4 sm:w-5 sm:h-5" />
                     </button>
-                    <span className="px-4 text-sm font-bold text-[var(--text-secondary)] select-none text-center min-w-8">
+                    <span className="px-3 sm:px-4 text-xs sm:text-sm font-bold text-[var(--text-secondary)] select-none text-center min-w-8">
                       {item.quantity}
                     </span>
                     <button
                       onClick={() => handleUpdateQty(item.id, item.quantity, 1)}
-                      className="p-3 sm:p-2 text-[var(--text-muted)] hover:text-[var(--accent-orange)] transition-colors"
+                      className="p-2 text-[var(--text-muted)] hover:text-[var(--accent-orange)] transition-colors min-h-[38px] min-w-[38px] flex items-center justify-center cursor-pointer"
+                      aria-label="Increase quantity"
                     >
-                      <Plus className="w-5 h-5" />
+                      <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
                     </button>
                   </div>
 
                   {/* Remove Operation */}
                   <button
                     onClick={() => handleRemoveItem(item.id)}
-                    className="p-3 sm:p-2 text-[var(--text-muted)] hover:text-[#FF4D6D] rounded-none hover:bg-rose-50 transition-colors"
+                    className="p-2 text-[var(--text-muted)] hover:text-[#FF4D6D] rounded-none hover:bg-rose-50 transition-colors min-h-[38px] min-w-[38px] flex items-center justify-center cursor-pointer"
                     title="Remove item"
+                    aria-label="Remove item"
                   >
-                    <Trash2 className="w-6 h-6" />
+                    <Trash2 className="w-5 h-5 sm:w-6 sm:h-6" />
                   </button>
                 </div>
               </div>
@@ -212,8 +220,8 @@ export default function CartPage() {
           </div>
 
           {/* Checkout / Order Summary Column */}
-          <div className="lg:col-span-4 space-y-6 sticky top-24">
-            <div className="bg-[var(--bg-surface)] border-3 border-[var(--border-main)] rounded-none pixel-box p-6 shadow-sm">
+          <div className="lg:col-span-4 space-y-6 sm:sticky sm:top-24">
+            <div className="bg-[var(--bg-surface)] border-3 border-[var(--border-main)] rounded-none pixel-box p-4 sm:p-6 shadow-sm">
               <h2 className="font-pixel text-lg text-[var(--text-secondary)] mb-4">Order Summary</h2>
 
               <div className="space-y-3 pb-4 border-b-3 border-[var(--border-main)]">

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase-admin';
+
+const BACKEND_URL = process.env.BACKEND_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
 
 export async function GET(
   req: NextRequest,
@@ -7,23 +8,21 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
+    const authHeader = req.headers.get('authorization');
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (authHeader) headers['authorization'] = authHeader;
 
-    const { data: quote, error } = await supabaseAdmin
-      .from('Quotation')
-      .select('*, upload:Upload(*)')
-      .eq('id', id)
-      .single();
-
-    if (error || !quote) {
-      return NextResponse.json(
-        { success: false, error: { message: `Quotation ${id} not found` } },
-        { status: 404 }
-      );
-    }
-
-    return NextResponse.json({ success: true, data: quote });
+    const response = await fetch(`${BACKEND_URL}/quotations/${id}`, {
+      method: 'GET',
+      headers,
+    });
+    const data = await response.json();
+    return NextResponse.json(data, { status: response.status });
   } catch (err: any) {
-    return NextResponse.json({ success: false, error: { message: err.message } }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: { message: 'Failed to fetch quotation: ' + err.message } },
+      { status: 502 }
+    );
   }
 }
 
@@ -33,27 +32,27 @@ export async function PATCH(
 ) {
   try {
     const { id } = await params;
+    const authHeader = req.headers.get('authorization');
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (authHeader) headers['authorization'] = authHeader;
+
     const body = await req.json();
+    // Check if this PATCH is meant for pricing
+    const endpoint = body.materialCost !== undefined && body.totalPrice !== undefined
+      ? `${BACKEND_URL}/quotations/${id}/price`
+      : `${BACKEND_URL}/quotations/${id}`;
 
-    const { data: updated, error } = await supabaseAdmin
-      .from('Quotation')
-      .update({
-        ...body,
-        updatedAt: new Date().toISOString(),
-      })
-      .eq('id', id)
-      .select('*, upload:Upload(*)')
-      .single();
-
-    if (error || !updated) {
-      return NextResponse.json(
-        { success: false, error: { message: error?.message || 'Quotation not found' } },
-        { status: 404 }
-      );
-    }
-
-    return NextResponse.json({ success: true, data: updated });
+    const response = await fetch(endpoint, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify(body),
+    });
+    const data = await response.json();
+    return NextResponse.json(data, { status: response.status });
   } catch (err: any) {
-    return NextResponse.json({ success: false, error: { message: err.message } }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: { message: 'Failed to update quotation: ' + err.message } },
+      { status: 502 }
+    );
   }
 }

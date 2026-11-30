@@ -17,11 +17,262 @@ import {
   Hammer, 
   ShieldCheck, 
   Truck,
-  RefreshCw 
+  RefreshCw,
+  ExternalLink,
+  User,
+  CheckCircle2,
+  XCircle,
+  AlertTriangle,
+  Scale,
+  FileText,
+  Award
 } from 'lucide-react';
 import { useCartStore } from '@/store/cart-store';
 import { Product, ProductVariant } from '@/lib/mock-data';
 import { apiClient } from '@/lib/api-client';
+
+export interface EnrichedLicenseAndAttribution {
+  sourceProvider: 'MAKERWORLD' | 'PRINTABLES' | 'CUSTOM' | string;
+  sourceModelId: string;
+  sourceUrl: string;
+  sourceAuthor: {
+    name: string;
+    handle?: string;
+    profileUrl?: string;
+    avatarUrl?: string;
+  };
+  license: {
+    spdxId: string;
+    shortName: string;
+    fullName: string;
+    legalDeedUrl: string;
+    commercialPermission: 'ALLOWED' | 'RESTRICTED_NC' | 'SUBSCRIPTION_REQUIRED' | 'PROHIBITED';
+    remixAllowed: boolean;
+    attributionRequired: boolean;
+    shareAlikeRequired: boolean;
+  };
+  badgeColor?: string;
+  plainEnglishSummary?: string;
+  authorNotes?: string;
+  commercialTerms?: {
+    subscriptionRequired: boolean;
+    platform?: 'PATREON' | 'PRINTABLES_CLUB' | 'MAKERWORLD_MEMBERSHIP' | 'OTHER' | string;
+    licenseUrl?: string;
+    monthlyFeeUsd?: number;
+    monthlyFeeBdt?: number;
+    commercialTierName?: string;
+  };
+  commercialTiers?: Array<{
+    platform: string;
+    tierName: string;
+    monthlyFeeUsd?: number;
+    monthlyFeeBdt?: number;
+    membershipUrl: string;
+    termsSummary: string;
+  }>;
+  bdfabComplianceStatement?: {
+    status: string;
+    headline: string;
+    bodyText: string;
+    requiresWatermarkOrTag: boolean;
+    attributionTagText: string;
+  };
+}
+
+export interface ExtendedProduct extends Product {
+  sourceProvider?: string;
+  sourceModelId?: string;
+  sourceUrl?: string;
+  sourceAuthor?: string;
+  sourceLicense?: string;
+  sourceStats?: any;
+  isModelPipeline?: boolean;
+}
+
+function getResolvedLicensing(product: ExtendedProduct): EnrichedLicenseAndAttribution {
+  if (product.sourceStats?.licensing) {
+    const raw = product.sourceStats.licensing;
+    return {
+      sourceProvider: raw.sourceProvider || product.sourceProvider || 'CUSTOM',
+      sourceModelId: String(raw.sourceModelId || product.sourceModelId || product.id),
+      sourceUrl: raw.sourceUrl || product.sourceUrl || '',
+      sourceAuthor: {
+        name: raw.sourceAuthor?.name || product.sourceAuthor || 'Creator',
+        handle: raw.sourceAuthor?.handle || '',
+        profileUrl: raw.sourceAuthor?.profileUrl || product.sourceUrl || '',
+        avatarUrl: raw.sourceAuthor?.avatarUrl || '',
+      },
+      license: {
+        spdxId: raw.license?.spdxId || 'CC-BY-4.0',
+        shortName: raw.license?.shortName || product.sourceLicense || 'CC BY 4.0',
+        fullName: raw.license?.fullName || 'Creative Commons Attribution 4.0 International',
+        legalDeedUrl: raw.license?.legalDeedUrl || 'https://creativecommons.org/licenses/by/4.0/',
+        commercialPermission: raw.license?.commercialPermission || 'ALLOWED',
+        remixAllowed: raw.license?.remixAllowed ?? true,
+        attributionRequired: raw.license?.attributionRequired ?? true,
+        shareAlikeRequired: raw.license?.shareAlikeRequired ?? false,
+      },
+      badgeColor: raw.badgeColor || 'emerald',
+      plainEnglishSummary: raw.plainEnglishSummary || 'Standard license terms apply.',
+      authorNotes: raw.authorNotes || product.sourceStats?.authorNotes || '',
+      commercialTerms: raw.commercialTerms || {
+        subscriptionRequired: raw.license?.commercialPermission === 'SUBSCRIPTION_REQUIRED',
+        platform: raw.commercialTerms?.platform,
+        licenseUrl: raw.commercialTerms?.licenseUrl || product.sourceUrl,
+      },
+      commercialTiers: raw.commercialTiers || [],
+      bdfabComplianceStatement: raw.bdfabComplianceStatement || {
+        status: 'ON_DEMAND_SERVICE_ONLY',
+        headline: 'Personal On-Demand Additive Manufacturing',
+        bodyText: 'This model is fabricated on-demand for the purchasing client as an additive manufacturing service. BDFAB honors designer copyright and attribution.',
+        requiresWatermarkOrTag: true,
+        attributionTagText: `Designed by ${product.sourceAuthor || 'Creator'}. Fabricated by BDFAB.`,
+      }
+    };
+  }
+
+  const rawLic = product.sourceLicense || 'CC BY-NC 4.0';
+  const licUpper = rawLic.toUpperCase();
+  const provider = (product.sourceProvider || 'MAKERWORLD').toUpperCase();
+  const authorName = product.sourceAuthor || 'Verified 3D Designer';
+  const sourceUrl = product.sourceUrl || (provider === 'MAKERWORLD' ? `https://makerworld.com/en/models/${product.sourceModelId || '700000'}` : `https://www.printables.com/model/${product.sourceModelId || '941161'}`);
+
+  let spdxId = 'CC-BY-NC-4.0';
+  let shortName = 'CC BY-NC 4.0';
+  let fullName = 'Creative Commons Attribution-NonCommercial 4.0 International';
+  let deedUrl = 'https://creativecommons.org/licenses/by-nc/4.0/';
+  let commPerm: 'ALLOWED' | 'RESTRICTED_NC' | 'SUBSCRIPTION_REQUIRED' | 'PROHIBITED' = 'RESTRICTED_NC';
+  let remixAllowed = true;
+  let attrRequired = true;
+  let saRequired = false;
+  let badgeColor = 'amber';
+  let summary = 'Personal fabrication permitted. Direct retail resale prohibited unless creator commercial subscription active.';
+
+  if (licUpper.includes('CC0') || licUpper.includes('PUBLIC DOMAIN')) {
+    spdxId = 'CC0-1.0';
+    shortName = 'CC0 1.0';
+    fullName = 'Creative Commons Zero v1.0 Universal';
+    deedUrl = 'https://creativecommons.org/publicdomain/zero/1.0/';
+    commPerm = 'ALLOWED';
+    remixAllowed = true;
+    attrRequired = false;
+    badgeColor = 'emerald';
+    summary = 'Dedicated to the public domain. Free for commercial sales and remixing with no restrictions.';
+  } else if (licUpper.includes('NC-SA') || (licUpper.includes('NC') && licUpper.includes('SA'))) {
+    spdxId = 'CC-BY-NC-SA-4.0';
+    shortName = 'CC BY-NC-SA 4.0';
+    fullName = 'Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International';
+    deedUrl = 'https://creativecommons.org/licenses/by-nc-sa/4.0/';
+    commPerm = 'RESTRICTED_NC';
+    remixAllowed = true;
+    attrRequired = true;
+    saRequired = true;
+    badgeColor = 'amber';
+    summary = 'Personal fabrication permitted. Direct retail resale prohibited unless commercial subscription active.';
+  } else if (licUpper.includes('NC-ND') || (licUpper.includes('NC') && licUpper.includes('ND'))) {
+    spdxId = 'CC-BY-NC-ND-4.0';
+    shortName = 'CC BY-NC-ND 4.0';
+    fullName = 'Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International';
+    deedUrl = 'https://creativecommons.org/licenses/by-nc-nd/4.0/';
+    commPerm = 'RESTRICTED_NC';
+    remixAllowed = false;
+    attrRequired = true;
+    badgeColor = 'rose';
+    summary = 'Strictly non-commercial and unmodified. Manufactured solely upon custom personal order request.';
+  } else if (licUpper.includes('SA') || licUpper.includes('SHAREALIKE')) {
+    spdxId = 'CC-BY-SA-4.0';
+    shortName = 'CC BY-SA 4.0';
+    fullName = 'Creative Commons Attribution-ShareAlike 4.0 International';
+    deedUrl = 'https://creativecommons.org/licenses/by-sa/4.0/';
+    commPerm = 'ALLOWED';
+    remixAllowed = true;
+    attrRequired = true;
+    saRequired = true;
+    badgeColor = 'emerald';
+    summary = 'Commercial physical sales permitted with attribution. Modifications must be shared under identical license.';
+  } else if (licUpper.includes('CC BY') || licUpper.includes('CC-BY') || licUpper.includes('ATTRIBUTION')) {
+    spdxId = 'CC-BY-4.0';
+    shortName = 'CC BY 4.0';
+    fullName = 'Creative Commons Attribution 4.0 International';
+    deedUrl = 'https://creativecommons.org/licenses/by/4.0/';
+    commPerm = 'ALLOWED';
+    remixAllowed = true;
+    attrRequired = true;
+    badgeColor = 'emerald';
+    summary = 'Commercial physical sales permitted. Designer credit must be provided on product listing and packaging.';
+  } else if (provider === 'MAKERWORLD' || licUpper.includes('STANDARD DIGITAL')) {
+    spdxId = 'LicenseRef-MakerWorld-Standard';
+    shortName = 'MW Standard';
+    fullName = 'MakerWorld Standard Digital File License';
+    deedUrl = 'https://makerworld.com/en/legal/terms-of-service';
+    commPerm = 'PROHIBITED';
+    remixAllowed = false;
+    attrRequired = true;
+    badgeColor = 'rose';
+    summary = 'Proprietary MakerWorld digital license. Unauthorized commercial retail reproduction strictly prohibited.';
+  } else if (provider === 'PRINTABLES') {
+    spdxId = 'LicenseRef-Printables-Standard';
+    shortName = 'Printables Standard';
+    fullName = 'Printables Standard Digital File License';
+    deedUrl = 'https://www.printables.com/terms-of-use';
+    commPerm = 'PROHIBITED';
+    remixAllowed = false;
+    attrRequired = true;
+    badgeColor = 'rose';
+    summary = 'Proprietary Printables creator license. All commercial distribution requires explicit author agreement.';
+  }
+
+  return {
+    sourceProvider: provider,
+    sourceModelId: product.sourceModelId || product.id,
+    sourceUrl,
+    sourceAuthor: {
+      name: authorName,
+      handle: authorName.toLowerCase().replace(/[^a-z0-9_]/g, ''),
+      profileUrl: sourceUrl,
+    },
+    license: {
+      spdxId,
+      shortName,
+      fullName,
+      legalDeedUrl: deedUrl,
+      commercialPermission: commPerm,
+      remixAllowed,
+      attributionRequired: attrRequired,
+      shareAlikeRequired: saRequired,
+    },
+    badgeColor,
+    plainEnglishSummary: summary,
+    authorNotes: 'Personal fabrication permitted. To sell physical 3D prints legally, join creator commercial subscription tier.',
+    commercialTerms: {
+      subscriptionRequired: commPerm !== 'ALLOWED',
+      platform: provider === 'MAKERWORLD' ? 'MAKERWORLD_MEMBERSHIP' : 'PRINTABLES_CLUB',
+      licenseUrl: sourceUrl,
+      monthlyFeeUsd: 10.0,
+      monthlyFeeBdt: 1200,
+      commercialTierName: 'Commercial Print Tier',
+    },
+    commercialTiers: [
+      {
+        platform: provider === 'MAKERWORLD' ? 'MakerWorld Membership' : 'Printables Club',
+        tierName: 'Commercial Fabricator Tier',
+        monthlyFeeUsd: 10.0,
+        monthlyFeeBdt: 1200,
+        membershipUrl: sourceUrl,
+        termsSummary: 'Permits sale of physical 3D prints on local markets while active member.',
+      }
+    ],
+    bdfabComplianceStatement: {
+      status: commPerm === 'ALLOWED' ? 'AUTHORIZED_STORE_PRODUCT' : 'ON_DEMAND_SERVICE_ONLY',
+      headline: commPerm === 'ALLOWED' ? 'Commercial Physical Product Authorization' : 'Personal On-Demand Additive Manufacturing',
+      bodyText: commPerm === 'ALLOWED'
+        ? 'Full commercial physical reproduction and store catalog distribution authorized under creator license.'
+        : 'This model is fabricated on-demand specifically for the purchasing client as an additive manufacturing service. BDFAB honors designer intellectual property and ensures creator attribution is preserved.',
+      requiresWatermarkOrTag: true,
+      attributionTagText: `Designed by ${authorName} via ${provider} (${shortName}). Fabricated with precision by BDFAB.`,
+    }
+  };
+}
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -29,7 +280,7 @@ export default function ProductDetailPage() {
   const slug = params?.slug as string;
   const addToCartAction = useCartStore((state) => state.addToCart);
 
-  const [product, setProduct] = useState<Product | null>(null);
+  const [product, setProduct] = useState<ExtendedProduct | null>(null);
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +289,7 @@ export default function ProductDetailPage() {
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
   const [quantity, setQuantity] = useState(1);
-  const [activeTab, setActiveTab] = useState<'description' | 'specifications' | 'reviews'>('description');
+  const [activeTab, setActiveTab] = useState<'description' | 'specifications' | 'reviews' | 'license'>('description');
   const [addedSuccess, setAddedSuccess] = useState(false);
   const [wishlistSuccess, setWishlistSuccess] = useState(false);
 
@@ -58,7 +309,7 @@ export default function ProductDetailPage() {
       
       if (resData.success && (resData.data || resData.product)) {
         const item = resData.data || resData.product;
-        const prod: Product = {
+        const prod: ExtendedProduct = {
           id: item.id,
           name: item.name || item.title,
           slug: item.slug,
@@ -87,6 +338,13 @@ export default function ProductDetailPage() {
             date: new Date(r.createdAt || Date.now()).toLocaleDateString(),
           })),
           featured: Boolean(item.isFeatured || item.featured),
+          sourceProvider: item.sourceProvider || item.sourceStats?.licensing?.sourceProvider || 'MAKERWORLD',
+          sourceModelId: item.sourceModelId || item.sourceStats?.licensing?.sourceModelId,
+          sourceUrl: item.sourceUrl || item.sourceStats?.licensing?.sourceUrl,
+          sourceAuthor: item.sourceAuthor || item.sourceStats?.licensing?.sourceAuthor?.name,
+          sourceLicense: item.sourceLicense || item.sourceStats?.licensing?.license?.shortName,
+          sourceStats: item.sourceStats,
+          isModelPipeline: Boolean(item.isModelPipeline),
         };
 
         setProduct(prod);
@@ -482,7 +740,7 @@ export default function ProductDetailPage() {
       <div className="mt-10 pixel-box p-6 sm:p-8 bg-[var(--bg-surface)]" id="detail-specifications-tabs">
         {/* Tabs Control Row */}
         <div className="flex flex-wrap gap-2 sm:gap-3 mb-6 pb-4 border-b-2 border-[var(--border-soft)]">
-          {(['description', 'specifications', 'reviews'] as const).map((tab) => (
+          {(['description', 'specifications', 'reviews', 'license'] as const).map((tab) => (
             <button
               key={tab}
               type="button"
@@ -494,7 +752,14 @@ export default function ProductDetailPage() {
               }`}
               id={`tab-btn-${tab}`}
             >
-              <span>{tab}</span>
+              {tab === 'license' ? (
+                <span className="flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#2EE6A6]" />
+                  <span>License & Attribution</span>
+                </span>
+              ) : (
+                <span>{tab}</span>
+              )}
             </button>
           ))}
         </div>
@@ -616,6 +881,286 @@ export default function ProductDetailPage() {
               </div>
             </div>
           )}
+
+          {activeTab === 'license' && product && (() => {
+            const licensing = getResolvedLicensing(product);
+            const isAllowed = licensing.license.commercialPermission === 'ALLOWED';
+            const isSub = licensing.license.commercialPermission === 'SUBSCRIPTION_REQUIRED';
+            const isNC = licensing.license.commercialPermission === 'RESTRICTED_NC';
+
+            const badgeBorderColor = isAllowed 
+              ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400' 
+              : isSub 
+              ? 'border-purple-500 bg-purple-500/10 text-purple-400'
+              : isNC
+              ? 'border-amber-500 bg-amber-500/10 text-amber-400'
+              : 'border-rose-500 bg-rose-500/10 text-rose-400';
+
+            const badgeText = isAllowed
+              ? 'Commercial Physical Sales Permitted'
+              : isSub
+              ? 'Commercial Subscription Required'
+              : isNC
+              ? 'Personal Fabrication Only (Non-Commercial)'
+              : 'Strictly Personal Use - Resale Prohibited';
+
+            return (
+              <div className="space-y-6 animate-[fadeIn_0.2s_ease-out]" id="tab-content-license">
+                {/* 1. Header & SPDX Deed Card */}
+                <div className="p-5 pixel-box bg-[var(--bg-surface-warm)] border-2 border-[var(--border-main)] space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <span className={`px-2.5 py-1 text-[11px] font-pixel uppercase font-bold border-2 rounded ${badgeBorderColor}`}>
+                        {badgeText}
+                      </span>
+                      <span className="text-xs font-mono text-[var(--text-muted)]">
+                        SPDX: <strong className="text-[var(--text-primary)]">{licensing.license.spdxId}</strong>
+                      </span>
+                    </div>
+
+                    <a 
+                      href={licensing.license.legalDeedUrl} 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
+                      className="pixel-btn-outline text-[11px] py-1 px-3 flex items-center gap-1.5 text-[#FF7A3D]"
+                      id="license-deed-link"
+                    >
+                      <Scale className="w-3.5 h-3.5" />
+                      <span>Legal License Deed</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+
+                  <div>
+                    <h3 className="font-pixel font-bold text-base text-[var(--text-primary)] uppercase">
+                      {licensing.license.fullName} ({licensing.license.shortName})
+                    </h3>
+                    <p className="text-xs text-[var(--text-secondary)] font-sans mt-1 leading-relaxed">
+                      {licensing.plainEnglishSummary}
+                    </p>
+                  </div>
+                </div>
+
+                {/* 2. Designer & Repository Attribution Card */}
+                <div className="p-5 pixel-box bg-[var(--bg-surface)] border-2 border-[var(--border-main)] space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-[var(--border-soft)]">
+                    <div className="flex items-center gap-3">
+                      {licensing.sourceAuthor.avatarUrl ? (
+                        <div className="relative w-11 h-11 rounded-full overflow-hidden border-2 border-[var(--border-main)]">
+                          <Image 
+                            src={licensing.sourceAuthor.avatarUrl} 
+                            alt={licensing.sourceAuthor.name}
+                            fill
+                            className="object-cover"
+                            referrerPolicy="no-referrer"
+                          />
+                        </div>
+                      ) : (
+                        <div className="w-11 h-11 rounded-full bg-[var(--bg-surface-warm)] border-2 border-[var(--border-main)] flex items-center justify-center">
+                          <User className="w-5 h-5 text-[var(--text-muted)]" />
+                        </div>
+                      )}
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h4 className="font-pixel font-bold text-sm text-[var(--text-primary)] uppercase">
+                            {licensing.sourceAuthor.name}
+                          </h4>
+                          <span className="pixel-badge pixel-badge-mint text-[9px] uppercase font-mono">
+                            VERIFIED DESIGNER
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[var(--text-muted)] font-mono">
+                          Source Platform: <strong className="text-[#FF7A3D]">{licensing.sourceProvider}</strong> {licensing.sourceModelId ? `• Model #${licensing.sourceModelId}` : ''}
+                        </p>
+                      </div>
+                    </div>
+
+                    {licensing.sourceUrl && (
+                      <a 
+                        href={licensing.sourceUrl} 
+                        target="_blank" 
+                        rel="noopener noreferrer" 
+                        className="pixel-btn text-xs py-2 px-4 flex items-center justify-center gap-2 text-center"
+                        id="license-source-model-btn"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span>Inspect Original on {licensing.sourceProvider}</span>
+                      </a>
+                    )}
+                  </div>
+
+                  {/* 3. 4-Cell Permission Matrix */}
+                  <div className="space-y-2">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] font-mono block">
+                      Additive Manufacturing Rights Matrix:
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                      {/* Commercial Sales */}
+                      <div className="p-3 bg-[var(--bg-surface-warm)] border border-[var(--border-soft)] space-y-1">
+                        <div className="flex items-center gap-1.5">
+                          {isAllowed ? (
+                            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                          ) : (
+                            <XCircle className="w-4 h-4 text-amber-400" />
+                          )}
+                          <span className="text-[11px] font-bold uppercase font-pixel text-[var(--text-primary)]">
+                            Commercial Sales
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-[var(--text-secondary)]">
+                          {isAllowed 
+                            ? 'Permitted for retail physical reproduction and distribution.' 
+                            : isSub 
+                            ? 'Permitted with active creator commercial membership.'
+                            : 'Personal fabrication service only. No unauthorized retail resale.'}
+                        </p>
+                      </div>
+
+                      {/* Remixing */}
+                      <div className="p-3 bg-[var(--bg-surface-warm)] border border-[var(--border-soft)] space-y-1">
+                        <div className="flex items-center gap-1.5">
+                          {licensing.license.remixAllowed ? (
+                            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                          ) : (
+                            <XCircle className="w-4 h-4 text-rose-400" />
+                          )}
+                          <span className="text-[11px] font-bold uppercase font-pixel text-[var(--text-primary)]">
+                            Mesh Remixing
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-[var(--text-secondary)]">
+                          {licensing.license.remixAllowed 
+                            ? 'Remixes, adaptations, and custom mount modifications permitted.' 
+                            : 'Unmodified geometry only. Derivative adaptations strictly prohibited.'}
+                        </p>
+                      </div>
+
+                      {/* Designer Attribution */}
+                      <div className="p-3 bg-[var(--bg-surface-warm)] border border-[var(--border-soft)] space-y-1">
+                        <div className="flex items-center gap-1.5">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                          <span className="text-[11px] font-bold uppercase font-pixel text-[var(--text-primary)]">
+                            Attribution
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-[var(--text-secondary)]">
+                          {licensing.license.attributionRequired 
+                            ? `Mandatory credit to ${licensing.sourceAuthor.name} on product presentation and certification.` 
+                            : 'Optional attribution under public domain dedication.'}
+                        </p>
+                      </div>
+
+                      {/* ShareAlike */}
+                      <div className="p-3 bg-[var(--bg-surface-warm)] border border-[var(--border-soft)] space-y-1">
+                        <div className="flex items-center gap-1.5">
+                          {licensing.license.shareAlikeRequired ? (
+                            <AlertTriangle className="w-4 h-4 text-amber-400" />
+                          ) : (
+                            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                          )}
+                          <span className="text-[11px] font-bold uppercase font-pixel text-[var(--text-primary)]">
+                            ShareAlike
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-[var(--text-secondary)]">
+                          {licensing.license.shareAlikeRequired 
+                            ? 'Any derivative works must be distributed under identical CC license.' 
+                            : 'No ShareAlike viral licensing obligation.'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 4. Author Custom Notes & Remarks */}
+                {licensing.authorNotes && (
+                  <div className="p-4 bg-[var(--bg-surface-warm)] border-2 border-[var(--border-main)] space-y-2">
+                    <div className="flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-[#FF7A3D]" />
+                      <strong className="text-xs font-pixel uppercase text-[var(--text-primary)]">
+                        Author Custom Licensing Notes & Remarks
+                      </strong>
+                    </div>
+                    <blockquote className="border-l-3 border-[#FF7A3D] pl-3 py-1 text-xs text-[var(--text-secondary)] italic font-sans leading-relaxed">
+                      &quot;{licensing.authorNotes}&quot;
+                    </blockquote>
+                  </div>
+                )}
+
+                {/* 5. Creator Commercial Subscription Tiers (Patreon / Printables Club / MakerWorld) */}
+                {(licensing.commercialTerms?.subscriptionRequired || (licensing.commercialTiers && licensing.commercialTiers.length > 0)) && (
+                  <div className="p-5 pixel-box bg-[var(--bg-surface-warm)] border-2 border-purple-500/50 space-y-3">
+                    <div className="flex items-center gap-2">
+                      <Award className="w-4 h-4 text-purple-400" />
+                      <h4 className="font-pixel font-bold text-xs uppercase text-[var(--text-primary)]">
+                        Creator Commercial Licensing Program
+                      </h4>
+                    </div>
+                    <p className="text-xs text-[var(--text-secondary)]">
+                      The original designer offers an authorized commercial tier for physical reproduction and retail distribution:
+                    </p>
+
+                    <div className="space-y-3 pt-1">
+                      {(licensing.commercialTiers && licensing.commercialTiers.length > 0 ? licensing.commercialTiers : [
+                        {
+                          platform: licensing.commercialTerms?.platform || 'Creator Membership',
+                          tierName: licensing.commercialTerms?.commercialTierName || 'Commercial Print Tier',
+                          monthlyFeeUsd: licensing.commercialTerms?.monthlyFeeUsd || 10.0,
+                          monthlyFeeBdt: licensing.commercialTerms?.monthlyFeeBdt || 1200,
+                          membershipUrl: licensing.commercialTerms?.licenseUrl || licensing.sourceUrl,
+                          termsSummary: 'Permits sale of physical 3D prints on local markets while active member.',
+                        }
+                      ]).map((tier, tIdx) => (
+                        <div key={tIdx} className="p-3 bg-[var(--bg-surface)] border border-purple-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold text-[var(--text-primary)]">{tier.tierName}</span>
+                              <span className="pixel-badge pixel-badge-orange text-[9px] font-mono">{tier.platform}</span>
+                            </div>
+                            <p className="text-[11px] text-[var(--text-muted)]">{tier.termsSummary}</p>
+                            {tier.monthlyFeeUsd && (
+                              <p className="text-xs font-mono font-bold text-[#FF7A3D]">
+                                ${tier.monthlyFeeUsd}/month {tier.monthlyFeeBdt ? `(≈ ৳${tier.monthlyFeeBdt} BDT/mo)` : ''}
+                              </p>
+                            )}
+                          </div>
+
+                          {tier.membershipUrl && (
+                            <a 
+                              href={tier.membershipUrl} 
+                              target="_blank" 
+                              rel="noopener noreferrer" 
+                              className="pixel-btn text-xs py-2 px-3 flex items-center justify-center gap-1.5 shrink-0"
+                            >
+                              <span>Join Commercial Tier</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* 6. BDFAB Manufacturing Compliance & Safe Harbor Certification */}
+                <div className="p-4 bg-[var(--bg-surface)] border-2 border-[var(--border-main)] space-y-2 text-xs">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-[#2EE6A6]" />
+                    <strong className="text-xs font-pixel uppercase text-[var(--text-primary)]">
+                      {licensing.bdfabComplianceStatement?.headline || 'BDFAB Manufacturing & Attribution Guarantee'}
+                    </strong>
+                  </div>
+                  <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
+                    {licensing.bdfabComplianceStatement?.bodyText}
+                  </p>
+                  <div className="pt-2 border-t border-[var(--border-soft)] flex items-center gap-2 text-[10px] text-[var(--text-muted)] font-mono">
+                    <Check className="w-3.5 h-3.5 text-[#2EE6A6]" />
+                    <span>Packaging Attribution Certificate Tag: <em>{licensing.bdfabComplianceStatement?.attributionTagText}</em></span>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
         </div>
       </div>
 

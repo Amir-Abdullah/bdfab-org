@@ -10,7 +10,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuthStore } from '@/store/auth-store';
 import { useCartStore } from '@/store/cart-store';
 import { apiClient } from '@/lib/api-client';
-import { MapPin, CreditCard, ChevronRight, Truck, Check, Sparkles, ShoppingBag, Tag } from 'lucide-react';
+import { MapPin, CreditCard, ChevronRight, Truck, Check, Sparkles, ShoppingBag, Tag, Zap } from 'lucide-react';
 
 const addressSchema = z.object({
   label: z.string().min(1, 'Label is required (e.g., Home, Work)'),
@@ -38,6 +38,7 @@ export default function CheckoutPage() {
   const [paymentReference, setPaymentReference] = useState<string>('');
   const [notes, setNotes] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
 
   // Dynamic Shipping Configuration
   const [shippingRates, setShippingRates] = useState<{
@@ -124,6 +125,21 @@ export default function CheckoutPage() {
   const discount = appliedCoupon?.discountAmount || 0;
   const total = Math.max(0, subtotal - discount + shipping);
 
+  const customPrintItems = items.filter((i) => i.isCustomPrint);
+  const hasCustomPrint = customPrintItems.length > 0;
+
+  const customTotal = customPrintItems.reduce((acc, it) => {
+    const full = it.customPrintDetails?.estimatedTotalBdt || (it.price * 4);
+    return acc + (full * it.quantity);
+  }, 0);
+
+  const customDeposit = customPrintItems.reduce((acc, it) => {
+    const dep = it.customPrintDetails?.tokenDepositBdt || it.price;
+    return acc + (dep * it.quantity);
+  }, 0);
+
+  const customRemaining = Math.max(0, customTotal - customDeposit);
+
   const handleApplyCoupon = async () => {
     if (!couponInput.trim()) return;
     setValidatingCoupon(true);
@@ -156,33 +172,71 @@ export default function CheckoutPage() {
   };
 
   const handlePlaceOrder = async () => {
+    setOrderError(null);
+
+    if (items.length === 0) {
+      setOrderError('Your cart is empty. Please add items or custom prints before checking out.');
+      return;
+    }
+    if (!user || !selectedAddress) {
+      setOrderError('Please sign in and complete your shipping address before placing an order.');
+      return;
+    }
+
     setSubmitting(true);
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
     const orderPayload = {
-      shippingAddress: selectedAddress,
+      email: user.email,
+      firstName: user.firstName || selectedAddress.fullName.split(' ')[0],
+      lastName: user.lastName || selectedAddress.fullName.split(' ').slice(1).join(' ') || '-',
+      phone: selectedAddress.phone,
+      shippingAddress: {
+        fullName: selectedAddress.fullName,
+        phone: selectedAddress.phone,
+        addressLine1: selectedAddress.addressLine1,
+        addressLine2: selectedAddress.addressLine2 || undefined,
+        city: selectedAddress.city,
+        postalCode: selectedAddress.postalCode,
+      },
       shippingMethod,
       paymentMethod,
       paymentReference: paymentReference.trim() || undefined,
       couponCode: appliedCoupon?.code || undefined,
-      notes,
-      items: items.map(i => ({ productId: i.productId, variantId: i.variantId, quantity: i.quantity })),
-      totalAmount: total,
+      notes: notes || undefined,
+      isCustomPrint: hasCustomPrint,
+      depositAmount: hasCustomPrint ? customDeposit : undefined,
+      remainingBalance: hasCustomPrint ? customRemaining : undefined,
+      customPrintDetails: hasCustomPrint ? customPrintItems[0]?.customPrintDetails : undefined,
+      items: items.map((i) => ({
+        productId: UUID_RE.test(i.productId) ? i.productId : (i.isCustomPrint ? 'custom-3d-print' : i.productId),
+        variantId: i.variantId || undefined,
+        quantity: i.quantity,
+        isCustomPrint: Boolean(i.isCustomPrint),
+        price: i.price,
+        name: i.name,
+        customPrintDetails: i.customPrintDetails,
+      })),
     };
 
     try {
-      const res = await apiClient.post('/orders', orderPayload);
-      const orderId = res.data?.data?.id || crypto.randomUUID();
+      const res = await apiClient.post('/orders/guest', orderPayload);
+      const orderId = res.data?.data?.id;
+      if (!orderId) {
+        throw new Error('The server did not return an order id.');
+      }
       clearCart();
       router.push(`/order-confirmation/${orderId}?payment=${paymentMethod}`);
-    } catch (error) {
-      console.warn('Order placement fallback:', error);
-      const simulatedOrderId = crypto.randomUUID();
-      clearCart();
-      router.push(`/order-confirmation/${simulatedOrderId}?payment=${paymentMethod}`);
+    } catch (error: any) {
+      const message =
+        error?.response?.data?.error?.message ||
+        error?.message ||
+        'We could not place your order. Please try again.';
+      setOrderError(typeof message === 'string' ? message : 'We could not place your order. Please try again.');
     } finally {
       setSubmitting(false);
     }
   };
-
   const stepsInfo = [
     { num: 1, label: 'Address', icon: MapPin },
     { num: 2, label: 'Payment', icon: CreditCard },
@@ -190,38 +244,38 @@ export default function CheckoutPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[var(--bg-surface-warm)] py-10 px-4 sm:px-6 lg:px-8 font-sans">
+    <div className="min-h-screen bg-[var(--bg-surface-warm)] py-6 sm:py-10 px-3 sm:px-6 lg:px-8 font-sans">
       <div className="max-w-6xl mx-auto">
-        <h1 className="font-pixel text-3xl text-[var(--text-secondary)] mb-8 text-center sm:text-left">
+        <h1 className="font-pixel text-2xl sm:text-3xl text-[var(--text-secondary)] mb-6 sm:mb-8 text-center sm:text-left">
           Secure Checkout
         </h1>
 
         {/* Steps Breadcrumb */}
-        <div className="flex items-center justify-center sm:justify-start gap-4 mb-8">
+        <div className="flex items-center justify-center sm:justify-start gap-2 sm:gap-4 mb-6 sm:mb-8 flex-wrap sm:flex-nowrap">
           {stepsInfo.map((s, idx) => {
             const Icon = s.icon;
             const active = step >= s.num;
             return (
-              <div key={s.num} className="flex items-center gap-2">
+              <div key={s.num} className="flex items-center gap-1.5 sm:gap-2">
                 <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs ${
+                  className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-bold text-xs ${
                     active ? 'bg-[var(--accent-orange)] text-[var(--bg-surface)] shadow-sm' : 'bg-gray-200 text-gray-500'
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </div>
                 <span className={`text-xs font-bold ${active ? 'text-[var(--text-secondary)]' : 'text-gray-400'}`}>
                   {s.label}
                 </span>
-                {idx < stepsInfo.length - 1 && <ChevronRight className="w-4 h-4 text-gray-300" />}
+                {idx < stepsInfo.length - 1 && <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-300" />}
               </div>
             );
           })}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
           {/* Main Form Left Column */}
-          <div className="lg:col-span-8 bg-[var(--bg-surface)] border-3 border-[var(--border-main)] rounded-none pixel-box p-6 sm:p-8 shadow-sm">
+          <div className="lg:col-span-8 bg-[var(--bg-surface)] border-3 border-[var(--border-main)] rounded-none pixel-box p-4 sm:p-6 lg:p-8 shadow-sm">
             {/* STEP 1: ADDRESS */}
             {step === 1 && (
               <div>
@@ -361,22 +415,22 @@ export default function CheckoutPage() {
                   {/* COD Option */}
                   <div
                     onClick={() => setPaymentMethod('COD')}
-                    className={`cursor-pointer border-2 rounded-xl p-4 flex items-center justify-between transition-all ${
+                    className={`cursor-pointer border-2 rounded-xl p-3.5 sm:p-4 flex items-center justify-between transition-all ${
                       paymentMethod === 'COD'
                         ? 'border-[var(--accent-orange)] bg-orange-50/50'
                         : 'border-[var(--border-soft)] hover:border-[var(--accent-orange)]/40 bg-[var(--bg-surface)]'
                     }`}
                   >
-                    <div className="flex items-center gap-4">
-                      <div className="p-3 bg-orange-100 rounded-full text-[var(--accent-orange)]">
-                        <Truck className="w-6 h-6" />
+                    <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1 mr-2">
+                      <div className="p-2.5 sm:p-3 bg-orange-100 rounded-full text-[var(--accent-orange)] shrink-0">
+                        <Truck className="w-5 h-5 sm:w-6 sm:h-6" />
                       </div>
-                      <div>
-                        <h4 className="font-poppins font-bold text-[var(--text-secondary)] text-sm">Cash on Delivery (COD)</h4>
-                        <p className="text-2xs text-[var(--text-muted)] mt-0.5">Pay with cash when your manufacturing order arrives at your door.</p>
+                      <div className="min-w-0 flex-1">
+                        <h4 className="font-poppins font-bold text-[var(--text-secondary)] text-xs sm:text-sm">Cash on Delivery (COD)</h4>
+                        <p className="text-2xs text-[var(--text-muted)] mt-0.5 break-words">Pay with cash when your manufacturing order arrives at your door.</p>
                       </div>
                     </div>
-                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
                       paymentMethod === 'COD' ? 'border-[var(--accent-orange)] bg-[var(--accent-orange)]' : 'border-gray-300'
                     }`}>
                       {paymentMethod === 'COD' && <div className="w-2.5 h-2.5 bg-[var(--bg-surface)] rounded-full" />}
@@ -386,22 +440,22 @@ export default function CheckoutPage() {
                   {/* bKash Option */}
                   <div
                     onClick={() => setPaymentMethod('BKASH')}
-                    className={`cursor-pointer border-2 rounded-xl p-4 flex items-center justify-between transition-all ${
+                    className={`cursor-pointer border-2 rounded-xl p-3.5 sm:p-4 flex items-center justify-between transition-all ${
                       paymentMethod === 'BKASH'
                         ? 'border-pink-500 bg-pink-50/20'
                         : 'border-[var(--border-soft)] hover:border-pink-500/40 bg-[var(--bg-surface)]'
                     }`}
                   >
-                    <div className="flex items-center gap-4">
-                      <div className="p-3 bg-pink-100 rounded-full text-pink-600">
-                        <Sparkles className="w-6 h-6" />
+                    <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1 mr-2">
+                      <div className="p-2.5 sm:p-3 bg-pink-100 rounded-full text-pink-600 shrink-0">
+                        <Sparkles className="w-5 h-5 sm:w-6 sm:h-6" />
                       </div>
-                      <div>
-                        <h4 className="font-poppins font-bold text-[var(--text-secondary)] text-sm text-pink-700">bKash Merchant Pay</h4>
-                        <p className="text-2xs text-[var(--text-muted)] mt-0.5">Send BDT matching the total to <span className="font-bold text-[var(--text-secondary)]">01876543210</span> and enter your TrxID below.</p>
+                      <div className="min-w-0 flex-1">
+                        <h4 className="font-poppins font-bold text-[var(--text-secondary)] text-xs sm:text-sm text-pink-700">bKash Merchant Pay</h4>
+                        <p className="text-2xs text-[var(--text-muted)] mt-0.5 break-words">Send BDT matching the total to <span className="font-bold text-[var(--text-secondary)]">01876543210</span> and enter your TrxID below.</p>
                       </div>
                     </div>
-                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
                       paymentMethod === 'BKASH' ? 'border-pink-500 bg-pink-500' : 'border-gray-300'
                     }`}>
                       {paymentMethod === 'BKASH' && <div className="w-2.5 h-2.5 bg-[var(--bg-surface)] rounded-full" />}
@@ -411,22 +465,22 @@ export default function CheckoutPage() {
                   {/* Nagad Option */}
                   <div
                     onClick={() => setPaymentMethod('NAGAD')}
-                    className={`cursor-pointer border-2 rounded-xl p-4 flex items-center justify-between transition-all ${
+                    className={`cursor-pointer border-2 rounded-xl p-3.5 sm:p-4 flex items-center justify-between transition-all ${
                       paymentMethod === 'NAGAD'
                         ? 'border-orange-500 bg-orange-50/20'
                         : 'border-[var(--border-soft)] hover:border-orange-500/40 bg-[var(--bg-surface)]'
                     }`}
                   >
-                    <div className="flex items-center gap-4">
-                      <div className="p-3 bg-orange-100 rounded-full text-orange-600">
-                        <Sparkles className="w-6 h-6" />
+                    <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1 mr-2">
+                      <div className="p-2.5 sm:p-3 bg-orange-100 rounded-full text-orange-600 shrink-0">
+                        <Sparkles className="w-5 h-5 sm:w-6 sm:h-6" />
                       </div>
-                      <div>
-                        <h4 className="font-poppins font-bold text-[var(--text-secondary)] text-sm text-orange-700">Nagad Merchant Pay</h4>
-                        <p className="text-2xs text-[var(--text-muted)] mt-0.5">Send BDT matching the total to <span className="font-bold text-[var(--text-secondary)]">01912345678</span> and enter your TrxID below.</p>
+                      <div className="min-w-0 flex-1">
+                        <h4 className="font-poppins font-bold text-[var(--text-secondary)] text-xs sm:text-sm text-orange-700">Nagad Merchant Pay</h4>
+                        <p className="text-2xs text-[var(--text-muted)] mt-0.5 break-words">Send BDT matching the total to <span className="font-bold text-[var(--text-secondary)]">01912345678</span> and enter your TrxID below.</p>
                       </div>
                     </div>
-                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
                       paymentMethod === 'NAGAD' ? 'border-orange-500 bg-orange-500' : 'border-gray-300'
                     }`}>
                       {paymentMethod === 'NAGAD' && <div className="w-2.5 h-2.5 bg-[var(--bg-surface)] rounded-full" />}
@@ -510,6 +564,39 @@ export default function CheckoutPage() {
                   </div>
                 </div>
 
+                {/* 25% Token Deposit Breakdown & Engineering Review State */}
+                {hasCustomPrint && (
+                  <div className="p-4 bg-emerald-500/10 border-2 border-emerald-500/40 rounded-none pixel-box space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-emerald-500/30 pb-2">
+                      <span className="font-pixel text-xs text-emerald-700 dark:text-emerald-400 font-bold uppercase flex items-center gap-1.5">
+                        <Zap className="w-4 h-4 text-emerald-600" /> 25% Token Money Deposit Workflow
+                      </span>
+                      <span className="text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-none border border-emerald-500/40">
+                        FINAL QUOTATION REVIEW PENDING
+                      </span>
+                    </div>
+
+                    <p className="text-2xs text-[var(--text-muted)] font-sans leading-relaxed">
+                      You are explicitly paying only the <strong>25% confirmation token deposit</strong> today. Your custom 3D model geometry, layer resolution, and slicing parameters will be inspected by our engineering laboratory technicians. Once confirmed, you will settle the remaining 75% balance to trigger print queueing.
+                    </p>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-2xs font-mono">
+                      <div className="p-2 bg-[var(--bg-surface)] border border-[var(--border-soft)]">
+                        <span className="text-[10px] text-gray-400 block uppercase font-bold">Total Estimated Value</span>
+                        <span className="text-sm font-bold text-[var(--text-secondary)]">৳{customTotal.toFixed(2)}</span>
+                      </div>
+                      <div className="p-2 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-700">
+                        <span className="text-[10px] text-emerald-600 block uppercase font-bold">25% Deposit Billed Now</span>
+                        <span className="text-sm font-bold text-emerald-600">৳{customDeposit.toFixed(2)}</span>
+                      </div>
+                      <div className="p-2 bg-[var(--bg-surface)] border border-[var(--border-soft)]">
+                        <span className="text-[10px] text-gray-400 block uppercase font-bold">75% Remaining Balance</span>
+                        <span className="text-sm font-bold text-[var(--text-secondary)]">৳{customRemaining.toFixed(2)}</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 <div>
                   <span className="text-2xs font-extrabold text-[var(--text-muted)] uppercase tracking-wider block mb-1.5">Additional Instructions / Order Notes</span>
                   <textarea
@@ -520,6 +607,10 @@ export default function CheckoutPage() {
                     className="pixel-input w-full"
                   />
                 </div>
+
+                {orderError && (
+                  <p role="alert" className="text-red-600 text-sm font-bold">{orderError}</p>
+                )}
 
                 <div className="flex gap-4 pt-4">
                   <button
@@ -542,8 +633,8 @@ export default function CheckoutPage() {
           </div>
 
           {/* Right Summary Column */}
-          <div className="lg:col-span-4 space-y-6 sticky top-24">
-            <div className="bg-[var(--bg-surface)] border-3 border-[var(--border-main)] rounded-none pixel-box p-5 shadow-sm">
+          <div className="lg:col-span-4 space-y-6 sm:sticky sm:top-24">
+            <div className="bg-[var(--bg-surface)] border-3 border-[var(--border-main)] rounded-none pixel-box p-4 sm:p-5 shadow-sm">
               <h3 className="font-pixel text-base text-[var(--text-secondary)] mb-4 flex items-center gap-1.5">
                 <ShoppingBag className="w-4 h-4 text-[var(--accent-orange)]" /> Cart Items
               </h3>
@@ -563,6 +654,11 @@ export default function CheckoutPage() {
                       </div>
                       <div>
                         <p className="text-2xs font-bold text-[var(--text-secondary)] line-clamp-1">{item.name}</p>
+                        {item.customPrintDetails?.isTokenDeposit ? (
+                          <span className="inline-block px-1 py-0.2 bg-emerald-500/20 text-emerald-600 font-mono text-[9px] font-bold mt-0.5">
+                            25% Token Deposit (Priority)
+                          </span>
+                        ) : null}
                         <p className="text-3xs text-[var(--text-muted)] mt-0.5">
                           Qty: {item.quantity} {item.variantId && item.variantId !== 'base' && `| ${item.variantId}`}
                         </p>
@@ -612,6 +708,18 @@ export default function CheckoutPage() {
                   <span className="text-gray-400 uppercase tracking-wide">Subtotal</span>
                   <span className="text-[var(--text-secondary)] font-mono">৳{subtotal.toFixed(2)}</span>
                 </div>
+                {hasCustomPrint && (
+                  <div className="p-2 bg-emerald-500/10 border border-emerald-500/30 text-3xs font-mono space-y-1">
+                    <div className="flex justify-between font-bold text-emerald-700 dark:text-emerald-300">
+                      <span>CUSTOM PRINT 25% TOKEN DEPOSIT</span>
+                      <span>৳{customDeposit.toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between text-gray-500">
+                      <span>Remaining Balance (75%):</span>
+                      <span>৳{customRemaining.toFixed(2)}</span>
+                    </div>
+                  </div>
+                )}
                 {discount > 0 && (
                   <div className="flex justify-between text-2xs font-bold text-emerald-600">
                     <span className="uppercase tracking-wide">Discount</span>
@@ -623,9 +731,14 @@ export default function CheckoutPage() {
                   <span className="text-[var(--text-secondary)] font-mono">{shipping === 0 ? 'FREE' : `৳${shipping.toFixed(2)}`}</span>
                 </div>
                 <div className="flex justify-between text-xs font-extrabold border-t-3 border-dashed border-[var(--border-main)] pt-3 mt-1 text-[var(--accent-orange)]">
-                  <span className="uppercase tracking-wide">Total Amount</span>
+                  <span className="uppercase tracking-wide">{hasCustomPrint ? 'Billed Today (Deposit)' : 'Total Amount'}</span>
                   <span className="font-mono">৳{total.toFixed(2)}</span>
                 </div>
+                {hasCustomPrint && (
+                  <p className="text-[10px] text-emerald-600 font-mono font-bold text-right">
+                    ⚡ 25% token confirmation money charged today.
+                  </p>
+                )}
               </div>
             </div>
           </div>

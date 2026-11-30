@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
+import { requireRole, isErrorResponse } from '@/lib/require-role';
 
 export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  // Only SUPER_ADMIN may change roles (mirrors the NestJS UsersController).
+  const auth = await requireRole(req, ['SUPER_ADMIN']);
+  if (isErrorResponse(auth)) return auth;
+
   try {
     const { id } = await params;
     const body = await req.json();

@@ -10,6 +10,7 @@ interface STLViewerProps {
   fileBuffer: ArrayBuffer | null;
   fileName?: string;
   modelColor?: string;
+  backgroundColor?: string;
   className?: string;
   autoRotate?: boolean;
   showGrid?: boolean;
@@ -21,6 +22,7 @@ export function STLViewer({
   fileBuffer,
   fileName,
   modelColor = '#8B5E3C',
+  backgroundColor = '#FDFBF7',
   className = '',
   autoRotate = false,
   showGrid = true,
@@ -32,7 +34,6 @@ export function STLViewer({
   const [error, setError] = useState<string | null>(null);
   const [isRotating, setIsRotating] = useState<boolean>(autoRotate);
   const [isWireframe, setIsWireframe] = useState<boolean>(false);
-  const [activeColor, setActiveColor] = useState<string>(modelColor);
 
   // References for Three.js instance controls
   const controlsRef = useRef<OrbitControls | null>(null);
@@ -42,9 +43,8 @@ export function STLViewer({
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const animFrameIdRef = useRef<number | null>(null);
 
-  // Update color when modelColor prop changes
+  // Update color dynamically when modelColor prop changes
   useEffect(() => {
-    setActiveColor(modelColor);
     if (meshRef.current && meshRef.current.material) {
       const mat = meshRef.current.material as THREE.MeshStandardMaterial;
       mat.color.set(modelColor);
@@ -53,21 +53,51 @@ export function STLViewer({
 
   useEffect(() => {
     if (!mountRef.current || !fileBuffer) {
-      setLoading(false);
-      return;
+      const timer = setTimeout(() => setLoading(false), 0);
+      return () => clearTimeout(timer);
     }
 
-    setLoading(true);
-    setError(null);
+    let isCancelled = false;
+
+    // Validate binary STL buffer length
+    if (fileBuffer.byteLength === 0) {
+      const timer = setTimeout(() => {
+        if (!isCancelled) {
+          setError('EMPTY_STL_BUFFER: File contains no binary mesh data');
+          setLoading(false);
+        }
+      }, 0);
+      return () => {
+        isCancelled = true;
+        clearTimeout(timer);
+      };
+    }
+
+    if (fileBuffer.byteLength < 84) {
+      const timer = setTimeout(() => {
+        if (!isCancelled) {
+          setError('INVALID_STL_HEADER: File too small to contain standard 84-byte STL header');
+          setLoading(false);
+        }
+      }, 0);
+      return () => {
+        isCancelled = true;
+        clearTimeout(timer);
+      };
+    }
 
     const container = mountRef.current;
     const width = container.clientWidth || 400;
-    const height = container.clientHeight || 340;
+    const height = container.clientHeight || 500;
 
     // 1. Scene Setup
     const scene = new THREE.Scene();
     sceneRef.current = scene;
-    scene.background = new THREE.Color(0xFDFBF7); // BDFAB soft canvas cream
+    if (backgroundColor === 'transparent') {
+      scene.background = null;
+    } else {
+      scene.background = new THREE.Color(backgroundColor);
+    }
 
     // 2. Camera Setup (3DBAY camera pattern with Z-up for 3D printing)
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 10000);
@@ -125,14 +155,21 @@ export function STLViewer({
       geometry.center(); // Center at origin (0, 0, 0)
     } catch (err: any) {
       console.error('Error parsing STL:', err);
-      setError('Failed to parse 3D STL file. Please ensure it is a valid binary or ASCII STL.');
-      setLoading(false);
-      return;
+      const timer = setTimeout(() => {
+        if (!isCancelled) {
+          setError('Failed to parse 3D STL file. Please ensure it is a valid binary or ASCII STL.');
+          setLoading(false);
+        }
+      }, 0);
+      return () => {
+        isCancelled = true;
+        clearTimeout(timer);
+      };
     }
 
     // 7. Create Material & Mesh
     const material = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(activeColor),
+      color: new THREE.Color(modelColor),
       roughness: 0.35,
       metalness: 0.15,
       wireframe: isWireframe,
@@ -183,7 +220,12 @@ export function STLViewer({
     camera.lookAt(0, 0, size.z / 2);
     controls.update();
 
-    setLoading(false);
+    setTimeout(() => {
+      if (!isCancelled) {
+        setLoading(false);
+        setError(null);
+      }
+    }, 0);
 
     // 10. Animation Loop
     const animate = () => {
@@ -197,14 +239,20 @@ export function STLViewer({
     };
     animate();
 
-    // 11. Responsive Resize Observer
+    // 11. Responsive Resize Observer with aspect ratio update
+    let resizeRaf: number | null = null;
     const resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const { width: newWidth, height: newHeight } = entry.contentRect;
-        if (newWidth > 0 && newHeight > 0 && cameraRef.current && rendererRef.current) {
-          cameraRef.current.aspect = newWidth / newHeight;
-          cameraRef.current.updateProjectionMatrix();
-          rendererRef.current.setSize(newWidth, newHeight);
+        if (newWidth > 0 && newHeight > 0) {
+          if (resizeRaf) cancelAnimationFrame(resizeRaf);
+          resizeRaf = requestAnimationFrame(() => {
+            if (cameraRef.current && rendererRef.current) {
+              cameraRef.current.aspect = newWidth / newHeight;
+              cameraRef.current.updateProjectionMatrix();
+              rendererRef.current.setSize(newWidth, newHeight);
+            }
+          });
         }
       }
     });
@@ -212,6 +260,8 @@ export function STLViewer({
 
     // 12. Cleanup
     return () => {
+      isCancelled = true;
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
       resizeObserver.disconnect();
       if (animFrameIdRef.current) {
         cancelAnimationFrame(animFrameIdRef.current);
@@ -224,7 +274,7 @@ export function STLViewer({
         container.removeChild(container.firstChild);
       }
     };
-  }, [fileBuffer, isWireframe, showGrid]);
+  }, [fileBuffer, isWireframe, showGrid, backgroundColor, modelColor, isRotating]);
 
   // Update wireframe mode
   const toggleWireframe = () => {
@@ -265,95 +315,64 @@ export function STLViewer({
   };
 
   return (
-    <div className={`relative overflow-hidden rounded-2xl border border-[#E7D7C9] bg-[#FDFBF7] shadow-sm flex flex-col ${className}`}>
+    <div className={`relative overflow-hidden w-full h-full min-h-[500px] flex flex-col flex-1 rounded-2xl border border-[#E7D7C9] bg-[#FDFBF7] shadow-sm ${className}`}>
       {/* 3D WebGL Canvas Mount Container */}
       <div
         ref={mountRef}
-        className="w-full h-full min-h-[340px] cursor-grab active:cursor-grabbing flex-1"
+        className="w-full h-full min-h-0 cursor-grab active:cursor-grabbing flex-1"
       />
 
-      {/* Top Floating Info Bar */}
-      <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-        <div className="flex items-center gap-2 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-[#E7D7C9]/80 shadow-xs pointer-events-auto text-xs font-medium text-[#5C3B28]">
-          <Box className="w-3.5 h-3.5 text-[#FF7A3D]" />
-          <span className="truncate max-w-[160px] font-semibold">{fileName || '3D Preview'}</span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#FF7A3D]/10 text-[#FF7A3D] font-bold">
-            Interactive
-          </span>
-        </div>
+      {/* Viewport Floating Orbit & Inspection Controls (Positioned at bottom right to avoid overlapping header and dock) */}
+      <div className="absolute bottom-4 right-4 z-10 flex items-center gap-1.5 bg-black/75 backdrop-blur-md p-1.5 rounded-lg border border-white/20 shadow-lg pointer-events-auto">
+        <button
+          type="button"
+          onClick={toggleRotation}
+          title={isRotating ? 'Pause auto-rotation' : 'Start auto-rotation'}
+          className={`p-1.5 rounded-sm transition-colors text-xs flex items-center justify-center cursor-pointer ${
+            isRotating ? 'bg-[#FF7A3D] text-white' : 'text-gray-300 hover:text-white hover:bg-white/10'
+          }`}
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${isRotating ? 'animate-spin' : ''}`} />
+        </button>
 
-        {/* Viewport Control Buttons */}
-        <div className="flex items-center gap-1.5 bg-white/90 backdrop-blur-md p-1 rounded-xl border border-[#E7D7C9]/80 shadow-xs pointer-events-auto">
-          <button
-            type="button"
-            onClick={toggleRotation}
-            title={isRotating ? 'Pause auto-rotation' : 'Start auto-rotation'}
-            className={`p-1.5 rounded-lg transition-colors text-xs flex items-center justify-center ${
-              isRotating ? 'bg-[#FF7A3D] text-white' : 'text-[#8B5E3C] hover:bg-[#F5E6D3]'
-            }`}
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isRotating ? 'animate-spin' : ''}`} />
-          </button>
+        <button
+          type="button"
+          onClick={toggleWireframe}
+          title={isWireframe ? 'Shaded mode' : 'Wireframe mode'}
+          className={`p-1.5 rounded-sm transition-colors text-xs flex items-center justify-center cursor-pointer ${
+            isWireframe ? 'bg-[#FF7A3D] text-white' : 'text-gray-300 hover:text-white hover:bg-white/10'
+          }`}
+        >
+          <Layers className="w-3.5 h-3.5" />
+        </button>
 
-          <button
-            type="button"
-            onClick={toggleWireframe}
-            title={isWireframe ? 'Shaded mode' : 'Wireframe mode'}
-            className={`p-1.5 rounded-lg transition-colors text-xs flex items-center justify-center ${
-              isWireframe ? 'bg-[#FF7A3D] text-white' : 'text-[#8B5E3C] hover:bg-[#F5E6D3]'
-            }`}
-          >
-            <Layers className="w-3.5 h-3.5" />
-          </button>
+        <button
+          type="button"
+          onClick={() => handleZoom(0.85)}
+          title="Zoom In"
+          className="p-1.5 rounded-sm text-gray-300 hover:text-white hover:bg-white/10 transition-colors text-xs cursor-pointer"
+        >
+          <ZoomIn className="w-3.5 h-3.5" />
+        </button>
 
-          <button
-            type="button"
-            onClick={() => handleZoom(0.85)}
-            title="Zoom In"
-            className="p-1.5 rounded-lg text-[#8B5E3C] hover:bg-[#F5E6D3] transition-colors text-xs"
-          >
-            <ZoomIn className="w-3.5 h-3.5" />
-          </button>
+        <button
+          type="button"
+          onClick={() => handleZoom(1.15)}
+          title="Zoom Out"
+          className="p-1.5 rounded-sm text-gray-300 hover:text-white hover:bg-white/10 transition-colors text-xs cursor-pointer"
+        >
+          <ZoomOut className="w-3.5 h-3.5" />
+        </button>
 
-          <button
-            type="button"
-            onClick={() => handleZoom(1.15)}
-            title="Zoom Out"
-            className="p-1.5 rounded-lg text-[#8B5E3C] hover:bg-[#F5E6D3] transition-colors text-xs"
-          >
-            <ZoomOut className="w-3.5 h-3.5" />
-          </button>
-
-          <button
-            type="button"
-            onClick={resetCamera}
-            title="Reset View"
-            className="p-1.5 rounded-lg text-[#8B5E3C] hover:bg-[#F5E6D3] transition-colors text-xs"
-          >
-            <Maximize2 className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={resetCamera}
+          title="Reset View"
+          className="p-1.5 rounded-sm text-gray-300 hover:text-white hover:bg-white/10 transition-colors text-xs cursor-pointer"
+        >
+          <Maximize2 className="w-3.5 h-3.5" />
+        </button>
       </div>
-
-      {/* Bottom Floating Dimension Pill */}
-      {showDimensions && dimensions && (
-        <div className="absolute bottom-3 left-3 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-[#E7D7C9]/80 shadow-xs pointer-events-auto text-[11px] text-[#5C3B28] flex items-center gap-3">
-          <div className="flex items-center gap-1 font-mono">
-            <span className="text-[#8B5E3C]/70">W:</span>
-            <span className="font-semibold">{dimensions.x} mm</span>
-          </div>
-          <div className="w-px h-3 bg-[#E7D7C9]" />
-          <div className="flex items-center gap-1 font-mono">
-            <span className="text-[#8B5E3C]/70">D:</span>
-            <span className="font-semibold">{dimensions.y} mm</span>
-          </div>
-          <div className="w-px h-3 bg-[#E7D7C9]" />
-          <div className="flex items-center gap-1 font-mono">
-            <span className="text-[#8B5E3C]/70">H:</span>
-            <span className="font-semibold">{dimensions.z} mm</span>
-          </div>
-        </div>
-      )}
 
       {/* Loading Overlay */}
       {loading && (

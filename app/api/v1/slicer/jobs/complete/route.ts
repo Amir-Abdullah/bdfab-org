@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 
-const VALID_SECRET = process.env.SLICER_SECRET || 'bdfab-slicer-secret-key-2026';
+// No default: if SLICER_SECRET is unset every request is rejected.
+const VALID_SECRET = process.env.SLICER_SECRET;
 
 const materialRates: Record<string, number> = {
   PLA: 4.0,

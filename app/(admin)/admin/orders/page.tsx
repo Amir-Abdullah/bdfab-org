@@ -42,8 +42,9 @@ export default function AdminOrdersPage() {
     setLoading(true);
     try {
       const res = await apiClient.get('/orders');
-      if (res.data?.success && res.data.data) {
-        setOrders(res.data.data);
+      const items = res.data?.data || (Array.isArray(res.data) ? res.data : null);
+      if (Array.isArray(items) && items.length > 0) {
+        setOrders(items);
       } else {
         setOrders(MOCK_ADMIN_ORDERS);
       }
@@ -72,6 +73,11 @@ export default function AdminOrdersPage() {
     e.preventDefault();
     if (!updatingOrderId) return;
 
+    // Optimistic immediate update so UI updates without requiring page reload
+    setOrders((prev) =>
+      prev.map((o) => (o.id === updatingOrderId ? { ...o, orderStatus: statusOverride, status: statusOverride } : o))
+    );
+
     try {
       const res = await apiClient.patch(`/orders/${updatingOrderId}/status`, {
         status: statusOverride,
@@ -80,16 +86,9 @@ export default function AdminOrdersPage() {
 
       if (res.data?.success) {
         fetchAdminOrders();
-      } else {
-        setOrders((prev) =>
-          prev.map((o) => (o.id === updatingOrderId ? { ...o, orderStatus: statusOverride, status: statusOverride } : o))
-        );
       }
     } catch (err) {
-      console.warn('API status patch failed, updating in-memory.');
-      setOrders((prev) =>
-        prev.map((o) => (o.id === updatingOrderId ? { ...o, orderStatus: statusOverride, status: statusOverride } : o))
-      );
+      console.warn('API status patch failed, keeping optimistic state.');
     }
 
     setUpdatingOrderId(null);
@@ -223,8 +222,8 @@ export default function AdminOrdersPage() {
         </div>
       ) : (
         <div className="pixel-box overflow-hidden bg-[#1C1410]">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+          <div className="overflow-x-auto w-full">
+            <table className="w-full min-w-[700px] text-left border-collapse">
               <thead>
                 <tr className="border-b border-[var(--border-soft)] text-[10px] font-pixel uppercase text-gray-400">
                   <th className="p-4 text-left">Order #</th>
@@ -299,7 +298,7 @@ export default function AdminOrdersPage() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pixel-box p-6 bg-[#1C1410] w-full max-w-sm z-50 shadow-2xl space-y-4"
+              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pixel-box p-4 sm:p-6 bg-[#1C1410] w-[calc(100vw-2rem)] max-w-sm z-50 shadow-2xl space-y-4"
             >
               
               {/* Header block */}

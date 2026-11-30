@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
+import { requireRole, isErrorResponse } from '@/lib/require-role';
 
 export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await requireRole(req, ['ADMIN', 'SUPER_ADMIN']);
+  if (isErrorResponse(auth)) return auth;
+
   try {
     const { id } = await params;
     const body = await req.json();

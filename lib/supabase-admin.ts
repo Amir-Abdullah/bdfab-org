@@ -1,14 +1,20 @@
 import { createClient } from '@supabase/supabase-js';
 
-if (process.env.NODE_ENV !== 'production' && typeof process !== 'undefined' && process.env) {
-  process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+/**
+ * Server-only Supabase client using the SERVICE ROLE key (bypasses RLS).
+ * NEVER import this from a client component, and never commit the key.
+ * Configure NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY via env vars.
+ */
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
+const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+
+if (!serviceRoleKey && process.env.NODE_ENV !== 'test') {
+  console.warn('[supabase-admin] SUPABASE_SERVICE_ROLE_KEY is not set; admin Supabase calls will fail.');
 }
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ykzjpmkacbcqnijmjuou.supabase.co';
-const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlrempwbWthY2JjcW5pam1qdW91Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4MDcxOTU1MSwiZXhwIjoyMDk2Mjk1NTUxfQ.OiYYPCnPiEnFImdfrZs-jHcfwKPI_6NK6W-pMLeYFUU';
-
-export const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
+// A non-empty placeholder keeps `next build` working when the key is absent;
+// requests made with it are rejected by Supabase at runtime.
+export const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey || 'missing-service-role-key', {
   auth: {
     persistSession: false,
     autoRefreshToken: false,

@@ -4,6 +4,9 @@ import path from 'path';
 const nextConfig: NextConfig = {
   outputFileTracingRoot: path.resolve(__dirname),
   reactStrictMode: true,
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'three', 'framer-motion', 'motion'],
+  },
   eslint: {
     ignoreDuringBuilds: true,
   },
