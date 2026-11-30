@@ -205,7 +205,15 @@ export default function CustomPrintStudioPage() {
   const [controlsOpen, setControlsOpen] = useState<boolean>(true);
   const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
   const [comparisonModalOpen, setComparisonModalOpen] = useState<boolean>(false);
+  const [slicerRestrictedModalOpen, setSlicerRestrictedModalOpen] = useState<boolean>(false);
   const [activeParamTab, setActiveParamTab] = useState<'quality' | 'infill' | 'material' | 'supports'>('quality');
+
+  // Role check: Instant slicing and toolpath visualizer access requires B2B, Community, or Admin role
+  const canAccessSlicer = useMemo(() => {
+    return Boolean(
+      user && ['B2B_CLIENT', 'COMMUNITY_MEMBER', 'ADMIN', 'SUPER_ADMIN'].includes(user.role)
+    );
+  }, [user]);
 
   const handleSelectSample = (id: string) => {
     setSelectedSample(id);
@@ -398,7 +406,7 @@ export default function CustomPrintStudioPage() {
         onDragOver={handleDrag}
         onDrop={handleDrop}
       >
-        {viewportMode === 'MODEL' ? (
+        {viewportMode === 'MODEL' || !canAccessSlicer ? (
           <STLViewer
             fileBuffer={fileBuffer}
             fileName={modelName}
@@ -487,7 +495,7 @@ export default function CustomPrintStudioPage() {
               type="button"
               onClick={() => setViewportMode('MODEL')}
               className={`px-2 py-0.5 text-[10px] font-pixel uppercase transition-all flex items-center gap-1 cursor-pointer ${
-                viewportMode === 'MODEL'
+                viewportMode === 'MODEL' || !canAccessSlicer
                   ? 'bg-[#FF7A3D] text-white font-bold'
                   : 'text-gray-400 hover:text-white'
               }`}
@@ -497,15 +505,35 @@ export default function CustomPrintStudioPage() {
             </button>
             <button
               type="button"
-              onClick={() => setViewportMode('SLICING')}
+              onClick={() => {
+                if (!canAccessSlicer) {
+                  setSlicerRestrictedModalOpen(true);
+                  return;
+                }
+                setViewportMode('SLICING');
+              }}
               className={`px-2 py-0.5 text-[10px] font-pixel uppercase transition-all flex items-center gap-1 cursor-pointer ${
-                viewportMode === 'SLICING'
+                viewportMode === 'SLICING' && canAccessSlicer
                   ? 'bg-[#00E5FF] text-black font-bold'
                   : 'text-gray-400 hover:text-white'
               }`}
+              title={
+                canAccessSlicer
+                  ? 'View sliced layers & toolpaths'
+                  : 'Instant slicing & layer toolpaths are exclusive to B2B & Community Members'
+              }
             >
-              <Layers className="w-3 h-3" />
+              {canAccessSlicer ? (
+                <Layers className="w-3 h-3" />
+              ) : (
+                <Lock className="w-3 h-3 text-amber-400" />
+              )}
               <span>Layer Slicing</span>
+              {!canAccessSlicer && (
+                <span className="text-[8px] bg-amber-400/20 text-amber-300 px-1 rounded-xs font-mono ml-0.5">
+                  PRO
+                </span>
+              )}
             </button>
           </div>
         </div>
@@ -590,20 +618,46 @@ export default function CustomPrintStudioPage() {
                 type="button"
                 id="btn-sliced-comparison"
                 data-testid="btn-slicer-comparison"
-                onClick={() => setComparisonModalOpen(true)}
-                className="px-2 py-1 bg-[#00E5FF]/20 hover:bg-[#00E5FF]/30 border border-[#00E5FF]/60 text-[#00E5FF] transition-all rounded-xs cursor-pointer flex items-center gap-1 text-[10px] font-pixel font-bold uppercase"
-                title="Run Slicer Engine & Compare against Instant Estimation"
+                onClick={() => {
+                  if (!canAccessSlicer) {
+                    setSlicerRestrictedModalOpen(true);
+                    return;
+                  }
+                  setComparisonModalOpen(true);
+                }}
+                className={`px-2 py-1 border transition-all rounded-xs cursor-pointer flex items-center gap-1 text-[10px] font-pixel font-bold uppercase ${
+                  canAccessSlicer
+                    ? 'bg-[#00E5FF]/20 hover:bg-[#00E5FF]/30 border-[#00E5FF]/60 text-[#00E5FF]'
+                    : 'bg-amber-400/10 hover:bg-amber-400/20 border-amber-400/40 text-amber-300'
+                }`}
+                title={
+                  canAccessSlicer
+                    ? 'Run Slicer Engine & Compare against Instant Estimation'
+                    : 'Instant slicing engine is reserved for B2B & Community Members'
+                }
                 aria-label="Compare Instant vs Sliced Data"
               >
-                <Cpu className="w-3.5 h-3.5 text-[#00E5FF]" />
-                <span className="hidden sm:inline">Slice Data</span>
+                {canAccessSlicer ? (
+                  <Cpu className="w-3.5 h-3.5 text-[#00E5FF]" />
+                ) : (
+                  <Lock className="w-3 h-3 text-amber-400" />
+                )}
+                <span className="hidden sm:inline">
+                  {canAccessSlicer ? 'Slice Data' : 'Slice (Members)'}
+                </span>
               </button>
               {/* Alias hidden triggers for test ID coverage */}
               <button
                 type="button"
                 id="btn-slicer-comparison"
                 data-testid="btn-sliced-comparison"
-                onClick={() => setComparisonModalOpen(true)}
+                onClick={() => {
+                  if (!canAccessSlicer) {
+                    setSlicerRestrictedModalOpen(true);
+                    return;
+                  }
+                  setComparisonModalOpen(true);
+                }}
                 className="hidden"
                 aria-hidden="true"
               />
@@ -985,6 +1039,65 @@ export default function CustomPrintStudioPage() {
                   className="pixel-btn text-xs flex-1 py-2 text-center"
                 >
                   Log In
+                </Link>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* SLICER RESTRICTED / MEMBERSHIP UPGRADE MODAL */}
+      <AnimatePresence>
+        {slicerRestrictedModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="pixel-box p-6 bg-[var(--bg-surface)] border-3 border-[var(--border-main)] max-w-md w-full space-y-4 shadow-2xl"
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 bg-amber-500/20 border border-amber-500/40 rounded-xs">
+                  <Lock className="w-5 h-5 text-amber-400" />
+                </div>
+                <div>
+                  <h3 className="font-pixel font-bold text-base text-[var(--text-primary)] uppercase">
+                    Member-Only Slicing Engine
+                  </h3>
+                  <p className="text-[10px] font-mono text-amber-400/90 uppercase tracking-wider">
+                    B2B & Community Tier Feature
+                  </p>
+                </div>
+              </div>
+
+              <p className="text-xs font-sans text-[var(--text-muted)] leading-relaxed">
+                Live G-code toolpath generation, micro-layer preview, and Cura/Prusa engine telemetry are reserved for verified <strong>B2B Wholesale Partners</strong> and <strong>Community Makers</strong> due to cloud compute limits.
+              </p>
+
+              <div className="p-3 bg-black/40 border border-white/10 rounded-xs text-[11px] font-mono text-gray-300 space-y-1.5">
+                <div className="flex items-center gap-1.5 text-emerald-400 font-bold">
+                  <CheckCircle className="w-3.5 h-3.5" />
+                  <span>Public & Customer Tier Available:</span>
+                </div>
+                <p className="text-[10px] text-gray-400 pl-5">
+                  Interactive real-time Three.js 3D rendering, instant BDT price calculation, volume/weight estimation, and 25% token deposit ordering.
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-[var(--border-soft)]">
+                <button
+                  type="button"
+                  onClick={() => setSlicerRestrictedModalOpen(false)}
+                  className="pixel-btn-outline text-xs flex-1 py-2"
+                >
+                  Stay in 3D Viewer
+                </button>
+                <Link
+                  href={user ? '/dashboard/apply' : '/login?redirect=/dashboard/apply'}
+                  className="pixel-btn text-xs flex-1 py-2 text-center flex items-center justify-center gap-1 bg-[#FF7A3D] text-white hover:bg-[#FF8D54]"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>{user ? 'Apply for Upgrade' : 'Log In & Apply'}</span>
                 </Link>
               </div>
             </motion.div>
