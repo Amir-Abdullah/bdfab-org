@@ -257,6 +257,8 @@ export default function AdminUsersPage() {
                       className="pixel-input text-xs"
                     >
                       <option value="CUSTOMER">CUSTOMER</option>
+                      <option value="COMMUNITY_MEMBER">COMMUNITY_MEMBER</option>
+                      <option value="B2B_CLIENT">B2B_CLIENT</option>
                       <option value="ADMIN">ADMIN</option>
                       <option value="SUPER_ADMIN">SUPER_ADMIN</option>
                     </select>
@@ -270,8 +272,8 @@ export default function AdminUsersPage() {
                       className="pixel-input text-xs"
                     >
                       <option value="ACTIVE">ACTIVE</option>
-                      <option value="SUSPENDED">SUSPENDED</option>
-                      <option value="DELETED">DELETED</option>
+                      <option value="INACTIVE">INACTIVE</option>
+                      <option value="BANNED">BANNED</option>
                     </select>
                   </div>
 

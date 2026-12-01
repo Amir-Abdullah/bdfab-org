@@ -15,7 +15,7 @@ export async function PATCH(
     const body = await req.json();
     const { role } = body;
 
-    if (!role || !['SUPER_ADMIN', 'ADMIN', 'CUSTOMER'].includes(role)) {
+    if (!role || !['SUPER_ADMIN', 'ADMIN', 'CUSTOMER', 'B2B_CLIENT', 'COMMUNITY_MEMBER'].includes(role)) {
       return NextResponse.json({ success: false, error: { message: 'Invalid role specified' } }, { status: 400 });
     }
 

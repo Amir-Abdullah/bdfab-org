@@ -282,7 +282,7 @@ export default function CustomPrintStudioPage() {
   // Weight Calculation
   const weightEst: WeightEstimate | null = useMemo(() => {
     if (!analysis) return null;
-    return estimateWeight(analysis, material.densityGCm3, infill / 100);
+    return estimateWeight(analysis, material.densityGCm3, infill);
   }, [analysis, material, infill]);
 
   // Price Calculation with admin custom config if present
