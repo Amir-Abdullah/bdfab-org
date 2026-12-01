@@ -4,6 +4,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
+import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
+import { ThreeMFLoader } from 'three/examples/jsm/loaders/3MFLoader.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Box, Eye, RefreshCw, ZoomIn, ZoomOut, Layers, Maximize2, ShieldCheck, AlertCircle } from 'lucide-react';
 
 interface STLViewerProps {
@@ -73,7 +76,10 @@ export function STLViewer({
       };
     }
 
-    if (fileBuffer.byteLength < 84) {
+    const lowerName = (fileName || '').toLowerCase();
+    const isStl = !lowerName.endsWith('.obj') && !lowerName.endsWith('.3mf');
+
+    if (isStl && fileBuffer.byteLength < 84) {
       const timer = setTimeout(() => {
         if (!isCancelled) {
           setError('INVALID_STL_HEADER: File too small to contain standard 84-byte STL header');
@@ -146,18 +152,45 @@ export function STLViewer({
     controls.autoRotateSpeed = 2.0;
     controls.maxPolarAngle = Math.PI / 2 + 0.1; // Don't orbit too far below ground
 
-    // 6. Parse STL Geometry
+    // 6. Parse 3D Geometry (.STL, .OBJ, .3MF)
     let geometry: THREE.BufferGeometry;
     try {
-      const loader = new STLLoader();
-      geometry = loader.parse(fileBuffer);
+      if (lowerName.endsWith('.obj') || lowerName.endsWith('.3mf')) {
+        const group = lowerName.endsWith('.obj')
+          ? new OBJLoader().parse(new TextDecoder('utf-8').decode(fileBuffer))
+          : new ThreeMFLoader().parse(fileBuffer);
+
+        const geometries: THREE.BufferGeometry[] = [];
+        group.traverse((child: any) => {
+          if (child.isMesh && child.geometry) {
+            const g = child.geometry.clone();
+            if (g.index) {
+              const nonIndexed = g.toNonIndexed();
+              geometries.push(nonIndexed);
+            } else {
+              geometries.push(g);
+            }
+          }
+        });
+
+        if (geometries.length === 0) {
+          throw new Error('No valid mesh geometry found in file');
+        }
+        geometry =
+          geometries.length === 1
+            ? geometries[0]
+            : mergeGeometries(geometries, false) || geometries[0];
+      } else {
+        const loader = new STLLoader();
+        geometry = loader.parse(fileBuffer);
+      }
       geometry.computeVertexNormals();
       geometry.center(); // Center at origin (0, 0, 0)
     } catch (err: any) {
-      console.error('Error parsing STL:', err);
+      console.error('Error parsing 3D file:', err);
       const timer = setTimeout(() => {
         if (!isCancelled) {
-          setError('Failed to parse 3D STL file. Please ensure it is a valid binary or ASCII STL.');
+          setError('Failed to parse 3D model file. Please ensure it is a valid .STL, .OBJ, or .3MF file.');
           setLoading(false);
         }
       }, 0);

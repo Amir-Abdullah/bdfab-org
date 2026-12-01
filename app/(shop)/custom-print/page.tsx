@@ -10,6 +10,7 @@ import { useAuthStore } from '@/store/auth-store';
 import apiClient from '@/lib/api-client';
 import {
   parseSTL,
+  parseMeshFile,
   estimateWeight,
   STLAnalysis,
   WeightEstimate,
@@ -233,8 +234,9 @@ export default function CustomPrintStudioPage() {
   };
 
   const processUploadedFile = (file: File) => {
-    if (!file.name.toLowerCase().endsWith('.stl')) {
-      setUploadError('Please provide a valid 3D .STL file');
+    const lower = file.name.toLowerCase();
+    if (!lower.endsWith('.stl') && !lower.endsWith('.obj') && !lower.endsWith('.3mf')) {
+      setUploadError('Please provide a valid 3D file (.STL, .OBJ, or .3MF)');
       return;
     }
     setUploadError(null);
@@ -243,15 +245,15 @@ export default function CustomPrintStudioPage() {
     setSelectedSample('');
 
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = async (e) => {
       const buf = e.target?.result as ArrayBuffer;
       if (buf) {
         setFileBuffer(buf);
         try {
-          const res = parseSTL(buf);
+          const res = await parseMeshFile(buf, file.name);
           setAnalysis(res);
         } catch (err: any) {
-          setUploadError('Mesh parser failed: non-manifold or corrupt binary STL');
+          setUploadError('Mesh parser failed: invalid or corrupt 3D model file');
         }
       }
     };
@@ -478,7 +480,7 @@ export default function CustomPrintStudioPage() {
           <input
             ref={fileInputRef}
             type="file"
-            accept=".stl"
+            accept=".stl,.obj,.3mf"
             className="hidden"
             onChange={(e) => {
               if (e.target.files && e.target.files[0]) {

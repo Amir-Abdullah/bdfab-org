@@ -332,3 +332,99 @@ export function estimateWeight(
     wallThicknessMm,
   };
 }
+
+/**
+ * Analyzes a Three.js Object3D/Group (from OBJLoader or ThreeMFLoader)
+ * and computes the same STLAnalysis metrics (volume, surface area, bounding box).
+ */
+function analyzeThreeObject(root: any): STLAnalysis {
+  let minX = Infinity, minY = Infinity, minZ = Infinity;
+  let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  let totalVolumeMm3 = 0;
+  let totalAreaMm2 = 0;
+  let triangleCount = 0;
+
+  root.traverse((child: any) => {
+    if (!child.isMesh || !child.geometry) return;
+    const geom = child.geometry;
+    const pos = geom.attributes?.position;
+    if (!pos) return;
+
+    const index = geom.index;
+    const triCount = index ? Math.floor(index.count / 3) : Math.floor(pos.count / 3);
+
+    for (let i = 0; i < triCount; i++) {
+      const i0 = index ? index.getX(i * 3) : i * 3;
+      const i1 = index ? index.getX(i * 3 + 1) : i * 3 + 1;
+      const i2 = index ? index.getX(i * 3 + 2) : i * 3 + 2;
+
+      const p1: Point3D = { x: pos.getX(i0), y: pos.getY(i0), z: pos.getZ(i0) };
+      const p2: Point3D = { x: pos.getX(i1), y: pos.getY(i1), z: pos.getZ(i1) };
+      const p3: Point3D = { x: pos.getX(i2), y: pos.getY(i2), z: pos.getZ(i2) };
+
+      for (const p of [p1, p2, p3]) {
+        if (p.x < minX) minX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.z < minZ) minZ = p.z;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y > maxY) maxY = p.y;
+        if (p.z > maxZ) maxZ = p.z;
+      }
+
+      totalVolumeMm3 += signedVolumeOfTriangle(p1, p2, p3);
+      totalAreaMm2 += triangleArea(p1, p2, p3);
+      triangleCount++;
+    }
+  });
+
+  if (triangleCount === 0) {
+    throw new Error('No valid 3D mesh triangles found in file');
+  }
+
+  const absVolMm3 = Math.abs(totalVolumeMm3);
+  const bx = Math.max(0, maxX - minX);
+  const by = Math.max(0, maxY - minY);
+  const bz = Math.max(0, maxZ - minZ);
+
+  return {
+    volumeCm3: Number((absVolMm3 / 1000).toFixed(3)),
+    volumeMm3: Number(absVolMm3.toFixed(2)),
+    surfaceAreaCm2: Number((totalAreaMm2 / 100).toFixed(2)),
+    surfaceAreaMm2: Number(totalAreaMm2.toFixed(2)),
+    boundingBox: {
+      x: Number(bx.toFixed(2)),
+      y: Number(by.toFixed(2)),
+      z: Number(bz.toFixed(2)),
+    },
+    minBound: { x: minX, y: minY, z: minZ },
+    maxBound: { x: maxX, y: maxY, z: maxZ },
+    center: {
+      x: Number(((minX + maxX) / 2).toFixed(2)),
+      y: Number(((minY + maxY) / 2).toFixed(2)),
+      z: Number(((minZ + maxZ) / 2).toFixed(2)),
+    },
+    triangleCount,
+    vertexCount: triangleCount * 3,
+    isManifold: true,
+    isBinary: false,
+  };
+}
+
+/**
+ * Unified client-side 3D mesh parser supporting .STL, .OBJ, and .3MF files.
+ */
+export async function parseMeshFile(buffer: ArrayBuffer, fileName: string): Promise<STLAnalysis> {
+  const lower = fileName.toLowerCase();
+  if (lower.endsWith('.obj')) {
+    const { OBJLoader } = await import('three/examples/jsm/loaders/OBJLoader.js');
+    const text = new TextDecoder('utf-8').decode(buffer);
+    const group = new OBJLoader().parse(text);
+    return analyzeThreeObject(group);
+  }
+  if (lower.endsWith('.3mf')) {
+    const { ThreeMFLoader } = await import('three/examples/jsm/loaders/3MFLoader.js');
+    const group = new ThreeMFLoader().parse(buffer);
+    return analyzeThreeObject(group);
+  }
+  return parseSTL(buffer);
+}
